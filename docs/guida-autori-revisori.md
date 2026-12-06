@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 6 dicembre 2026 (nuovo messaggio se il controllo automatico non è configurato sul sito)
+Ultimo aggiornamento: 6 dicembre 2026 (sito pubblico per i lettori: articoli pubblicati, fonti e pulsanti "Condividi"; nuovo messaggio se il controllo automatico non è configurato sul sito)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -30,9 +30,10 @@ Altri due stati che puoi vedere sotto il tuo nome, in basso a sinistra:
 
 - **Su computer:** il menu è sempre a sinistra. Trovi i collegamenti che puoi
   usare: "I miei articoli", "Da revisionare" (solo revisori), "Linea
-  editoriale" (autori, revisori, amministratore), "Contatti" e,
-  sotto "Amministrazione", "Utenti" (solo amministratore). La pagina in cui sei
-  è evidenziata.
+  editoriale" (autori, revisori, amministratore), "Contatti", "Sito pubblico"
+  (la pagina che vedono i lettori) e, sotto "Amministrazione", "Utenti" (solo
+  amministratore). La pagina in cui sei è evidenziata.
+- Il quadrato rosso con la "I", in alto, ti riporta a "I miei articoli".
 - **Su telefono:** in alto a destra tocca "Menu". Si apre lo stesso menu da
   sinistra. Tocca la pagina che vuoi. Per chiuderlo senza scegliere, tocca la
   "X" o lo sfondo scuro.
@@ -71,9 +72,9 @@ chiedi il link a un amministratore.
 
 ## 3. Entrare (tutte le volte successive)
 
-1. Apri il sito della piattaforma.
-2. Clicca "Accedi".
-3. Scrivi la tua email e la tua password.
+1. Apri il sito. La prima pagina è quella dei lettori, con gli articoli pubblicati.
+2. Scorri fino in fondo alla pagina e clicca "Area redazione".
+3. Se non sei già dentro, compare la pagina di accesso. Scrivi la tua email e la tua password.
 4. Clicca "Accedi".
 5. Arrivi alla pagina "I miei articoli". Se il tuo ruolo è "Solo contatti", clicca "Contatti" in alto.
 
@@ -127,7 +128,7 @@ Ogni articolo ha uno di questi stati (gli stessi di WordPress):
 | --- | --- | --- |
 | **Bozza** (etichetta grigia) | L'autore ci sta lavorando. | Solo l'autore e i revisori. |
 | **In revisione** (etichetta gialla) | L'autore ha finito, aspetta un revisore. Nessuno può cambiarlo, tranne il revisore. | Solo l'autore e i revisori. |
-| **Pubblicato** (etichetta verde) | Approvato da un revisore. | Tutti. |
+| **Pubblicato** (etichetta verde) | Approvato da un revisore. | Tutti, anche i lettori senza account, sul sito pubblico (capitolo 8). |
 
 Il percorso, in breve:
 
@@ -365,7 +366,7 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
    decide**: approvare o rimandare resta una tua scelta.
 3. Se vuoi un aiuto in più, usa la **Revisione assistita** (vedi sotto).
 4. In fondo, nel riquadro "La tua revisione", scegli:
-   - **Va bene così:** se vuoi scrivi una nota, poi clicca "Approva e pubblica". L'articolo diventa **Pubblicato** e compare "Articolo approvato e pubblicato."
+   - **Va bene così:** se vuoi scrivi una nota, poi clicca "Approva e pubblica". L'articolo diventa **Pubblicato** e compare "Articolo approvato e pubblicato." Da quel momento è sul sito pubblico, in cima alla prima pagina (capitolo 8).
    - **Serve qualche correzione:** scrivi nella casella "Nota per l'autore" cosa deve cambiare (chiaro e preciso), poi clicca "Rimanda all'autore". L'articolo torna **Bozza** all'autore, con la tua nota.
 5. Torni all'elenco "Da revisionare". Se non c'è più niente leggi "Nessun articolo da revisionare. Ottimo lavoro!"
 
@@ -529,7 +530,81 @@ immagini è in arrivo: oggi il testo è semplice.
 
 ---
 
-## 8. Se qualcosa non va
+## 8. Il sito pubblico: cosa vedono i lettori e come si condivide
+
+Quando un revisore clicca "Approva e pubblica", l'articolo compare **subito**
+sul sito pubblico. I lettori non hanno bisogno di un account. Vedono **solo**
+gli articoli pubblicati: bozze, articoli in revisione, note dei revisori,
+risultati dell'IA, contatti ed email restano nascosti.
+
+### Cosa c'è sul sito
+
+- **Prima pagina:** gli ultimi articoli, il più recente in grande. Ogni scheda
+  ha categoria, titolo, sommario, autore, data, minuti di lettura e il
+  pulsante di condivisione (l'icona con tre puntini collegati). In fondo,
+  "Meno recenti →" porta agli articoli più vecchi.
+- **Pagina dell'articolo:** titolo, sommario, autore, data, testo e il
+  riquadro **"Fonti"**, con tutti i link che l'autore ha messo nel testo,
+  numerati. Per questo è importante mettere il link di ogni fonte nel testo.
+- **Autore:** cliccando il nome dell'autore si vedono tutti i suoi articoli
+  pubblicati. Si vede solo il nome (quello di "Il mio profilo"), mai l'email.
+- **Categorie e tag:** in alto, sotto il nome del sito, ci sono le categorie;
+  in fondo all'articolo i tag (es. "#bilancio"). Cliccandoli si vedono gli
+  articoli di quell'argomento.
+- **Cerca:** in alto a destra "Cerca articoli". Scrivi una parola e premi
+  Invio.
+- **Feed RSS:** in fondo alla pagina, per chi segue il sito con un lettore di
+  notizie.
+
+Il sito si adatta al telefono e segue il tema chiaro o scuro del dispositivo.
+
+### Vedere online un tuo articolo
+
+1. Apri l'articolo pubblicato da "I miei articoli".
+2. In alto clicca "Vedi sul sito": si apre la pagina che vedono i lettori.
+
+### Condividere un articolo (lettori, autori e revisori)
+
+Sul telefono:
+
+1. Apri l'articolo.
+2. Tocca il pulsante rosso "Condividi" (in alto, oppure nella barra in basso
+   che resta sempre visibile).
+3. Si apre il menu di condivisione del telefono: scegli l'app (WhatsApp,
+   Telegram, Instagram, Messaggi…) e invia.
+4. Per WhatsApp c'è anche il pulsante verde, sempre in basso: un tocco e sei
+   già nella chat.
+
+Sul computer:
+
+1. Sotto il titolo clicca il cerchio del social che vuoi: WhatsApp, Telegram,
+   X, Facebook o LinkedIn. Si apre il social con il link già pronto.
+2. Oppure clicca "Condividi": si apre il riquadro "Condividi" con anche
+   Bluesky ed "Email". Per chiuderlo clicca la "X", premi Esc o clicca fuori.
+3. Per incollare il link dove vuoi, clicca "Copia link". In basso compare
+   "Link copiato. Ora puoi incollarlo dove vuoi."
+
+Dalla prima pagina, da una categoria o da un autore: clicca l'icona di
+condivisione sulla scheda dell'articolo. Puoi condividere anche la pagina di
+un autore o di una categoria con l'icona accanto al nome.
+
+Da "I miei articoli": apri un articolo pubblicato e clicca "Condividi" in alto.
+
+Tutto funziona anche da tastiera: Tab per spostarsi, Invio per scegliere,
+Esc per chiudere.
+
+Il link condiviso è sempre pulito e corto, per esempio
+`…/a/titolo-dell-articolo`. Su WhatsApp, Facebook, X, LinkedIn e Telegram
+compare un'anteprima con il titolo grande, l'autore e la data.
+
+🚧 **In arrivo**: scegliere categorie, tag e immagine di copertina quando
+scrivi un articolo (oggi le hanno solo gli articoli che importeremo dal
+vecchio sito; gli altri mostrano un riquadro colorato al posto della foto);
+il dominio immoderati.it.
+
+---
+
+## 9. Se qualcosa non va
 
 | Cosa vedi | Cosa fare |
 | --- | --- |
@@ -589,6 +664,8 @@ immagini è in arrivo: oggi il testo è semplice.
 | "Articolo non trovato, oppure non hai il permesso di vederlo." | Le bozze degli altri autori non sono visibili. Controlla di aver aperto un tuo articolo. |
 | "Il tuo account non può scrivere articoli." | Il tuo ruolo è "Solo contatti". Se devi scrivere, chiedi all'amministratore. |
 | "Impossibile salvare la bozza." o altri "Impossibile …" | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
+| "Non riesco a copiare: tieni premuto sul link e copialo." | Il browser non permette di copiare da solo. Nel riquadro "Condividi" tieni premuto (o seleziona) l'indirizzo e copialo a mano, oppure scegli direttamente un social. |
+| Ho pubblicato ma l'articolo non compare sul sito | Ricarica la pagina del sito (F5) dopo qualche secondo. Se dopo un paio di minuti ancora non c'è, avvisa l'amministratore. |
 | "Scrivi almeno il nome o il cognome." | In "Il mio profilo" hai lasciato vuoti sia Nome sia Cognome. Scrivine almeno uno. |
 | "La password attuale non è corretta." | Nella casella "Password attuale" scrivi la password che usi oggi per entrare (attento al tasto Maiuscole). |
 | "Le due nuove password non sono uguali." | Riscrivi la nuova password, identica, in "Nuova password" e "Ripeti la nuova password". |

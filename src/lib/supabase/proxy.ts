@@ -4,6 +4,18 @@ import { supabasePublishableKey, supabaseUrl } from "./env";
 
 const PUBLIC_PATHS = ["/", "/login", "/auth", "/invito"];
 
+// Sito pubblico per i lettori: niente sessione da aggiornare, niente login.
+const PUBLIC_SITE = ["/a", "/categoria", "/tag", "/autore", "/cerca", "/feed", "/p"];
+const PUBLIC_FILES = ["/sitemap.xml", "/robots.txt", "/opengraph-image"];
+
+function isPublicSite(pathname: string) {
+  return (
+    pathname === "/" ||
+    PUBLIC_FILES.some((f) => pathname === f || pathname.startsWith(`${f}`)) ||
+    PUBLIC_SITE.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  );
+}
+
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some(
     (p) => pathname === p || (p !== "/" && pathname.startsWith(`${p}/`)),
@@ -12,6 +24,10 @@ function isPublic(pathname: string) {
 
 // Aggiorna la sessione Supabase a ogni richiesta e protegge le pagine private.
 export async function updateSession(request: NextRequest) {
+  if (isPublicSite(request.nextUrl.pathname)) {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {

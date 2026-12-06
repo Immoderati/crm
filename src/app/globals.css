@@ -84,3 +84,15 @@
     backdrop-filter: blur(2px);
   }
 }
+
+/* Avviso "Link copiato" del sito pubblico. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

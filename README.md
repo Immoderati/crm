@@ -36,6 +36,10 @@ Backup del database: `docs/backup-e-ripristino.md`.
 | `src/lib/auth.ts` | Utente corrente e ruolo (unico punto di accesso) |
 | `src/app/login/` | Accesso, registrazione, uscita |
 | `src/app/contatti/` | Elenco e inserimento contatti |
+| `src/app/(sito)/` | Sito pubblico senza login: `/` ultimi articoli, `/a/<slug>` articolo (+ immagine social), `/categoria/<slug>`, `/tag/<slug>`, `/autore/<slug o id>`, `/cerca?q=` |
+| `src/app/feed`, `sitemap.ts`, `robots.ts`, `p/[id]` | RSS (`/feed`), sitemap, robots, link breve `/p/<id>` |
+| `src/lib/public/` | Dati del sito pubblico: letti sempre come `anon` (solo pubblicati), in cache `use cache` (1 minuto) e aggiornati subito con `updateTag("posts")` quando un revisore pubblica |
+| `src/components/public/` | Schede articolo, barra "Condividi" (Web Share API + WhatsApp, Telegram, X, Facebook, LinkedIn, Bluesky, email, copia link) |
 | `supabase/migrations/` | Schema del database, applicato in ordine |
 
 ## Utenti e ruoli

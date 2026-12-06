@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
+  Globe,
   History,
   Send,
   Save,
@@ -30,6 +31,8 @@ import { contentHash } from "@/lib/ai/check";
 import { loadActiveGuidelines } from "@/lib/ai/guidelines";
 import { AI_CHECK_COLUMNS, type AiCheck, type AiReview } from "@/lib/ai/types";
 import { formatDate } from "@/lib/posts";
+import { ShareButton } from "@/components/public/share";
+import { absolute, paths } from "@/lib/public/site";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import {
@@ -84,7 +87,7 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
   const { data: post } = Number.isSafeInteger(id)
     ? await supabase
         .from("posts")
-        .select("id, title, excerpt, content, status, published_at, modified_at, author:authors(display_name, profile_id)")
+        .select("id, slug, title, excerpt, content, status, published_at, modified_at, author:authors(display_name, profile_id)")
         .eq("id", id)
         .maybeSingle()
     : { data: null };
@@ -150,10 +153,26 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
         </span>
       }
       actions={
-        <Link href={backHref} className={buttonClass("ghost")}>
-          <ArrowLeft aria-hidden />
-          {mine ? "I miei articoli" : "Da revisionare"}
-        </Link>
+        <>
+          <Link href={backHref} className={buttonClass("ghost")}>
+            <ArrowLeft aria-hidden />
+            {mine ? "I miei articoli" : "Da revisionare"}
+          </Link>
+          {post.status === "publish" && post.slug && (
+            <>
+              <Link href={paths.post(post.slug)} className={buttonClass("secondary")}>
+                <Globe aria-hidden />
+                Vedi sul sito
+              </Link>
+              <ShareButton
+                url={absolute(paths.post(post.slug))}
+                title={post.title}
+                label
+                className="border bg-card text-foreground"
+              />
+            </>
+          )}
+        </>
       }
     >
       <NoticeBox message={pick("message")} />

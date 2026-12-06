@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { updateTag } from "next/cache";
+import { PUBLIC_TAG } from "@/lib/public/data";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { slugify } from "@/lib/posts";
@@ -433,6 +435,8 @@ export async function approve(formData: FormData) {
     p_note: text(formData.get("note")),
   });
   if (error) go(`/articoli/${id}`, { error: dbMessage(error, "Impossibile pubblicare l'articolo.") });
+  // Il sito pubblico mostra subito il nuovo articolo (home, categorie, RSS, sitemap).
+  updateTag(PUBLIC_TAG);
   go("/revisione", { message: "Articolo approvato e pubblicato." });
 }
 
