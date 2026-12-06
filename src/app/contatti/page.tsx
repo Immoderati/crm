@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "../login/actions";
+import { AppHeader, PendingNotice } from "@/components/app-header";
 import { createContact } from "./actions";
 
 export default function ContattiPage({ searchParams }: PageProps<"/contatti">) {
@@ -23,24 +23,13 @@ async function Contatti({
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : undefined;
 
-  const header = (
-    <header className="flex items-center justify-between gap-4">
-      <h1 className="text-2xl font-semibold">Contatti</h1>
-      <form action={signOut} className="flex items-center gap-3 text-sm">
-        <span className="text-neutral-500">{user.displayName ?? user.email}</span>
-        <button className="rounded-md border px-3 py-1">Esci</button>
-      </form>
-    </header>
-  );
+  const header = <AppHeader user={user} title="Contatti" />;
 
   if (user.role === "pending") {
     return (
       <>
         {header}
-        <p className="rounded-md bg-amber-50 p-4 text-amber-900">
-          Il tuo account è in attesa di abilitazione da parte di un
-          amministratore.
-        </p>
+        <PendingNotice />
       </>
     );
   }

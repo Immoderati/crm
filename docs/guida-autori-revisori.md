@@ -17,18 +17,17 @@ Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
 
 | Ruolo | Cosa fa |
 | --- | --- |
-| **Autore** | Scrive gli articoli e li manda in revisione. |
-| **Revisore** | Legge gli articoli degli autori, li approva o chiede correzioni. |
-| **Amministratore** | Abilita i nuovi account e decide chi è autore e chi è revisore. |
+| **Autore** | Scrive gli articoli e li manda in revisione. Usa anche i contatti. |
+| **Revisore** | Legge gli articoli degli altri, li approva (e così li pubblica) o li rimanda all'autore con una nota. Può anche scrivere articoli suoi. |
+| **Amministratore** | Abilita i nuovi account e decide chi è autore e chi è revisore. Può fare tutto. |
 
-**Oggi** la piattaforma conosce solo tre stati per un account:
+Altri due stati che puoi vedere accanto al tuo nome, in alto a destra:
 
 - **In attesa**: ti sei registrato, ma nessuno ti ha ancora abilitato. Non vedi niente.
-- **Abilitato**: puoi entrare e usare la pagina "Contatti".
-- **Amministratore**: come abilitato, più la gestione degli account.
+- **Solo contatti**: puoi usare la pagina "Contatti", ma non scrivere articoli.
 
-🚧 **In arrivo**: i ruoli separati "Autore" e "Revisore". Per ora autori e
-revisori, una volta abilitati, vedono e fanno esattamente le stesse cose.
+In alto in ogni pagina trovi i collegamenti che puoi usare: "I miei articoli",
+"Da revisionare" (solo revisori), "Contatti" e "Utenti" (solo amministratore).
 
 ---
 
@@ -44,7 +43,7 @@ Ti serve: un indirizzo email che usi davvero e una password di almeno 8 caratter
 6. Compare un riquadro verde: "Registrazione ricevuta. Conferma l'email, poi un amministratore abiliterà il tuo accesso."
 7. Apri la tua casella di posta. Cerca l'email di conferma (guarda anche nello **spam**).
 8. Clicca il link dentro l'email.
-9. Avvisa l'amministratore che ti sei registrato, e digli con quale email.
+9. Avvisa l'amministratore che ti sei registrato, digli con quale email e se devi scrivere (autore) o revisionare (revisore).
 10. Aspetta che l'amministratore ti abiliti. Finché non lo fa, vedrai solo un messaggio giallo di attesa (vedi capitolo 4).
 
 ---
@@ -55,9 +54,9 @@ Ti serve: un indirizzo email che usi davvero e una password di almeno 8 caratter
 2. Clicca "Accedi".
 3. Scrivi la tua email e la tua password.
 4. Clicca "Accedi" (il primo pulsante, sopra "Registrati").
-5. Arrivi alla pagina "Contatti".
+5. Arrivi alla pagina "I miei articoli". Se il tuo ruolo è "Solo contatti", clicca "Contatti" in alto.
 
-**Per uscire:** in alto a destra, accanto al tuo nome, clicca "Esci". Torni alla pagina di accesso.
+**Per uscire:** in alto a destra, accanto al tuo nome e al tuo ruolo, clicca "Esci". Torni alla pagina di accesso.
 
 Usi un computer condiviso? Clicca sempre "Esci" quando hai finito.
 
@@ -74,14 +73,14 @@ l'amministratore non ti ha ancora abilitato.
 
 ---
 
-## 5. La pagina "Contatti" (oggi disponibile)
+## 5. La pagina "Contatti"
 
-È l'unica pagina di lavoro che esiste oggi. È una rubrica condivisa: tutti gli
-account abilitati vedono gli stessi contatti.
+È una rubrica condivisa: tutti gli account abilitati (autori, revisori,
+"Solo contatti", amministratori) vedono gli stessi contatti.
 
 ### Vedere i contatti
 
-1. Entra (capitolo 3).
+1. Entra (capitolo 3) e clicca "Contatti" in alto.
 2. Sotto il riquadro "Nuovo contatto" trovi la tabella con Nome, Email, Telefono e Azienda.
 3. Se non c'è ancora nessuno, leggi "Nessun contatto ancora."
 
@@ -99,26 +98,93 @@ sbagliato, chiedi all'amministratore.
 
 ## 6. Il lavoro tra autore e revisore
 
-🚧 **In arrivo.** Niente di questo capitolo esiste ancora sulla piattaforma.
-Serve a farti sapere come funzionerà.
+Ogni articolo ha uno di questi stati (gli stessi di WordPress):
 
-L'archivio del vecchio sito (articoli, pagine, categorie, tag, commenti) avrà
-la stessa struttura di WordPress, quindi gli articoli manterranno gli stessi
-indirizzi e gli stessi stati che conosci già: **Bozza**, **In revisione**,
-**Pubblicato**.
+| Stato | Cosa vuol dire | Chi lo vede |
+| --- | --- | --- |
+| **Bozza** (grigio) | L'autore ci sta lavorando. | Solo l'autore e i revisori. |
+| **In revisione** (giallo) | L'autore ha finito, aspetta un revisore. Nessuno può cambiarlo, tranne il revisore. | Solo l'autore e i revisori. |
+| **Pubblicato** (verde) | Approvato da un revisore. | Tutti. |
 
-Il percorso previsto di un articolo:
+Il percorso, in breve:
 
-1. **Autore**: crea un articolo nuovo. L'articolo è una **Bozza**: lo vedi solo tu.
-2. **Autore**: quando è pronto, lo manda in revisione. Diventa **In revisione** e non puoi più cambiarlo finché il revisore non risponde.
-3. **Revisore**: apre l'elenco degli articoli in revisione e ne legge uno.
-4. **Revisore**: sceglie una di due strade:
-   - **Approva** → l'articolo diventa **Pubblicato** e lo vedono tutti.
-   - **Chiede correzioni** e scrive cosa cambiare → l'articolo torna **Bozza** all'autore, con la nota del revisore.
-5. **Autore**: se ha ricevuto correzioni, le fa e ricomincia dal passo 2.
+1. L'autore scrive una **Bozza**.
+2. L'autore clicca "Manda in revisione": diventa **In revisione**.
+3. Un revisore la legge e sceglie:
+   - "Approva e pubblica" → diventa **Pubblicato**;
+   - "Rimanda all'autore" con una nota → torna **Bozza**, e l'autore vede la nota.
+4. Se è tornata Bozza, l'autore corregge e ricomincia dal passo 2.
 
-I dettagli esatti (nomi dei pulsanti, avvisi via email) verranno scritti qui
-quando la funzione sarà pronta.
+### 6.1 Autore: scrivere un articolo nuovo
+
+1. Entra (capitolo 3). Sei nella pagina "I miei articoli".
+2. Clicca "Nuovo articolo".
+3. Scrivi il "Titolo".
+4. Se vuoi, scrivi un "Sommario" (due righe che riassumono l'articolo).
+5. Scrivi il "Testo". Per andare a capo con un nuovo paragrafo lascia una riga vuota.
+6. Clicca "Salva bozza".
+7. Compare un riquadro verde "Bozza salvata." L'articolo ora è una **Bozza**.
+
+Puoi chiudere e tornare quando vuoi: l'articolo resta nell'elenco "I miei articoli".
+
+### 6.2 Autore: modificare una bozza
+
+1. Clicca "I miei articoli" in alto.
+2. Clicca il titolo dell'articolo.
+3. Cambia quello che vuoi.
+4. Clicca "Salva bozza". **Ricordati di salvare**: se chiudi la pagina senza salvare, le modifiche si perdono.
+
+### 6.3 Autore: mandare in revisione
+
+1. Apri la bozza (capitolo 6.2).
+2. Controlla che ci sia il titolo.
+3. Clicca "Manda in revisione". Le ultime modifiche vengono salvate in automatico.
+4. Compare "Articolo mandato in revisione." e lo stato diventa **In revisione**.
+5. Da ora non puoi più modificarlo. Aspetta la risposta di un revisore.
+
+### 6.4 Autore: se il revisore chiede correzioni
+
+1. In "I miei articoli" l'articolo torna **Bozza**, e sotto il titolo c'è una riga rossa "Da correggere: …".
+2. Clicca il titolo. In alto, nel riquadro rosso "Il revisore chiede queste correzioni:", leggi cosa cambiare.
+3. Fai le correzioni.
+4. Clicca "Manda in revisione" (capitolo 6.3).
+
+In fondo a ogni articolo c'è lo "Storico": chi l'ha mandato, approvato o rimandato, quando, e con quale nota.
+
+### 6.5 Autore: eliminare una bozza
+
+Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati.
+
+1. Apri la bozza.
+2. In fondo, metti la spunta su "Sì, voglio eliminare questa bozza".
+3. Clicca "Elimina bozza". **Non si può annullare.**
+
+### 6.6 Revisore: revisionare un articolo
+
+1. Clicca "Da revisionare" in alto. Vedi gli articoli **In revisione**, i più vecchi per primi.
+2. Clicca il titolo di un articolo e leggilo.
+3. In fondo, nel riquadro "La tua revisione", scegli:
+   - **Va bene così:** se vuoi scrivi una nota, poi clicca "Approva e pubblica". L'articolo diventa **Pubblicato** e compare "Articolo approvato e pubblicato."
+   - **Serve qualche correzione:** scrivi nella casella "Nota per l'autore" cosa deve cambiare (chiaro e preciso), poi clicca "Rimanda all'autore". L'articolo torna **Bozza** all'autore, con la tua nota.
+4. Torni all'elenco "Da revisionare".
+
+Non puoi approvare un **tuo** articolo: deve farlo un altro revisore. Nell'elenco
+i tuoi articoli hanno la scritta "(tuo)".
+
+### 6.7 Amministratore: abilitare un account e scegliere il ruolo
+
+1. Clicca "Utenti" in alto.
+2. Trova la persona (nome, email, data di registrazione).
+3. Nel menu "Ruolo" scegli "Autore", "Revisore", "Solo contatti" o "Amministratore". "In attesa" blocca l'account.
+4. Clicca "Salva" sulla stessa riga. Compare "Ruolo aggiornato: …".
+5. Avvisa la persona: deve cliccare "Esci" e rientrare.
+
+Non puoi cambiare il tuo ruolo (per non chiuderti fuori per sbaglio).
+
+🚧 **In arrivo**: avvisi via email quando un articolo viene mandato in
+revisione, approvato o rimandato. Per ora controlla tu le pagine
+"I miei articoli" e "Da revisionare". Anche l'editor con grassetto, link e
+immagini è in arrivo: oggi il testo è semplice.
 
 ---
 
@@ -133,6 +199,15 @@ quando la funzione sarà pronta.
 | "Inserisci almeno un nome o un'email." | Nel nuovo contatto hai lasciato vuoti sia Nome/Cognome sia Email. Riempi almeno uno dei due. |
 | "Esiste già un contatto con questa email." | Quel contatto c'è già: cercalo nella tabella. Non serve aggiungerlo. |
 | "Impossibile salvare il contatto." o "Impossibile caricare i contatti." | Ricarica la pagina (tasto F5). Se succede ancora, esci, rientra e riprova. Poi avvisa l'amministratore. |
+| "Scrivi un titolo prima di mandare l'articolo in revisione." | Aggiungi il titolo, poi clicca di nuovo "Manda in revisione". |
+| "Scrivi almeno un titolo o un testo." | Il nuovo articolo è vuoto: scrivi qualcosa prima di "Salva bozza". |
+| "Non puoi più modificare questo articolo." o "Non puoi modificare questo articolo adesso." | L'articolo è già in revisione o pubblicato. Ricarica la pagina (F5) per vedere lo stato giusto. |
+| "Articolo non trovato o non più in bozza." / "… non più in revisione." | Qualcun altro l'ha appena cambiato. Ricarica la pagina (F5). |
+| "Scrivi all'autore cosa deve correggere." | Per rimandare un articolo la nota è obbligatoria: scrivila e clicca di nuovo "Rimanda all'autore". |
+| "Non puoi revisionare un tuo articolo: serve un altro revisore." | Chiedi a un altro revisore di approvarlo. |
+| "Articolo non trovato, oppure non hai il permesso di vederlo." | Le bozze degli altri autori non sono visibili. Controlla di aver aperto un tuo articolo. |
+| "Il tuo account non può scrivere articoli." | Il tuo ruolo è "Solo contatti". Se devi scrivere, chiedi all'amministratore. |
+| "Impossibile salvare la bozza." o altri "Impossibile …" | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
 | Mi rimanda sempre alla pagina di accesso | La sessione è scaduta: rientra (capitolo 3). |
 | Errore in inglese durante la registrazione | Di solito la password è troppo corta o l'email è già registrata. Prova a entrare con "Accedi"; se non funziona, scrivi all'amministratore. |
 

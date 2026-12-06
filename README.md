@@ -31,13 +31,32 @@ npm run dev
 
 ## Utenti e ruoli
 
-Chi si registra riceve il ruolo `pending` e non vede i dati. Un admin lo abilita:
+Chi si registra riceve il ruolo `pending` e non vede i dati. Un admin lo abilita
+dalla pagina `/utenti`. Il primo admin va impostato a mano:
 
 ```sql
-update public.profiles set role = 'staff' where id = (select id from auth.users where email = '...');
+update public.profiles set role = 'admin' where id = (select id from auth.users where email = '...');
 ```
 
-Ruoli: `pending` (in attesa), `staff` (usa il CRM), `admin` (gestisce tutto, elimina, importa).
+Ruoli: `pending` (in attesa), `staff` (solo contatti), `autore` (scrive articoli),
+`revisore` (approva o rimanda gli articoli degli altri, può anche scrivere),
+`admin` (gestisce tutto, elimina, importa).
+
+## Flusso editoriale
+
+Stati WordPress in `posts.status`: `draft` (Bozza) → `pending` (In revisione) →
+`publish` (Pubblicato), oppure `pending` → `draft` con nota del revisore.
+
+- Le transizioni passano dalle funzioni RPC `create_draft`, `submit_post`,
+  `approve_post`, `request_changes` (security invoker: valgono RLS e trigger).
+- I trigger `posts_workflow_*` impongono le regole anche a chi scrive direttamente
+  sulla tabella: l'autore cambia solo le sue bozze, solo un revisore pubblica,
+  nessuno approva i propri articoli (tranne l'admin).
+- Ogni account che scrive è collegato a una riga di `authors` (`profile_id`),
+  creata al primo articolo; se l'admin imposta `profiles.legacy_author_id`, si usa
+  l'autore del vecchio sito e i suoi articoli importati diventano suoi.
+- Note e storico in `post_reviews` (tabella nuova: le tabelle WordPress non cambiano).
+- Admin e import lato server (senza utente) non hanno vincoli.
 
 ## Compatibilità con WordPress
 
@@ -67,7 +86,9 @@ Note per l'import:
 - Dopo l'import eseguire `select private.sync_wp_sequences();` per riallineare
   gli ID automatici.
 - Visibilità: articoli, pagine e media pubblicati (senza password) sono leggibili
-  da tutti; bozze, metadati, autori e impostazioni solo dallo staff. Scrive solo l'admin.
+  da tutti; bozze e articoli in revisione solo dal loro autore e dai revisori;
+  autori e impostazioni dagli account abilitati. Oltre al flusso editoriale,
+  scrive solo l'admin.
 
 ## Modifiche al database
 

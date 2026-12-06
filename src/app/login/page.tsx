@@ -22,7 +22,7 @@ async function LoginForm({
     typeof params[k] === "string" ? (params[k] as string) : undefined;
   const error = pick("error");
   const message = pick("message");
-  const next = pick("next") ?? "/contatti";
+  const next = pick("next") ?? "/articoli";
 
   return (
     <form className="flex flex-col gap-3">

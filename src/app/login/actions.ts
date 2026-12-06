@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 function safeNext(value: FormDataEntryValue | null) {
   const next = typeof value === "string" ? value : "";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/contatti";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/articoli";
 }
 
 function back(params: Record<string, string>): never {

@@ -2,7 +2,15 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type AppRole = "pending" | "staff" | "admin";
+export type AppRole = "pending" | "staff" | "autore" | "revisore" | "admin";
+
+export const ROLE_LABELS: Record<AppRole, string> = {
+  pending: "In attesa",
+  staff: "Solo contatti",
+  autore: "Autore",
+  revisore: "Revisore",
+  admin: "Amministratore",
+};
 
 export type CurrentUser = {
   id: string;
@@ -10,6 +18,12 @@ export type CurrentUser = {
   displayName: string | null;
   role: AppRole;
 };
+
+export const canWrite = (u: CurrentUser) =>
+  u.role === "autore" || u.role === "revisore" || u.role === "admin";
+export const canReview = (u: CurrentUser) =>
+  u.role === "revisore" || u.role === "admin";
+export const isAdmin = (u: CurrentUser) => u.role === "admin";
 
 // Data Access Layer: unico punto in cui si legge l'utente corrente.
 export async function getCurrentUser(): Promise<CurrentUser> {
