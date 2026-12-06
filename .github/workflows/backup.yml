@@ -40,7 +40,7 @@ jobs:
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         if: steps.cfg.outputs.ok == 'true'
         with:
           version: 3.5.0
@@ -69,7 +69,7 @@ jobs:
           rm -rf backup "$name.tar.gz"
           echo "NAME=$name" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.cfg.outputs.ok == 'true'
         with:
           name: ${{ env.NAME }}
