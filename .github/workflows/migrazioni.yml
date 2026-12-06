@@ -1,0 +1,40 @@
+# Applica da sola le migrazioni del database (supabase/migrations) a ogni
+# unione su main, come farebbe Flyway. Serve una sola volta impostare i due
+# "secret" del repository: SUPABASE_ACCESS_TOKEN e SUPABASE_DB_PASSWORD.
+name: Migrazioni database
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/migrazioni.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: migrazioni-database
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: vgqjafwtuwfybpspwypw
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Controlla i secret
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" && test -n "$SUPABASE_DB_PASSWORD" || {
+            echo "::error::Mancano i secret SUPABASE_ACCESS_TOKEN e/o SUPABASE_DB_PASSWORD (Settings > Secrets and variables > Actions)."
+            exit 1
+          }
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+      - name: Migrazioni da applicare
+        run: supabase db push --dry-run
+      - name: Applica le migrazioni
+        run: supabase db push --yes
