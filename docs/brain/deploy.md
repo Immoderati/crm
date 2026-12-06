@@ -81,6 +81,9 @@ Solo nomi, **mai valori** in questo repository (tranne la chiave pubblica in
 | `VERCEL_ENV` | messa da Vercel | Decide se girano le migrazioni |
 | `NEXT_PUBLIC_SITE_URL` | facoltativa, `.env.example` | Indirizzo pubblico del sito per link condivisi, RSS, sitemap e anteprime social (es. quando arriva immoderati.it). Se manca: `https://$VERCEL_PROJECT_PRODUCTION_URL` |
 | `VERCEL_PROJECT_PRODUCTION_URL` | messa da Vercel | Dominio di produzione, usato se manca `NEXT_PUBLIC_SITE_URL` |
+| `GOOGLE_SITE_VERIFICATION` | facoltativa, Vercel Production | Codice del meta tag di Google Search Console (solo il valore di `content`). Serve un nuovo deploy |
+| `BING_SITE_VERIFICATION` | facoltativa, Vercel Production | Codice del meta tag `msvalidate.01` di Bing Webmaster Tools. Serve un nuovo deploy |
+| `SEO_BLOCCA_ADDESTRAMENTO_IA` | facoltativa | `1` chiude il sito ai crawler di solo addestramento IA in robots.txt ([seo.md](seo.md)). Serve un nuovo deploy |
 
 Aggiungi una variabile? Aggiorna questa tabella, `.env.example` (senza valore se
 segreta) e, se l'utente deve impostarla, digli dove su Vercel.

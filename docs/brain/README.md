@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-06 (TypeScript 6.0, Node 26 ovunque)
+Ultimo aggiornamento: 2026-12-06 (SEO e motori IA; prima: TypeScript 6.0, Node 26 ovunque)
 
 ## Cosa leggere per cosa
 
@@ -24,7 +24,8 @@ Ultimo aggiornamento: 2026-12-06 (TypeScript 6.0, Node 26 ovunque)
 | Scrivere o lanciare test, capire la CI | [convenzioni](convenzioni.md#test), [deploy](deploy.md#ci-su-ogni-pr) |
 | Fare o ripristinare un backup | [deploy](deploy.md#backup-del-database), `docs/backup-e-ripristino.md` |
 | Sapere cosa manca o è in sospeso | [aperto](aperto.md) |
-| Lavorare sul sito pubblico (lettori, condivisione, SEO) | [architettura](architettura.md), [dati](dati.md) (lettori anonimi) |
+| Lavorare sul sito pubblico (lettori, condivisione) | [architettura](architettura.md), [dati](dati.md) (lettori anonimi) |
+| SEO, sitemap, robots, JSON-LD, crawler IA, vecchi URL WordPress | [seo](seo.md) |
 | Importare l'archivio WordPress | [dati](dati.md#compatibilità-wordpress), [aperto](aperto.md) |
 
 ## Pagine
@@ -32,6 +33,7 @@ Ultimo aggiornamento: 2026-12-06 (TypeScript 6.0, Node 26 ovunque)
 - [architettura.md](architettura.md): stack, cartelle, pagine, flusso di una richiesta.
 - [dati.md](dati.md): tabelle, ruoli, RLS, stati degli articoli, invio in revisione, inviti, tabelle IA.
 - [ia.md](ia.md): primo filtro, revisione assistita, linea editoriale, dettatura (Mistral).
+- [seo.md](seo.md): canonici, sitemap, robots e crawler IA, JSON-LD, llms.txt, redirect dei vecchi URL.
 - [deploy.md](deploy.md): Vercel, migrazioni automatiche, variabili d'ambiente.
 - [convenzioni.md](convenzioni.md): testi in italiano, design, come aggiungere pagine e migrazioni, guida utenti, PR.
 - [servizi.md](servizi.md): servizi esterni e identificativi (nessun segreto).
