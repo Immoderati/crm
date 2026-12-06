@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { slugify } from "@/lib/posts";
 import {
   applySuggestions,
@@ -100,6 +101,24 @@ export async function updateDraft(formData: FormData) {
 // ---------------------------------------------------------------------------
 
 type Db = Awaited<ReturnType<typeof createClient>>;
+type Writer = NonNullable<ReturnType<typeof createAdminClient>>;
+
+const NO_WRITER_MESSAGE =
+  "Il controllo automatico non è configurato su questo sito (manca la chiave segreta del database). Avvisa l'amministratore.";
+
+// I controlli (post_ai_checks) li scrive solo il server, con la chiave
+// segreta: gli utenti possono solo leggerli, così nessuno può scriversi un
+// verdetto falso con chiamate dirette alle API. Va usato SOLO dopo che
+// saveDraft è riuscito con la sessione dell'utente: è la prova che
+// l'articolo è una bozza che l'utente può modificare.
+function checksWriter(id: number): Writer {
+  const admin = createAdminClient();
+  if (!admin) {
+    console.error("[primo-filtro] SUPABASE_SECRET_KEY mancante: impossibile salvare i controlli");
+    go(`/articoli/${id}`, { error: NO_WRITER_MESSAGE });
+  }
+  return admin;
+}
 
 async function loadPost(supabase: Db, id: number) {
   const { data } = await supabase
@@ -121,7 +140,7 @@ async function loadChecks(supabase: Db, id: number) {
 }
 
 // Legge dal modulo le scelte "Accetta"/"Rifiuta" sui suggerimenti e le salva.
-async function saveDecisions(supabase: Db, formData: FormData, checks: AiCheck[]) {
+async function saveDecisions(writer: Writer, formData: FormData, checks: AiCheck[]) {
   const checkId = Number(formData.get("ai_check_id"));
   const check = checks.find((c) => c.id === checkId);
   if (!check) return null;
@@ -136,10 +155,11 @@ async function saveDecisions(supabase: Db, formData: FormData, checks: AiCheck[]
   }
   const { verdict, reasons } = evaluate(check, decisions);
   if (changed || verdict !== check.verdict) {
-    await supabase
+    await writer
       .from("post_ai_checks")
       .update({ decisions, verdict, blocking_reasons: reasons })
-      .eq("id", check.id);
+      .eq("id", check.id)
+      .eq("post_id", check.post_id);
   }
   return { ...check, decisions, verdict, blocking_reasons: reasons };
 }
@@ -161,12 +181,13 @@ function addedSources(checks: AiCheck[]): AddedSource[] {
   );
 }
 
-async function newCheck(supabase: Db, id: number, post: PostText, checks: AiCheck[]) {
+async function newCheck(supabase: Db, writer: Writer, id: number, post: PostText, checks: AiCheck[]) {
   const guidelines = await loadActiveGuidelines(supabase);
   const result = await runCheck(post, rejectedPairs(checks), addedSources(checks), guidelines);
-  const { data, error } = await supabase
+  const { data: claims } = await supabase.auth.getClaims();
+  const { data, error } = await writer
     .from("post_ai_checks")
-    .insert({ post_id: id, ...result })
+    .insert({ post_id: id, created_by: claims?.claims?.sub ?? null, ...result })
     .select(AI_CHECK_COLUMNS)
     .single();
   if (error) {
@@ -187,13 +208,14 @@ async function prepareCheck(formData: FormData, { forceNew }: { forceNew: boolea
   const id = postId(formData);
   const err = await saveDraft(id, formData);
   if (err) go(`/articoli/${id}`, { error: err });
+  const writer = checksWriter(id);
 
   const supabase = await createClient();
   const post = await loadPost(supabase, id);
   if (!post) go("/articoli", { error: "Articolo non trovato." });
 
   const checks = await loadChecks(supabase, id);
-  const saved = await saveDecisions(supabase, formData, checks);
+  const saved = await saveDecisions(writer, formData, checks);
   if (saved) checks[checks.findIndex((c) => c.id === saved.id)] = saved;
 
   const hash = contentHash(post);
@@ -206,7 +228,7 @@ async function prepareCheck(formData: FormData, { forceNew }: { forceNew: boolea
     current.verdict === "error" ||
     (current.verdict === "unavailable" && mistralConfigured());
   if (retry) {
-    const fresh = await newCheck(supabase, id, post, checks);
+    const fresh = await newCheck(supabase, writer, id, post, checks);
     if (!fresh) go(`/articoli/${id}`, { error: "Impossibile salvare il risultato del controllo. Riprova." });
     current = fresh;
   }
@@ -268,12 +290,13 @@ export async function applyAccepted(formData: FormData) {
   const id = postId(formData);
   const err = await saveDraft(id, formData);
   if (err) go(`/articoli/${id}`, { error: err });
+  const writer = checksWriter(id);
 
   const supabase = await createClient();
   const post = await loadPost(supabase, id);
   if (!post) go("/articoli", { error: "Articolo non trovato." });
   const checks = await loadChecks(supabase, id);
-  const check = await saveDecisions(supabase, formData, checks);
+  const check = await saveDecisions(writer, formData, checks);
   if (!check) go(`/articoli/${id}`, { error: "Controllo non trovato. Ricarica la pagina." });
 
   const accepted = check.suggestions.filter((s) => check.decisions[s.id] === "accepted");
@@ -292,10 +315,11 @@ export async function applyAccepted(formData: FormData) {
 
   const decisions = { ...check.decisions, ...result };
   const { verdict, reasons } = evaluate(check, decisions);
-  await supabase
+  await writer
     .from("post_ai_checks")
     .update({ decisions, verdict, blocking_reasons: reasons })
-    .eq("id", check.id);
+    .eq("id", check.id)
+      .eq("post_id", check.post_id);
 
   const applied = Object.values(result).filter((r) => r === "applied").length;
   const missing = Object.values(result).filter((r) => r === "not_found").length;
@@ -313,12 +337,13 @@ export async function addSourceLinks(formData: FormData) {
   const id = postId(formData);
   const err = await saveDraft(id, formData);
   if (err) go(`/articoli/${id}`, { error: err });
+  const writer = checksWriter(id);
 
   const supabase = await createClient();
   const post = await loadPost(supabase, id);
   if (!post) go("/articoli", { error: "Articolo non trovato." });
   const checks = await loadChecks(supabase, id);
-  const check = await saveDecisions(supabase, formData, checks);
+  const check = await saveDecisions(writer, formData, checks);
   if (!check) go(`/articoli/${id}`, { error: "Controllo non trovato. Ricarica la pagina." });
 
   const items: { gap: AiSourceGap; url: string; label: string }[] = [];
@@ -354,19 +379,21 @@ export async function addSourceLinks(formData: FormData) {
     const decisions = { ...check.decisions };
     for (const i of added) decisions[i.gap.id] = "source_added";
     const { verdict, reasons } = evaluate(check, decisions);
-    await supabase
+    await writer
       .from("post_ai_checks")
       .update({ decisions, verdict, blocking_reasons: reasons })
-      .eq("id", check.id);
+      .eq("id", check.id)
+      .eq("post_id", check.post_id);
 
     // Il link resta anche salvato come fonte strutturata sul controllo.
     const now = new Date().toISOString();
     const links: Record<string, AiSourceLink> = { ...(check.source_links ?? {}) };
     for (const i of added) links[i.gap.id] = { url: i.url, label: i.label, added_at: now };
-    const { error: linkError } = await supabase
+    const { error: linkError } = await writer
       .from("post_ai_checks")
       .update({ source_links: links })
-      .eq("id", check.id);
+      .eq("id", check.id)
+      .eq("post_id", check.post_id);
     if (linkError) console.error("[fonti] salvataggio link", linkError.message);
   }
 

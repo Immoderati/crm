@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 6 dicembre 2026 (account solo su invito: link creato da un amministratore, con il ruolo già scelto)
+Ultimo aggiornamento: 6 dicembre 2026 (nuovo messaggio se il controllo automatico non è configurato sul sito)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -553,6 +553,7 @@ immagini è in arrivo: oggi il testo è semplice.
 | "Il controllo automatico non ha risposto…" | Aspetta un minuto e clicca di nuovo "Manda in revisione". Se non va ancora, clicca "Manda senza controllo". |
 | "Il controllo IA non è attivo. Puoi comunque mandare l'articolo in revisione." | Normale finché il controllo non viene acceso: clicca "Manda in revisione". |
 | "Il controllo IA non è attivo e senza controllo non si può mandare in revisione. Avvisa l'amministratore." | Scrivi all'amministratore: il controllo automatico va riacceso. |
+| "Il controllo automatico non è configurato su questo sito (manca la chiave segreta del database). Avvisa l'amministratore." | Il tuo testo è salvato come bozza, ma per ora non puoi mandarlo in revisione. Scrivi all'amministratore: il sito va configurato. Succede anche nelle versioni di prova del sito: usa il sito principale. |
 | "Per mandare un articolo in revisione usa il pulsante "Manda in revisione"." | Apri l'articolo da "I miei articoli" e clicca "Manda in revisione": il primo filtro parte da solo. |
 | "Puoi mandare senza controllo solo quando il controllo automatico non risponde." | Clicca "Manda in revisione": il controllo parte da solo. |
 | "Non hai accettato nessuna correzione…" | Prima di "Applica accettate" clicca "Accetta" sulle correzioni che vuoi. |

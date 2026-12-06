@@ -24,7 +24,7 @@ tabelle nuove (`post_reviews`, `post_ai_checks`, `post_ai_reviews`, ...).
 | `authors` | Autori in stile `wp_users`; `profile_id` collega un account (uno a uno) | lettura abilitati |
 | `posts` + `post_meta`, `terms`, `post_terms`, `term_meta`, `comments`, `comment_meta`, `author_meta`, `site_options` | Contenuti WP | vedi RLS sotto |
 | `post_reviews` | Storico: `submitted` / `approved` / `changes_requested` con nota | autore del post e revisori |
-| `post_ai_checks` | Ogni esecuzione del primo filtro IA | autore (le sue bozze) e revisori |
+| `post_ai_checks` | Ogni esecuzione del primo filtro IA | leggono autore e revisori; **scrive solo il server** (`service_role`, chiave segreta), solo su bozze |
 | `post_ai_reviews` | Ogni revisione assistita | solo revisori, solo su post `pending` |
 | `editorial_guidelines` | Versioni della linea editoriale (solo aggiunte, l'ultima è attiva, testo vuoto = nessuna) | legge chi scrive, scrive solo admin |
 | `invites` | Inviti: solo hash sha256 del codice, ruolo, scadenza 48 ore | admin |
@@ -68,6 +68,14 @@ con SQL (vedi `README.md`).
 2. accende `immoderati.submit_post` (valido solo nella transazione); il trigger
    `posts_submit_guard` rifiuta ogni `draft → pending` senza quel segnale, così
    nessuno salta il filtro scrivendo direttamente sulla tabella.
+
+Il gate si fida del verdetto perché **nessun utente può scriverlo**: da
+`20261206203000_ai_checks_server_only.sql` gli utenti (admin compresi) hanno
+solo `select` su `post_ai_checks`. L'app scrive controlli e scelte
+dell'autore con `createAdminClient()` (`checksWriter` in
+`src/app/articoli/actions.ts`), sempre **dopo** che `saveDraft` è riuscito con
+la sessione dell'utente (prova che la bozza è sua). Il trigger rifiuta
+controlli su articoli che non sono bozze. Test: `tests/db/submit-gate.test.ts`.
 
 ## Inviti e account
 

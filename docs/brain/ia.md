@@ -23,14 +23,16 @@ sempre il revisore umano.
 
 1. "Controlla" o "Manda in revisione" salvano la bozza; se non c'è un controllo
    sul testo attuale (o l'ultimo è `error`, o prima mancava la chiave) ne parte
-   uno nuovo, salvato in `post_ai_checks`.
+   uno nuovo, salvato in `post_ai_checks` **dal server con la chiave segreta**
+   (`checksWriter`; senza `SUPABASE_SECRET_KEY` l'autore vede "Il controllo
+   automatico non è configurato su questo sito…").
 2. Il modello restituisce suggerimenti (`errore`/`consiglio`), fonti mancanti
    (`bloccante`/`consiglio`) e, se c'è la linea editoriale, rilievi (solo avvisi,
    `lineaEditorialeBloccante: false`).
 3. L'autore accetta/rifiuta ogni correzione e può incollare un link sotto ogni
    fonte mancante ("Aggiungi link": il link va nel testo dopo la frase e in
    `source_links`; la segnalazione diventa `source_added`).
-4. `evaluate` ricalcola il verdetto; `submit_post` nel database accetta solo un
+4. `evaluate` ricalcola il verdetto lato server (anche le scelte dell'autore le salva il server); `submit_post` nel database accetta solo un
    controllo non `fail` sul testo attuale ([dati.md](dati.md#invio-in-revisione-gate)).
 
 Valori attuali in `STANDARD`: max 30.000 caratteri, min 80 parole, 0 errori

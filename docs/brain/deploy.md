@@ -62,7 +62,7 @@ Solo nomi, **mai valori** in questo repository (tranne la chiave pubblica in
 | `MIGRATE_FORCE` | solo a mano in locale | `1` forza le migrazioni fuori da Vercel |
 | `MISTRAL_API_KEY` | Vercel (Production + Preview), solo server | Filtro IA, revisione assistita, dettatura |
 | `MISTRAL_MODEL`, `MISTRAL_STT_MODEL` | facoltative | Cambiano i modelli Mistral |
-| `SUPABASE_SECRET_KEY` | Vercel, **solo Production**, solo server | Crea gli account invitati già confermati (`src/lib/supabase/admin.ts`). Richiesta, non confermata |
+| `SUPABASE_SECRET_KEY` | Vercel, **solo Production**, solo server | **Obbligatoria**: è l'unico modo in cui l'app salva i controlli del primo filtro (`post_ai_checks`) e crea gli account invitati già confermati (`src/lib/supabase/admin.ts`). Presente su Production (verificato 2026-12-06) |
 | `SUPABASE_DB_URL` | **Secret GitHub** (Actions) | Session pooler, solo per il backup notturno. Richiesto, non confermato |
 | `BACKUP_PASSPHRASE` | **Secret GitHub** (Actions) + gestore password di Saul | Cifra i backup. Richiesto, non confermato |
 | `TEST_DATABASE_URL` | CI e locale | Postgres **locale** per i test del database (predefinito porta 54329) |

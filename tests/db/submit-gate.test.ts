@@ -91,7 +91,7 @@ describe("cancello del controllo automatico", () => {
     withDb(async (db) => {
       const autore = await db.user("autore");
       const id = await db.draft(autore);
-      await db.as(autore);
+      await db.as("service");
       await db.q("insert into public.post_ai_checks (post_id, verdict, content_hash) values ($1, 'pass', 'falsa')", [id]);
       const { content_hash } = await db.one<{ content_hash: string }>(
         "select content_hash from public.post_ai_checks where post_id = $1",
@@ -101,26 +101,56 @@ describe("cancello del controllo automatico", () => {
       expect(content_hash).toMatch(/^[0-9a-f]{32}$/);
     }));
 
-  // FALLA NOTA (da chiudere): oggi il risultato del controllo lo salva il
-  // server con la sessione dell'autore, quindi l'autore, con chiamate dirette
-  // alle API, può scrivere un verdetto "pass" falso e saltare il filtro.
-  // Per chiuderla serve che lo scriva solo il server (chiave segreta).
-  // Quando la falla è chiusa, questi test iniziano a "passare" e vitest
-  // segnala l'errore: togliere ".fails".
-  it.fails("FALLA NOTA: l'autore non può inventarsi un controllo superato", () =>
+  // Falla chiusa (migrazione 20261206203000_ai_checks_server_only): i
+  // controlli li scrive solo il server con la chiave segreta. Prima l'autore
+  // poteva scriversi un verdetto "pass" falso con chiamate dirette alle API.
+  it("l'autore non può inventarsi un controllo superato", () =>
     withDb(async (db) => {
       const autore = await db.user("autore");
       const id = await db.draft(autore);
       await db.as(autore);
-      await db.fails("insert into public.post_ai_checks (post_id, verdict, suggestions) values ($1, 'pass', '[]')", [id]);
+      await db.fails("insert into public.post_ai_checks (post_id, verdict, suggestions) values ($1, 'pass', '[]')", [id], /permission denied/);
+      await db.fails("select public.submit_post($1)", [id], /deve passare il controllo automatico/);
+      expect(await db.status(id)).toBe("draft");
     }));
 
-  it.fails("FALLA NOTA: l'autore non può cambiare un 'fail' in 'pass'", () =>
+  it("l'autore non può cambiare un 'fail' in 'pass' né le sue scelte a mano", () =>
     withDb(async (db) => {
       const autore = await db.user("autore");
       const id = await db.draft(autore);
       await db.aiCheck(autore, id, "fail");
       await db.as(autore);
-      await db.fails("update public.post_ai_checks set verdict = 'pass', blocking_reasons = '[]' where post_id = $1", [id]);
+      await db.fails("update public.post_ai_checks set verdict = 'pass', blocking_reasons = '[]' where post_id = $1", [id], /permission denied/);
+      await db.fails("update public.post_ai_checks set decisions = '{\"s1\": \"rejected\"}' where post_id = $1", [id], /permission denied/);
+      await db.fails("delete from public.post_ai_checks where post_id = $1", [id], /permission denied/);
+      await db.fails("select public.submit_post($1)", [id], /problemi da sistemare/);
+    }));
+
+  it("neanche un amministratore scrive i controlli dalle API (solo il server)", () =>
+    withDb(async (db) => {
+      const admin = await db.user("admin");
+      const autore = await db.user("autore");
+      const id = await db.draft(autore);
+      await db.as(admin);
+      await db.fails("insert into public.post_ai_checks (post_id, verdict) values ($1, 'pass')", [id], /permission denied/);
+    }));
+
+  it("il server salva e aggiorna i controlli, ma solo sulle bozze", () =>
+    withDb(async (db) => {
+      const autore = await db.user("autore");
+      const id = await db.draft(autore);
+      await db.aiCheck(autore, id, "fail");
+      await db.as("service");
+      await db.q("update public.post_ai_checks set verdict = 'pass', blocking_reasons = '[]' where post_id = $1", [id]);
+      await db.as(autore);
+      const rows = await db.q<{ verdict: string; created_by: string }>(
+        "select verdict, created_by from public.post_ai_checks where post_id = $1",
+        [id],
+      );
+      expect(rows).toEqual([{ verdict: "pass", created_by: autore.id }]);
+      await db.q("select public.submit_post($1)", [id]);
+      expect(await db.status(id)).toBe("pending");
+      await db.as("service");
+      await db.fails("insert into public.post_ai_checks (post_id, verdict) values ($1, 'pass')", [id], /solo sulle bozze/);
     }));
 });

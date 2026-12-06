@@ -41,5 +41,9 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
 - **2026-12-06** Backup con GitHub Actions + `supabase db dump`, **cifrato**
   (repo pubblico), 30 giorni: il piano Free di Supabase non ha backup e il
   Pro (25 $/mese) non è stato chiesto.
-- **2026-12-06** Falla del verdetto IA scritto dall'autore: la chiude un'altra
-  PR (thread del brain); qui restano i test `it.fails` come promemoria.
+- **2026-12-06** I controlli del primo filtro li scrive **solo il server** con
+  `SUPABASE_SECRET_KEY` (service_role); gli utenti solo leggono. Prima un
+  autore poteva scriversi un verdetto "pass" con chiamate dirette alle API.
+  Scelta rispetto a "calcolare il verdetto nel database": il risultato
+  dell'IA arriva comunque dal server, quindi senza un segreto lato server un
+  autore potrebbe sempre falsificarlo. Chiesto da Saul (PR separata).
