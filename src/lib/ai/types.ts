@@ -24,7 +24,12 @@ export type AiSourceGap = {
   posizione: number;
 };
 
-export type AiDecision = "accepted" | "rejected" | "applied" | "not_found";
+// Per le correzioni: accepted / rejected / applied / not_found.
+// Per le fonti mancanti: source_added (l'autore ha incollato un link).
+export type AiDecision = "accepted" | "rejected" | "applied" | "not_found" | "source_added";
+
+// Link incollato dall'autore per una fonte mancante. L'IA non scrive mai fonti.
+export type AiSourceLink = { url: string; label: string; added_at: string };
 
 export type AiReason = { code: "long" | "short" | "errors" | "sources" | "unavailable"; text: string };
 
@@ -42,11 +47,14 @@ export type AiCheck = {
   suggestions: AiSuggestion[];
   source_gaps: AiSourceGap[];
   decisions: Record<string, AiDecision>;
+  // { "f1": { url, label, added_at } } — manca finché la migrazione non è applicata.
+  source_links?: Record<string, AiSourceLink>;
   error: string;
 };
 
-export const AI_CHECK_COLUMNS =
-  "id, post_id, created_at, content_hash, verdict, model, summary, blocking_reasons, suggestions, source_gaps, decisions, error";
+// "*" e non l'elenco delle colonne: così la pagina funziona anche prima che
+// la migrazione della colonna source_links arrivi sul database.
+export const AI_CHECK_COLUMNS = "*";
 
 export const FIELD_LABELS: Record<AiField, string> = {
   titolo: "Titolo",

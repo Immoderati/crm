@@ -3,10 +3,20 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/posts";
-import { applySuggestions, contentHash, evaluate, runCheck, type PostText } from "@/lib/ai/check";
+import {
+  applySuggestions,
+  cleanSourceLabel,
+  cleanSourceUrl,
+  contentHash,
+  evaluate,
+  insertSourceLinks,
+  runCheck,
+  type AddedSource,
+  type PostText,
+} from "@/lib/ai/check";
 import { mistralConfigured } from "@/lib/ai/mistral";
 import { STANDARD } from "@/lib/ai/standards";
-import { AI_CHECK_COLUMNS, type AiCheck } from "@/lib/ai/types";
+import { AI_CHECK_COLUMNS, type AiCheck, type AiSourceGap, type AiSourceLink } from "@/lib/ai/types";
 
 const text = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
 const postId = (formData: FormData) => {
@@ -133,8 +143,17 @@ function rejectedPairs(checks: AiCheck[]) {
   );
 }
 
+// Le fonti che l'autore ha già incollato: il nuovo controllo non le richiede più.
+function addedSources(checks: AiCheck[]): AddedSource[] {
+  return checks.flatMap((c) =>
+    (c.source_gaps ?? [])
+      .filter((g) => c.decisions[g.id] === "source_added")
+      .map((g) => ({ frase: g.frase, url: c.source_links?.[g.id]?.url ?? "(link nel testo)" })),
+  );
+}
+
 async function newCheck(supabase: Db, id: number, post: PostText, checks: AiCheck[]) {
-  const result = await runCheck(post, rejectedPairs(checks));
+  const result = await runCheck(post, rejectedPairs(checks), addedSources(checks));
   const { data, error } = await supabase
     .from("post_ai_checks")
     .insert({ post_id: id, ...result })
@@ -273,6 +292,83 @@ export async function applyAccepted(formData: FormData) {
   const msg =
     (applied === 1 ? "1 correzione applicata." : `${applied} correzioni applicate.`) +
     (missing ? ` ${missing === 1 ? "1 non è stata applicata" : `${missing} non sono state applicate`} perché quel pezzo di testo è cambiato.` : "") +
+    " Quando clicchi \"Manda in revisione\" il testo viene ricontrollato.";
+  go(`/articoli/${id}`, { message: msg });
+}
+
+// "Aggiungi link": l'autore incolla il link della fonte sotto la frase
+// segnalata. Il link va nel testo subito dopo la frase, e la fonte mancante
+// risulta sistemata. Si aggiungono tutti i link scritti nelle caselle.
+export async function addSourceLinks(formData: FormData) {
+  const id = postId(formData);
+  const err = await saveDraft(id, formData);
+  if (err) go(`/articoli/${id}`, { error: err });
+
+  const supabase = await createClient();
+  const post = await loadPost(supabase, id);
+  if (!post) go("/articoli", { error: "Articolo non trovato." });
+  const checks = await loadChecks(supabase, id);
+  const check = await saveDecisions(supabase, formData, checks);
+  if (!check) go(`/articoli/${id}`, { error: "Controllo non trovato. Ricarica la pagina." });
+
+  const items: { gap: AiSourceGap; url: string; label: string }[] = [];
+  const problems: string[] = [];
+  for (const gap of check.source_gaps ?? []) {
+    if (check.decisions[gap.id] === "source_added") continue;
+    const raw = text(formData.get(`src_${check.id}_${gap.id}_url`));
+    if (!raw) continue;
+    const res = cleanSourceUrl(raw);
+    if ("error" in res) {
+      const short = gap.frase.length > 50 ? `${gap.frase.slice(0, 50)}…` : gap.frase;
+      problems.push(`Il link per “${short}” non va bene: ${res.error}`);
+      continue;
+    }
+    items.push({ gap, url: res.url, label: cleanSourceLabel(text(formData.get(`src_${check.id}_${gap.id}_label`))) });
+  }
+  if (problems.length) go(`/articoli/${id}`, { error: problems.join("\n") });
+  if (!items.length) {
+    go(`/articoli/${id}`, { error: "Incolla il link nella casella \"Link della fonte\" sotto la frase, poi clicca \"Aggiungi link\"." });
+  }
+
+  const { text: updated, result } = insertSourceLinks(post, items);
+  const added = items.filter((i) => result[i.gap.id] === "source_added");
+  if (added.length) {
+    const { data, error } = await supabase
+      .from("posts")
+      .update({ title: updated.title, excerpt: updated.excerpt, content: updated.content, slug: slugify(updated.title) })
+      .eq("id", id)
+      .eq("status", "draft")
+      .select("id");
+    if (error || !data?.length) go(`/articoli/${id}`, { error: "Impossibile aggiungere il link." });
+
+    const decisions = { ...check.decisions };
+    for (const i of added) decisions[i.gap.id] = "source_added";
+    const { verdict, reasons } = evaluate(check, decisions);
+    await supabase
+      .from("post_ai_checks")
+      .update({ decisions, verdict, blocking_reasons: reasons })
+      .eq("id", check.id);
+
+    // Il link resta anche salvato come fonte strutturata sul controllo.
+    const now = new Date().toISOString();
+    const links: Record<string, AiSourceLink> = { ...(check.source_links ?? {}) };
+    for (const i of added) links[i.gap.id] = { url: i.url, label: i.label, added_at: now };
+    const { error: linkError } = await supabase
+      .from("post_ai_checks")
+      .update({ source_links: links })
+      .eq("id", check.id);
+    if (linkError) console.error("[fonti] salvataggio link", linkError.message);
+  }
+
+  const missing = items.length - added.length;
+  if (!added.length) {
+    go(`/articoli/${id}`, {
+      error: "Non trovo più la frase nel testo (forse l'hai cambiata). Aggiungi il link a mano subito dopo la frase, oppure clicca \"Controlla ora\".",
+    });
+  }
+  const msg =
+    (added.length === 1 ? "Link aggiunto nel testo, subito dopo la frase." : `${added.length} link aggiunti nel testo, subito dopo le frasi.`) +
+    (missing ? ` ${missing === 1 ? "1 frase non l'ho più trovata" : `${missing} frasi non le ho più trovate`}: aggiungi quel link a mano.` : "") +
     " Quando clicchi \"Manda in revisione\" il testo viene ricontrollato.";
   go(`/articoli/${id}`, { message: msg });
 }

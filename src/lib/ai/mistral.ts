@@ -92,3 +92,65 @@ export async function mistralJson(
     );
   }
 }
+
+// ---------------------------------------------------------------------------
+// Dettatura: da audio a testo (Voxtral). L'audio passa solo da qui a Mistral
+// e non viene salvato da nessuna parte.
+// ---------------------------------------------------------------------------
+
+const TRANSCRIBE_ENDPOINT = "https://api.mistral.ai/v1/audio/transcriptions";
+const DEFAULT_STT_MODEL = "voxtral-mini-transcribe-3";
+
+export function mistralSttModel() {
+  return process.env.MISTRAL_STT_MODEL?.trim() || DEFAULT_STT_MODEL;
+}
+
+export async function mistralTranscribe(
+  audio: Blob,
+  fileName: string,
+  { language = "it", timeoutMs = 50_000 } = {},
+): Promise<string> {
+  const key = process.env.MISTRAL_API_KEY?.trim();
+  if (!key) throw new MistralError("La dettatura non è attiva.", "MISTRAL_API_KEY mancante");
+
+  const body = new FormData();
+  body.append("model", mistralSttModel());
+  body.append("file", audio, fileName);
+  body.append("language", language);
+
+  let res: Response;
+  try {
+    res = await fetch(TRANSCRIBE_ENDPOINT, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+      body,
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+  } catch (e) {
+    const timeout = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+    throw new MistralError(
+      timeout ? "La trascrizione ci ha messo troppo." : "Il servizio di trascrizione non è raggiungibile.",
+      String(e),
+    );
+  }
+
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => "")).slice(0, 500);
+    const message =
+      res.status === 401 || res.status === 403
+        ? "La chiave del servizio IA non è valida."
+        : res.status === 429
+          ? "Il servizio di trascrizione è occupato (troppe richieste)."
+          : res.status === 400 || res.status === 415 || res.status === 422
+            ? "Il servizio non è riuscito a leggere questa registrazione."
+            : "Il servizio di trascrizione ha risposto con un errore.";
+    throw new MistralError(message, `HTTP ${res.status} ${detail}`);
+  }
+
+  const data = (await res.json().catch(() => null)) as { text?: unknown } | null;
+  if (typeof data?.text !== "string") {
+    throw new MistralError("Il servizio di trascrizione ha dato una risposta vuota.", JSON.stringify(data).slice(0, 300));
+  }
+  return data.text.trim();
+}
