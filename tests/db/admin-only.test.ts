@@ -142,6 +142,9 @@ describe("archivio WordPress", () => {
       await db.q("insert into public.site_options (name, value) values ('x', 'y')");
       await db.as("anon");
       expect(await db.q("select * from public.site_options")).toHaveLength(0);
-      expect(await db.q("select * from public.authors")).toHaveLength(0);
+      // Gli anonimi leggono solo id/slug/nome degli autori che hanno pubblicato
+      // (sito pubblico): niente "select *", e qui nessuno ha pubblicato.
+      await db.fails("select * from public.authors", [], /permission denied/);
+      expect(await db.q("select id, nicename, display_name from public.authors")).toHaveLength(0);
     }));
 });
