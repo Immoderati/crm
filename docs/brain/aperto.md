@@ -7,7 +7,13 @@ Togli una riga quando è risolta (nella stessa PR).
 - **Import WordPress** dal vecchio sito Hostinger: rimandato finché non c'è il
   dump. Media da caricare in Supabase Storage (`posts.storage_path`), poi
   `private.sync_wp_sequences()`.
-- **Sito pubblico degli articoli**: oggi la piattaforma è solo per la redazione.
+- **Sito pubblico, pezzi mancanti**: autori e revisori non possono ancora
+  scegliere categorie, tag o copertina (ci sono solo per gli articoli importati);
+  l'app non aggiorna `terms.count` (il menu categorie usa `count > 0`); i
+  vecchi URL di immoderati.it vanno reindirizzati a `/a/<slug>` dopo l'import
+  (struttura dei permalink da scoprire); l'HTML di WordPress si mostra come
+  testo semplice (`htmlToPlain`), senza immagini nel testo; un articolo
+  inesistente risponde 200 con "noindex" (il `notFound` avviene in streaming).
 - **Tipi del database**: lo script `npm run db:types` scrive
   `src/lib/supabase/database.types.ts`, che non esiste ancora; il codice usa tipi scritti a mano.
 

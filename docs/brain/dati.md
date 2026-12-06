@@ -56,6 +56,15 @@ con SQL (vedi `README.md`).
   (`private.ensure_current_author`), o riusa l'autore storico indicato in
   `profiles.legacy_author_id`.
 - RLS `posts`: pubblicati (senza password) leggibili da tutti; il resto da autore e revisori.
+- **Lettori anonimi (`anon`)**, migrazione `20261206200000_public_site.sql`:
+  leggono solo articoli pubblicati, `terms`, `post_terms` dei pubblicati,
+  commenti approvati **senza** `author_email`/`author_ip` (grant per colonna) e
+  di `authors` solo `id, nicename, display_name` degli autori con almeno un
+  articolo pubblicato. Nessuna scrittura. Copertine (`_thumbnail_id` →
+  allegato) solo via `public_post_covers(bigint[])` (security definer, solo
+  pubblicati). Profili, contatti, inviti, note di revisione, tabelle IA e linea
+  editoriale restano chiusi. Con i grant per colonna, da `anon` niente
+  `select=*` su `authors` e `comments`: elenca le colonne.
 
 ## Invio in revisione (gate)
 

@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-06
+Ultimo aggiornamento: 2026-12-06 (sito pubblico)
 
 ## Cosa leggere per cosa
 
@@ -24,6 +24,7 @@ Ultimo aggiornamento: 2026-12-06
 | Scrivere o lanciare test, capire la CI | [convenzioni](convenzioni.md#test), [deploy](deploy.md#ci-su-ogni-pr) |
 | Fare o ripristinare un backup | [deploy](deploy.md#backup-del-database), `docs/backup-e-ripristino.md` |
 | Sapere cosa manca o è in sospeso | [aperto](aperto.md) |
+| Lavorare sul sito pubblico (lettori, condivisione, SEO) | [architettura](architettura.md), [dati](dati.md) (lettori anonimi) |
 | Importare l'archivio WordPress | [dati](dati.md#compatibilità-wordpress), [aperto](aperto.md) |
 
 ## Pagine
