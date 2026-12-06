@@ -1,16 +1,23 @@
+import Link from "next/link";
 import { Suspense } from "react";
-import { AppHeader, ErrorBox, NotAllowed, PendingNotice } from "@/components/app-header";
+import { ArrowLeft, Save } from "lucide-react";
+import {
+  AppShell,
+  ErrorBox,
+  NotAllowed,
+  PendingNotice,
+  ShellFallback,
+} from "@/components/app-shell";
 import { PostFields } from "@/components/post-form";
+import { Card, buttonClass } from "@/components/ui";
 import { canWrite, getCurrentUser } from "@/lib/auth";
 import { createDraft } from "../actions";
 
 export default function NuovoArticoloPage({ searchParams }: PageProps<"/articoli/nuovo">) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-8">
-      <Suspense fallback={<p>Caricamento…</p>}>
-        <Nuovo searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<ShellFallback />}>
+      <Nuovo searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -18,23 +25,36 @@ async function Nuovo({ searchParams }: { searchParams: PageProps<"/articoli/nuov
   const user = await getCurrentUser();
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : undefined;
-  const header = <AppHeader user={user} title="Nuovo articolo" />;
+  const shell = { user, active: "articoli" as const, title: "Nuovo articolo" };
 
-  if (user.role === "pending") return <>{header}<PendingNotice /></>;
-  if (!canWrite(user)) return <>{header}<NotAllowed text="Il tuo account non può scrivere articoli." /></>;
+  if (user.role === "pending") return <AppShell {...shell}><PendingNotice /></AppShell>;
+  if (!canWrite(user)) {
+    return <AppShell {...shell}><NotAllowed text="Il tuo account non può scrivere articoli." /></AppShell>;
+  }
 
   return (
-    <>
-      {header}
+    <AppShell
+      {...shell}
+      description="Scrivi con calma: diventa una bozza che solo tu e i revisori vedete."
+      actions={
+        <Link href="/articoli" className={buttonClass("ghost")}>
+          <ArrowLeft aria-hidden />
+          I miei articoli
+        </Link>
+      }
+    >
       <ErrorBox message={error} />
-      <form action={createDraft} className="flex flex-col gap-4">
-        <PostFields />
-        <div>
-          <button className="rounded-md bg-neutral-900 px-4 py-2 text-white dark:bg-white dark:text-neutral-900">
+      <form action={createDraft}>
+        <Card className="p-5 sm:p-6">
+          <PostFields />
+        </Card>
+        <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex justify-end gap-3 border-t bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">
+          <button className={buttonClass("primary")}>
+            <Save aria-hidden />
             Salva bozza
           </button>
         </div>
       </form>
-    </>
+    </AppShell>
   );
 }

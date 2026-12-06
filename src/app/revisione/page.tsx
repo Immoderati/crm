@@ -1,23 +1,25 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ChevronRight, Clock, PartyPopper } from "lucide-react";
 import {
-  AppHeader,
+  AppShell,
   ErrorBox,
   NoticeBox,
   NotAllowed,
   PendingNotice,
-} from "@/components/app-header";
+  ShellFallback,
+} from "@/components/app-shell";
+import { StatusBadge } from "@/components/status-badge";
+import { Alert, Avatar, Card, EmptyState, Pill } from "@/components/ui";
 import { canReview, getCurrentUser } from "@/lib/auth";
 import { formatDate } from "@/lib/posts";
 import { createClient } from "@/lib/supabase/server";
 
 export default function RevisionePage({ searchParams }: PageProps<"/revisione">) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-8">
-      <Suspense fallback={<p>Caricamento…</p>}>
-        <Revisione searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<ShellFallback />}>
+      <Revisione searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -25,11 +27,11 @@ async function Revisione({ searchParams }: { searchParams: PageProps<"/revisione
   const user = await getCurrentUser();
   const params = await searchParams;
   const pick = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : undefined);
-  const header = <AppHeader user={user} title="Da revisionare" />;
+  const shell = { user, active: "revisione" as const, title: "Da revisionare" };
 
-  if (user.role === "pending") return <>{header}<PendingNotice /></>;
+  if (user.role === "pending") return <AppShell {...shell}><PendingNotice /></AppShell>;
   if (!canReview(user)) {
-    return <>{header}<NotAllowed text="Solo i revisori vedono questa pagina." /></>;
+    return <AppShell {...shell}><NotAllowed text="Solo i revisori vedono questa pagina." /></AppShell>;
   }
 
   const supabase = await createClient();
@@ -41,45 +43,65 @@ async function Revisione({ searchParams }: { searchParams: PageProps<"/revisione
     .order("modified_at", { ascending: true })
     .limit(200);
 
+  const n = posts?.length ?? 0;
   return (
-    <>
-      {header}
+    <AppShell
+      {...shell}
+      description={
+        n
+          ? `${n === 1 ? "1 articolo aspetta" : `${n} articoli aspettano`} una revisione. I più vecchi sono in alto.`
+          : "Gli articoli mandati in revisione dagli autori compaiono qui."
+      }
+    >
       <NoticeBox message={pick("message")} />
       <ErrorBox message={pick("error")} />
       {error ? (
-        <p role="alert" className="text-red-700">Impossibile caricare gli articoli.</p>
+        <Alert tone="error">Impossibile caricare gli articoli.</Alert>
       ) : !posts.length ? (
-        <p className="text-neutral-500">Nessun articolo da revisionare. Ottimo lavoro!</p>
+        <EmptyState
+          icon={<PartyPopper />}
+          title="Nessun articolo da revisionare. Ottimo lavoro!"
+          description="Quando un autore manda un articolo in revisione, lo trovi qui."
+        />
       ) : (
-        <table className="w-full text-left text-sm">
-          <thead className="border-b text-neutral-500">
-            <tr>
-              <th className="py-2">Titolo</th>
-              <th>Autore</th>
-              <th>Mandato il</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Card className="overflow-hidden">
+          <ul className="divide-y">
             {posts.map((p) => {
               const author = Array.isArray(p.author) ? p.author[0] : p.author;
               return (
-                <tr key={p.id} className="border-b last:border-0">
-                  <td className="py-2">
-                    <Link href={`/articoli/${p.id}`} className="font-medium underline-offset-4 hover:underline">
-                      {p.title || "(senza titolo)"}
-                    </Link>
-                    {author?.profile_id === user.id && (
-                      <span className="ml-2 text-xs text-neutral-500">(tuo)</span>
-                    )}
-                  </td>
-                  <td>{author?.display_name ?? "—"}</td>
-                  <td>{formatDate(p.modified_at)}</td>
-                </tr>
+                <li key={p.id}>
+                  <Link
+                    href={`/articoli/${p.id}`}
+                    className="group flex items-center gap-4 px-5 py-4 outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent"
+                  >
+                    <Avatar name={author?.display_name} className="size-9" />
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-2 font-medium">
+                        <span className="truncate group-hover:underline group-hover:underline-offset-4">
+                          {p.title || "(senza titolo)"}
+                        </span>
+                        {author?.profile_id === user.id && <Pill>(tuo)</Pill>}
+                      </p>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <span>{author?.display_name ?? "—"}</span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="size-3" aria-hidden />
+                          Mandato il {formatDate(p.modified_at)}
+                        </span>
+                      </p>
+                    </div>
+                    <StatusBadge status="pending" className="hidden sm:inline-flex" />
+                    <ChevronRight
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
+                  </Link>
+                </li>
               );
             })}
-          </tbody>
-        </table>
+          </ul>
+        </Card>
       )}
-    </>
+    </AppShell>
   );
 }

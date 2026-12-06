@@ -1,14 +1,17 @@
 import { Suspense } from "react";
+import { LogIn, UserPlus } from "lucide-react";
+import { AuthLayout } from "@/components/auth-layout";
+import { Logo } from "@/components/logo";
+import { Alert, Field, Input, buttonClass } from "@/components/ui";
 import { signIn, signUp } from "./actions";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-8">
-      <h1 className="text-2xl font-semibold">Accedi al CRM</h1>
-      <Suspense fallback={null}>
+    <AuthLayout>
+      <Suspense fallback={<div className="h-80" aria-busy="true" />}>
         <LoginForm searchParams={searchParams} />
       </Suspense>
-    </main>
+    </AuthLayout>
   );
 }
 
@@ -25,48 +28,51 @@ async function LoginForm({
   const next = pick("next") ?? "/articoli";
 
   return (
-    <form className="flex flex-col gap-3">
-      {error && (
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-          {error}
-        </p>
-      )}
-      {message && (
-        <p className="rounded-md bg-green-50 p-3 text-sm text-green-800">
-          {message}
-        </p>
-      )}
-      <input type="hidden" name="next" value={next} />
-      <label className="flex flex-col gap-1 text-sm">
-        Email
-        <input
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          className="rounded-md border px-3 py-2"
-        />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        Password
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="current-password"
-          className="rounded-md border px-3 py-2"
-        />
-      </label>
-      <button
-        formAction={signIn}
-        className="rounded-md bg-neutral-900 px-4 py-2 text-white dark:bg-white dark:text-neutral-900"
-      >
-        Accedi
-      </button>
-      <button formAction={signUp} className="rounded-md border px-4 py-2">
-        Registrati
-      </button>
-    </form>
+    <div className="rounded-2xl border bg-card/95 p-6 shadow-xl shadow-black/5 backdrop-blur sm:p-8">
+      <Logo />
+      <h1 className="mt-6 text-xl font-semibold tracking-tight">Accedi al CRM</h1>
+      <p className="mt-1.5 text-sm text-muted-foreground">
+        Articoli, revisione e contatti della redazione.
+      </p>
+
+      <form className="mt-6 flex flex-col gap-4">
+        {error && <Alert tone="error">{error}</Alert>}
+        {message && <Alert tone="success">{message}</Alert>}
+        <input type="hidden" name="next" value={next} />
+        <Field label="Email">
+          <Input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="nome@esempio.it"
+          />
+        </Field>
+        <Field label="Password" hint="Almeno 8 caratteri.">
+          <Input
+            name="password"
+            type="password"
+            required
+            minLength={8}
+            autoComplete="current-password"
+          />
+        </Field>
+        <button formAction={signIn} className={buttonClass("primary", "md", "mt-1 w-full")}>
+          <LogIn aria-hidden />
+          Accedi
+        </button>
+
+        <div className="relative my-1 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          Prima volta qui?
+          <span className="h-px flex-1 bg-border" />
+        </div>
+
+        <button formAction={signUp} className={buttonClass("secondary", "md", "w-full")}>
+          <UserPlus aria-hidden />
+          Registrati
+        </button>
+      </form>
+    </div>
   );
 }
