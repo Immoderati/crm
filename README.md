@@ -92,5 +92,18 @@ Note per l'import:
 
 ## Modifiche al database
 
-Ogni modifica è un nuovo file in `supabase/migrations/` (`AAAAMMGGHHMMSS_nome.sql`),
-applicato anche al progetto Supabase. Non modificare migrazioni già applicate.
+Ogni modifica è un nuovo file in `supabase/migrations/` (`AAAAMMGGHHMMSS_nome.sql`).
+Non modificare migrazioni già applicate.
+
+Le migrazioni si applicano **da sole** (come Flyway): a ogni unione su `main`
+l'azione `.github/workflows/migrazioni.yml` esegue `supabase db push` sul progetto
+Supabase. Si imposta una volta sola, in GitHub → Settings → Secrets and variables →
+Actions, con due secret:
+
+- `SUPABASE_ACCESS_TOKEN`: token personale creato su supabase.com/dashboard/account/tokens
+  (permessi di lettura su Project Settings, API Keys, API Key Secrets);
+- `SUPABASE_DB_PASSWORD`: password del database (Supabase → Project Settings → Database).
+
+I nomi dei file devono avere lo stesso numero di versione registrato sul database
+(`supabase migration list`): le prime quattro migrazioni sono state rinominate di
+conseguenza.
