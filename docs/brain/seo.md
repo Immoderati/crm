@@ -11,7 +11,7 @@ con l'IA (ChatGPT, Claude, Perplexity, AI Overviews). Il codice sta in
 `https://$VERCEL_PROJECT_PRODUCTION_URL`. Canonici, sitemap, RSS, JSON-LD,
 `llms.txt`, robots e anteprime social passano tutti da `absolute()`.
 Robots e sitemap sono generati al deploy: dopo aver cambiato una variabile serve
-un **nuovo deploy**. Il dominio vero (immoderati.it, DNS su Hostinger) è un
+un **nuovo deploy**. Il dominio vero (immoderati.it, registrato su SiteGround) è un
 passo a parte: non toccare il DNS da qui.
 
 ## File e pagine

@@ -34,10 +34,11 @@ Togli una riga quando è risolta (nella stessa PR).
 - Vecchio progetto Vercel `immoderati-crm-prova` da eliminare (lo fa Saul).
 - SMTP proprio per Supabase Auth: non configurato (recupero password ed
   email di cambio indirizzo arrivano solo ai membri del team Supabase).
-- **SEO, passi di Saul** (vedi [seo.md](seo.md)): verificare il sito in Google
-  Search Console e Bing Webmaster Tools (variabili `GOOGLE_SITE_VERIFICATION`,
-  `BING_SITE_VERIFICATION`), inviare `sitemap.xml` e `sitemap-news.xml`. Non
-  ancora fatto. Rifare tutto quando arriva immoderati.it.
+- **SEO, passi di Saul** (vedi [seo.md](seo.md)): **in pausa** per scelta di
+  Saul finché `immoderati.it` (dominio su SiteGround) non punta a Vercel. Poi:
+  `NEXT_PUBLIC_SITE_URL`, proprietà "Dominio" in Google Search Console con
+  verifica DNS, invio di `sitemap.xml` e `sitemap-news.xml`, Bing importando da
+  Search Console. Le variabili `*_SITE_VERIFICATION` servono solo senza DNS.
 - Piano Free di Supabase: il progetto va in pausa dopo un periodo senza attività.
 
 ## Limiti noti
