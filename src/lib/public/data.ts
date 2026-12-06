@@ -169,6 +169,22 @@ export async function getPostSlugById(id: number): Promise<string | null> {
   return data?.slug || null;
 }
 
+// Esiste un articolo pubblicato con questo slug? (per i vecchi link di WordPress)
+export async function getPublishedSlug(slug: string): Promise<string | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(PUBLIC_TAG);
+  const { data } = await anonClient()
+    .from("posts")
+    .select("slug")
+    .eq("slug", slug)
+    .eq("post_type", "post")
+    .eq("status", "publish")
+    .eq("password", "")
+    .limit(1);
+  return (data as { slug: string }[] | null)?.[0]?.slug || null;
+}
+
 export async function getTerm(taxonomy: "category" | "post_tag", slug: string) {
   "use cache";
   cacheLife("minutes");
@@ -250,21 +266,48 @@ export async function getRelatedPosts(post: PublicPost, limit = 3): Promise<Publ
   return pool.filter((p) => !seen.has(p.id) && seen.add(p.id)).slice(0, limit);
 }
 
-// Per sitemap e RSS.
-export async function getAllPostsForIndex(limit = 5000) {
+// Supabase restituisce al massimo 1000 righe per richiesta: per sitemap e
+// indici si leggono più pagine di fila.
+const DB_PAGE = 1000;
+
+async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>, max: number) {
+  const out: T[] = [];
+  for (let from = 0; from < max; from += DB_PAGE) {
+    const { data, error } = await page(from, Math.min(from + DB_PAGE, max) - 1);
+    if (error || !Array.isArray(data)) break;
+    out.push(...(data as T[]));
+    if (data.length < DB_PAGE) break;
+  }
+  return out;
+}
+
+export type IndexPost = {
+  id: number;
+  slug: string;
+  title: string;
+  published_at: string | null;
+  modified_at: string | null;
+};
+
+// Per sitemap, sitemap di Google News e llms.txt. Il limite di una sitemap è
+// 50.000 indirizzi: oltre servirà generateSitemaps (vedi docs/brain/seo.md).
+export async function getAllPostsForIndex(max = 45000): Promise<IndexPost[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(PUBLIC_TAG);
-  const { data, error } = await anonClient()
-    .from("posts")
-    .select("id, slug, published_at, modified_at")
-    .eq("post_type", "post")
-    .eq("status", "publish")
-    .eq("password", "")
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .limit(limit);
-  if (error) return [];
-  return (data ?? []) as { id: number; slug: string; published_at: string | null; modified_at: string | null }[];
+  return readAll<IndexPost>(
+    (from, to) =>
+      anonClient()
+        .from("posts")
+        .select("id, slug, title, published_at, modified_at")
+        .eq("post_type", "post")
+        .eq("status", "publish")
+        .eq("password", "")
+        .order("published_at", { ascending: false, nullsFirst: false })
+        .order("id", { ascending: false })
+        .range(from, to),
+    max,
+  );
 }
 
 export async function getFeedPosts(limit = 30): Promise<PublicPost[]> {
@@ -301,19 +344,26 @@ export async function getIndexTerms() {
   "use cache";
   cacheLife("minutes");
   cacheTag(PUBLIC_TAG);
-  const { data } = await anonClient()
-    .from("terms")
-    .select("taxonomy, slug")
-    .in("taxonomy", ["category", "post_tag"])
-    .gt("count", 0)
-    .limit(5000);
-  return (data ?? []) as { taxonomy: string; slug: string }[];
+  return readAll<{ taxonomy: string; slug: string }>(
+    (from, to) =>
+      anonClient()
+        .from("terms")
+        .select("taxonomy, slug")
+        .in("taxonomy", ["category", "post_tag"])
+        .gt("count", 0)
+        .order("id")
+        .range(from, to),
+    45000,
+  );
 }
 
 export async function getIndexAuthors() {
   "use cache";
   cacheLife("minutes");
   cacheTag(PUBLIC_TAG);
-  const { data } = await anonClient().from("authors").select("id, nicename, display_name").limit(2000);
-  return ((data ?? []) as Row["author"][]).map(authorOf).filter((a): a is PublicAuthor => !!a);
+  const rows = await readAll<NonNullable<Row["author"]>>(
+    (from, to) => anonClient().from("authors").select("id, nicename, display_name").order("id").range(from, to),
+    10000,
+  );
+  return rows.map(authorOf).filter((a): a is PublicAuthor => !!a);
 }

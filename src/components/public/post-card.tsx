@@ -18,6 +18,7 @@ function Cover({ post, featured }: { post: PublicPostSummary; featured?: boolean
         src={post.cover.url}
         alt={post.cover.alt}
         loading={featured ? "eager" : "lazy"}
+        fetchPriority={featured ? "high" : "auto"}
         decoding="async"
         className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
       />

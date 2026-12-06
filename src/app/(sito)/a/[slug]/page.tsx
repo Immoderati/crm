@@ -19,21 +19,24 @@ import {
   plainText,
 } from "@/lib/public/site";
 import { initials } from "@/lib/utils";
+import { JsonLd } from "@/components/public/json-ld";
+import { articleCrumbs, breadcrumbJsonLd, descriptions, newsArticleJsonLd } from "@/lib/public/seo";
 
 export async function generateMetadata({ params }: PageProps<"/a/[slug]">): Promise<Metadata> {
   const post = await getPostBySlug(cleanSlug((await params).slug));
   if (!post) return { title: "Articolo non trovato", robots: { index: false } };
   const url = paths.post(post.slug);
+  const description = descriptions.article(post);
   return {
     title: post.title,
-    description: post.summary,
+    description,
     alternates: { canonical: url },
     authors: post.author ? [{ name: post.author.name, url: paths.author(post.author.slug) }] : undefined,
     openGraph: {
       type: "article",
       url,
       title: post.title,
-      description: post.summary,
+      description,
       siteName: SITE_NAME,
       locale: "it_IT",
       publishedTime: post.publishedAt ?? undefined,
@@ -42,7 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/a/[slug]">): Prom
       section: post.categories[0]?.name,
       tags: post.tags.map((t) => t.name),
     },
-    twitter: { card: "summary_large_image", title: post.title, description: post.summary },
+    twitter: { card: "summary_large_image", title: post.title, description },
   };
 }
 
@@ -122,19 +125,6 @@ async function Article({ params }: { params: PageProps<"/a/[slug]">["params"] })
   const updated =
     !!post.modifiedAt && !!post.publishedAt && formatPublicDate(post.modifiedAt) !== formatPublicDate(post.publishedAt);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "NewsArticle",
-    headline: post.title,
-    description: post.summary,
-    datePublished: post.publishedAt ?? undefined,
-    dateModified: post.modifiedAt ?? post.publishedAt ?? undefined,
-    author: post.author ? [{ "@type": "Person", name: post.author.name, url: absolute(paths.author(post.author.slug)) }] : undefined,
-    publisher: { "@type": "Organization", name: SITE_NAME, url: absolute("/") },
-    mainEntityOfPage: url,
-    image: post.cover ? [post.cover.url] : undefined,
-    citation: extractSources(post.content).map((s) => s.url),
-  };
 
   return (
     <>
@@ -188,7 +178,13 @@ async function Article({ params }: { params: PageProps<"/a/[slug]">["params"] })
         {post.cover && (
           <figure className="mt-8 overflow-hidden rounded-2xl border bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element -- immagini da domini esterni */}
-            <img src={post.cover.url} alt={post.cover.alt} className="w-full object-cover" />
+            <img
+              src={post.cover.url}
+              alt={post.cover.alt}
+              fetchPriority="high"
+              decoding="async"
+              className="aspect-[16/9] w-full object-cover"
+            />
           </figure>
         )}
 
@@ -224,10 +220,7 @@ async function Article({ params }: { params: PageProps<"/a/[slug]">["params"] })
       </Suspense>
 
       <FloatingShare {...share} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd nodes={[newsArticleJsonLd(post), breadcrumbJsonLd(articleCrumbs(post))]} />
     </>
   );
 }

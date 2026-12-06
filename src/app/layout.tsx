@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/public/site";
+import { SITE_NAME, siteUrl } from "@/lib/public/site";
+import { SITE_DESCRIPTION } from "@/lib/public/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,8 +17,16 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
-  description: SITE_TAGLINE,
+  description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  // Verifica di Google Search Console e Bing Webmaster Tools (metodo "tag HTML"):
+  // il codice si mette nelle variabili su Vercel, poi nuovo deploy.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined,
+    other: process.env.BING_SITE_VERIFICATION?.trim()
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION.trim() }
+      : undefined,
+  },
   openGraph: { siteName: SITE_NAME, locale: "it_IT", type: "website" },
   twitter: { card: "summary_large_image" },
   alternates: { types: { "application/rss+xml": [{ url: "/feed", title: SITE_NAME }] } },

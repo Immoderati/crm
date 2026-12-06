@@ -1,12 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabasePublishableKey, supabaseUrl } from "./env";
+import { isUnknownPath, legacyRedirect } from "@/lib/public/legacy";
 
 const PUBLIC_PATHS = ["/", "/login", "/auth", "/invito"];
 
 // Sito pubblico per i lettori: niente sessione da aggiornare, niente login.
-const PUBLIC_SITE = ["/a", "/categoria", "/tag", "/autore", "/cerca", "/feed", "/p"];
-const PUBLIC_FILES = ["/sitemap.xml", "/robots.txt", "/opengraph-image"];
+const PUBLIC_SITE = ["/a", "/categoria", "/tag", "/autore", "/cerca", "/feed", "/p", "/vecchi-link"];
+const PUBLIC_FILES = ["/sitemap.xml", "/sitemap-news.xml", "/robots.txt", "/llms.txt", "/logo.png", "/opengraph-image"];
 
 function isPublicSite(pathname: string) {
   return (
@@ -24,6 +25,19 @@ function isPublic(pathname: string) {
 
 // Aggiorna la sessione Supabase a ogni richiesta e protegge le pagine private.
 export async function updateSession(request: NextRequest) {
+  // Vecchi indirizzi di WordPress: redirect permanente prima di tutto il resto.
+  const legacy = legacyRedirect(request.nextUrl.pathname, request.nextUrl.searchParams);
+  if (legacy) return NextResponse.redirect(new URL(legacy, request.url), 301);
+
+  // Percorso sconosciuto (es. /titolo-articolo/ del vecchio sito): lo decide
+  // /vecchi-link (redirect all'articolo o 404 vero), senza passare dal login.
+  if (isUnknownPath(request.nextUrl.pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/vecchi-link";
+    url.search = `?percorso=${encodeURIComponent(request.nextUrl.pathname)}`;
+    return NextResponse.rewrite(url);
+  }
+
   if (isPublicSite(request.nextUrl.pathname)) {
     return NextResponse.next({ request });
   }

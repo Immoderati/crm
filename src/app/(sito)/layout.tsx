@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { Toaster } from "@/components/public/share";
+
+// Anteprime grandi in Google (Discover, Notizie) e snippet senza limiti.
+export const metadata: Metadata = {
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+};
 
 // Parte pubblica del sito: si legge senza account.
 export default function SitoLayout({ children }: LayoutProps<"/">) {

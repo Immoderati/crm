@@ -82,3 +82,30 @@ export function ogImage({ title, kicker, footer }: { title: string; kicker?: str
     OG_SIZE,
   );
 }
+
+// Logo quadrato 512×512 per i dati strutturati (editore) e i motori di ricerca.
+export const LOGO_SIZE = { width: 512, height: 512 };
+
+export function logoImage() {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: BRAND,
+          color: "white",
+          fontSize: 340,
+          fontWeight: 700,
+          fontFamily: "serif",
+        }}
+      >
+        I
+      </div>
+    ),
+    LOGO_SIZE,
+  );
+}
