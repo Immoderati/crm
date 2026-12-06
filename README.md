@@ -95,15 +95,15 @@ Note per l'import:
 Ogni modifica è un nuovo file in `supabase/migrations/` (`AAAAMMGGHHMMSS_nome.sql`).
 Non modificare migrazioni già applicate.
 
-Le migrazioni si applicano **da sole** (come Flyway): a ogni unione su `main`
-l'azione `.github/workflows/migrazioni.yml` esegue `supabase db push` sul progetto
-Supabase. Si imposta una volta sola, in GitHub → Settings → Secrets and variables →
-Actions, con due secret:
+Le migrazioni si applicano **da sole** (come Flyway), dentro il deploy: il comando
+`npm run build` esegue prima `scripts/migrate.mjs`, che applica in ordine i file non
+ancora registrati in `supabase_migrations.schema_migrations` (la stessa tabella del
+CLI Supabase). Ogni file è in una transazione: se uno fallisce si annulla e il deploy
+si ferma, quindi il sito vecchio resta online. Le migrazioni girano solo nei deploy
+di **produzione** (`VERCEL_ENV=production`), mai nelle anteprime delle PR.
 
-- `SUPABASE_ACCESS_TOKEN`: token personale creato su supabase.com/dashboard/account/tokens
-  (permessi di lettura su Project Settings, API Keys, API Key Secrets);
-- `SUPABASE_DB_PASSWORD`: password del database (Supabase → Project Settings → Database).
+Impostazione una tantum: su Vercel (Settings → Environment Variables, solo
+Production) serve `DATABASE_URL`, la stringa di connessione al database
+(Supabase → Connect → Session pooler, con la password del database).
 
-I nomi dei file devono avere lo stesso numero di versione registrato sul database
-(`supabase migration list`): le prime quattro migrazioni sono state rinominate di
-conseguenza.
+Per provarle in locale: `DATABASE_URL=... MIGRATE_FORCE=1 node scripts/migrate.mjs`.
