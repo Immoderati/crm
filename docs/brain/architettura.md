@@ -50,17 +50,19 @@ vecchio archivio.
 | `src/app/revisione/` | Coda "Da revisionare" (revisori) |
 | `src/app/linea-editoriale/` | Lettura (chi scrive) e `modifica/` (admin) |
 | `src/app/utenti/` | Utenti, ruoli e inviti (admin) |
+| `src/app/fonti/` | Elenco fonti: lettura per chi scrive, aggiunta/modifica/rimozione per l'admin ([fonti.md](fonti.md)) |
 | `src/app/consumi-ia/` | Consumi IA (admin): spesa del mese, chi usa l'IA, ultimi usi, limiti e prezzi per modello ([ia.md](ia.md#consumi-e-limiti)) |
 | `src/app/profilo/` | Nome, email, password |
 | `src/app/contatti/` | Rubrica contatti (tutti gli abilitati) |
 | `src/app/api/trascrivi/route.ts` | Dettatura: audio → testo (Mistral Voxtral) |
 | `src/components/app-shell.tsx` | Menu laterale e struttura delle pagine di lavoro; le voci dipendono dal ruolo |
 | `src/components/ui/index.tsx` | Componenti base: `Button`, `Input`, `Textarea`, `Select`, `Field`, `Card`, `CardHeader`, `Alert`, `EmptyState`, `Avatar`, `Pill` |
-| `src/components/*.tsx` | Pezzi specifici: `post-form`, `ai-report`, `ai-review-report`, `dictation`, `source-link-input`, `guideline-findings`, `invite-form`, `status-badge`, `simple-markdown`, `linkified`, `mobile-nav`, `form-pending` |
+| `src/components/*.tsx` | Pezzi specifici: `post-form`, `ai-report`, `ai-review-report`, `source-check` (riquadro "Fonti" e avviso fonti in elenco), `weak-sources`, `dictation`, `source-link-input`, `guideline-findings`, `invite-form`, `status-badge`, `simple-markdown`, `linkified`, `mobile-nav`, `form-pending` |
 | `src/lib/auth.ts` | Utente corrente, ruoli ed etichette dei ruoli |
 | `src/lib/posts.ts` | Etichette e colori degli stati, `slugify` (come WordPress), date in ora di Roma |
 | `src/lib/supabase/` | Client browser/server/proxy; `admin.ts` usa la chiave segreta (inviti, controlli IA, registro dei consumi IA) |
 | `src/lib/ai/` | Filtro IA, revisione assistita, standard, chiamate Mistral ([ia.md](ia.md)) |
+| `src/lib/sources/` | `domains.ts` (elenco fonti, regola dei domini), `link-check.ts` (controllo dei link con difese SSRF, solo server), `server.ts` (letture e salvataggi) ([fonti.md](fonti.md)) |
 | `scripts/migrate.mjs` | Migrazioni automatiche al deploy ([deploy.md](deploy.md)) |
 | `supabase/migrations/` | Schema del database, un file per modifica ([dati.md](dati.md)) |
 | `docs/guida-autori-revisori.md` | Guida per gli utenti (regola fissa in `AGENTS.md`) |
@@ -74,7 +76,7 @@ vecchio archivio.
 
 | Pagina | Chi la vede |
 | --- | --- |
-| `/articoli`, `/articoli/nuovo`, `/linea-editoriale` | autore, revisore, admin |
+| `/articoli`, `/articoli/nuovo`, `/linea-editoriale`, `/fonti` (modifica solo admin) | autore, revisore, admin |
 | `/revisione` | revisore, admin |
 | `/linea-editoriale/modifica`, `/utenti`, `/consumi-ia` | admin |
 | `/contatti`, `/profilo` | tutti gli account abilitati (non `pending`) |

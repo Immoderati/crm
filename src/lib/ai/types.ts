@@ -55,8 +55,26 @@ export type AiGuidelineFinding = {
 // dovrebbe controllare prima di pubblicare.
 export type AiToVerify = { id: string; campo: AiField; frase: string; motivo: string };
 
-// Fonte debole (revisione assistita): c'è una fonte, ma è poco solida.
-export type AiWeakSource = { id: string; campo: AiField; frase: string; fonte: string; motivo: string };
+// Fonte debole (primo filtro e revisione assistita): c'è una fonte, ma è
+// poco solida. "motivo" spiega sempre perché (src/lib/ai/sources.ts).
+export type WeakSourceKind =
+  | "vaga"
+  | "social"
+  | "blog"
+  | "di_parte"
+  | "seconda_mano"
+  | "datata"
+  | "non_pertinente"
+  | "altro";
+
+export type AiWeakSource = {
+  id: string;
+  campo: AiField;
+  frase: string;
+  fonte: string;
+  tipo?: WeakSourceKind; // manca nei report salvati prima di questa versione
+  motivo: string;
+};
 
 export type AiReviewStatus = "ok" | "unavailable" | "error";
 
@@ -98,6 +116,9 @@ export type AiCheck = {
   // Linea editoriale usata (mancano finché la migrazione non è applicata).
   guidelines_version_id?: number | null;
   guideline_findings?: AiGuidelineFinding[];
+  // Fonti deboli trovate dal primo filtro (solo avvisi). Mancano nei
+  // controlli salvati prima della migrazione 20261206230000.
+  weak_sources?: AiWeakSource[];
   error: string;
 };
 

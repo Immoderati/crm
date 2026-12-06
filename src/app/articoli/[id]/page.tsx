@@ -21,6 +21,7 @@ import {
 } from "@/components/app-shell";
 import { AiReport } from "@/components/ai-report";
 import { AiReviewReport } from "@/components/ai-review-report";
+import { ListedSourcesAlert, SourceCheck } from "@/components/source-check";
 import { FormPending } from "@/components/form-pending";
 import { Linkified } from "@/components/linkified";
 import { PostFields } from "@/components/post-form";
@@ -34,6 +35,7 @@ import { formatDate } from "@/lib/posts";
 import { ShareButton } from "@/components/public/share";
 import { absolute, paths } from "@/lib/public/site";
 import { createClient } from "@/lib/supabase/server";
+import { latestLinkCheck, listedSources } from "@/lib/sources/server";
 import { cn } from "@/lib/utils";
 import {
   approve,
@@ -137,6 +139,12 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
     if (reviewable) hasGuidelines = Boolean(await loadActiveGuidelines(supabase));
   }
   const aiReviewStale = aiReview ? aiReview.content_hash !== contentHash(post) : false;
+
+  // Fonti: elenco della redazione (bloccate / da segnalare) e controllo dei link.
+  const showSources = editable || (canReview(user) && post.status !== "draft");
+  const sourceHits = post.status !== "publish" ? await listedSources(supabase, post) : [];
+  const linkCheck = showSources ? await latestLinkCheck(supabase, post.id) : null;
+  const linkStale = linkCheck ? linkCheck.content_hash !== contentHash(post) : false;
   const active = mine ? ("articoli" as const) : canReview(user) ? ("revisione" as const) : undefined;
   const backHref = mine ? "/articoli" : "/revisione";
 
@@ -178,6 +186,10 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
       <NoticeBox message={pick("message")} />
       <ErrorBox message={pick("error")} />
 
+      {sourceHits.length > 0 && (
+        <ListedSourcesAlert hits={sourceHits} mode={post.status === "draft" ? "author" : "reviewer"} />
+      )}
+
       {correction && (
         <Alert tone="error" title="Il revisore chiede queste correzioni:">
           {correction}
@@ -195,6 +207,16 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
                 </Card>
                 <div className="mt-6">
                   <AiReport check={aiCheck} mode="author" stale={aiStale} />
+                </div>
+                <div className="mt-6">
+                  <SourceCheck
+                    postId={post.id}
+                    hits={sourceHits}
+                    check={linkCheck}
+                    stale={linkStale}
+                    mode="author"
+                    canRun
+                  />
                 </div>
                 <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">
                   <FormPending text="Un momento… se c'è il controllo automatico può volerci fino a un minuto." />
@@ -257,6 +279,17 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
 
           {canReview(user) && !mine && post.status !== "draft" && (
             <AiReport check={aiCheck} mode="reviewer" stale={false} />
+          )}
+
+          {canReview(user) && (!mine || isAdmin(user)) && post.status !== "draft" && (
+            <SourceCheck
+              postId={post.id}
+              hits={sourceHits}
+              check={linkCheck}
+              stale={linkStale}
+              mode="reviewer"
+              canRun={reviewable}
+            />
           )}
 
           {(reviewable || (aiReview && canReview(user) && !mine)) && (

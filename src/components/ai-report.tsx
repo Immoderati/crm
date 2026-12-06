@@ -3,6 +3,7 @@ import { addSourceLinks, applyAccepted, checkWithAi, submitWithoutAi } from "@/a
 import Link from "next/link";
 import { GuidelineFindings, GuidelinesVersionLink } from "@/components/guideline-findings";
 import { SourceLinkInput } from "@/components/source-link-input";
+import { WeakSources } from "@/components/weak-sources";
 import { Alert, Card, CardHeader, Pill, buttonClass } from "@/components/ui";
 import { formatDate } from "@/lib/posts";
 import { STANDARD } from "@/lib/ai/standards";
@@ -71,6 +72,14 @@ export function AiReport({
           <>
             {check.summary && <p className="text-sm text-muted-foreground">{check.summary}</p>}
             <SourceGaps check={check} author={author} />
+            <WeakSources
+              items={check.weak_sources ?? []}
+              intro={
+                author
+                  ? "Queste fonti ci sono, ma secondo l'IA sono poco solide: leggi il perché. Sono avvisi, non fermano l'invio. Se puoi, aggiungi o sostituisci con una fonte più solida."
+                  : "Avvisi mostrati all'autore prima dell'invio: fonti presenti ma poco solide, con il perché."
+              }
+            />
             <GuidelineFindings
               findings={check.guideline_findings ?? []}
               title="Linea editoriale"

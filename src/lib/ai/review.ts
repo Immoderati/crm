@@ -9,7 +9,8 @@ import {
 } from "./guidelines";
 import { MistralError, mistralConfigured, mistralJson, mistralReviewModel, type UsageMeter } from "./mistral";
 import { STANDARD } from "./standards";
-import type { AiField, AiReview, AiToVerify, AiWeakSource, Guidelines } from "./types";
+import { WEAK_SOURCES_SCHEMA, WEAK_SOURCE_RULES, normalizeWeakSources } from "./sources";
+import type { AiField, AiReview, AiToVerify, Guidelines } from "./types";
 
 // ============================================================================
 // REVISIONE ASSISTITA (per il revisore)
@@ -42,20 +43,7 @@ const BASE_SCHEMA = {
         },
       },
     },
-    fonti_deboli: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["campo", "frase", "fonte", "motivo"],
-        properties: {
-          campo: { type: "string", enum: [...FIELDS] },
-          frase: { type: "string", description: "L'affermazione, copiata esattamente dal testo." },
-          fonte: { type: "string", description: "La fonte citata nel testo (link o nome)." },
-          motivo: { type: "string", description: "Perché la fonte è debole." },
-        },
-      },
-    },
+    fonti_deboli: WEAK_SOURCES_SCHEMA,
   },
 } as const;
 
@@ -85,8 +73,7 @@ function systemPrompt(guidelines: Guidelines | null) {
     "- Al massimo le 15 più importanti. Non elencare fatti notissimi o opinioni dichiarate dell'autore.",
     "",
     "3. FONTI DEBOLI (lista \"fonti_deboli\")",
-    "- Affermazioni che hanno una fonte, ma la fonte è poco solida: anonima o vaga (\"si dice\", \"secondo alcuni\"), un post sui social, un blog personale, una fonte di parte su un fatto che la riguarda, un link che non sembra pertinente.",
-    "- Non puoi aprire i link: giudica solo da quello che c'è scritto. Non dire mai che una fonte è falsa.",
+    ...WEAK_SOURCE_RULES.map((r) => `- ${r}`),
     "- Non inventare fonti e non proporre link.",
     "",
     "Copia le frasi ESATTAMENTE dall'articolo. Scrivi in italiano semplice. Se non trovi niente, restituisci liste vuote.",
@@ -165,24 +152,9 @@ export async function runAssistedReview(
       const frase = str(r.frase);
       if (campo && frase) to_verify.push({ id: "", campo, frase: frase.slice(0, 600), motivo: str(r.motivo).slice(0, 300) });
     }
-    const weak_sources: AiWeakSource[] = [];
-    for (const r of items(raw?.fonti_deboli)) {
-      const campo = field(r.campo);
-      const frase = str(r.frase);
-      if (campo && frase) {
-        weak_sources.push({
-          id: "",
-          campo,
-          frase: frase.slice(0, 600),
-          fonte: str(r.fonte).slice(0, 300),
-          motivo: str(r.motivo).slice(0, 300),
-        });
-      }
-    }
+    const weak_sources = normalizeWeakSources(raw?.fonti_deboli, MAX_PUNTI);
     to_verify.splice(MAX_PUNTI);
-    weak_sources.splice(MAX_PUNTI);
     to_verify.forEach((x, i) => (x.id = `v${i + 1}`));
-    weak_sources.forEach((x, i) => (x.id = `w${i + 1}`));
 
     return {
       ...base,

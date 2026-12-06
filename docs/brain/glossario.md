@@ -19,6 +19,9 @@
 | Impronta (`content_hash`) | md5 di titolo + sommario + testo: lega un controllo a una versione del testo |
 | Consumi IA | Pagina admin `/consumi-ia` e tabella `ai_usage`: ogni uso dell'IA con token e costo stimato |
 | Limite giornaliero / tetto mensile | Limiti per persona (controlli, revisioni, minuti di dettatura) e spesa massima del mese per tutta la redazione (`ai_settings`) |
+| Elenco fonti | Pagina `/fonti`, tabella `source_domains`: domini `blocca` (non si pubblica) o `segnala` (avviso), con motivo dell'admin |
+| Controllo dei link | Apertura automatica (senza IA) dei link delle fonti, tabella `post_link_checks`; esiti `ok`/`broken`/`unreachable`/`uncertain`/`refused` |
+| Fonte debole | Fonte presente ma poco solida, segnalata dall'IA con tipo e motivo (`weak_sources`) |
 | Linea editoriale | Documento dell'admin con le regole della testata, tabella `editorial_guidelines` |
 | Revisione assistita | Report IA per il revisore, tabella `post_ai_reviews` |
 | Detta | Dettatura vocale nell'editor (Voxtral) |

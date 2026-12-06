@@ -32,6 +32,13 @@ import {
   type AiSourceLink,
 } from "@/lib/ai/types";
 import { canReview, getCurrentUser, isAdmin } from "@/lib/auth";
+import {
+  blockedText,
+  latestLinkCheck,
+  listedSources,
+  runLinkCheck,
+  tooSoon,
+} from "@/lib/sources/server";
 
 const text = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
 const postId = (formData: FormData) => {
@@ -216,6 +223,20 @@ async function newCheck(supabase: Db, writer: Writer, id: number, post: PostText
   return data as AiCheck;
 }
 
+const BLOCKED_PREFIX = "L'articolo cita una fonte bloccata dalla redazione: ";
+const BLOCKED_SUFFIX = "Togli il link e usa un'altra fonte, poi manda di nuovo.";
+
+async function currentUserId(supabase: Db) {
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims?.sub ?? null;
+}
+
+async function linkCheckIfChanged(supabase: Db, writer: Writer, id: number, post: PostText) {
+  const last = await latestLinkCheck(supabase, id);
+  if (last && last.content_hash === contentHash(post)) return last;
+  return runLinkCheck(writer, id, post, await currentUserId(supabase));
+}
+
 const FAIL_MESSAGE =
   "Il primo filtro ha trovato cose da sistemare prima della revisione: le trovi nel riquadro \"Primo filtro\".";
 const ERROR_MESSAGE =
@@ -223,7 +244,7 @@ const ERROR_MESSAGE =
 
 // Prepara il controllo sul testo attuale: salva la bozza e le scelte, e se
 // serve chiede un nuovo controllo all'IA.
-async function prepareCheck(formData: FormData, { forceNew }: { forceNew: boolean }) {
+async function prepareCheck(formData: FormData, { forceNew, stopIfBlocked }: { forceNew: boolean; stopIfBlocked: boolean }) {
   const id = postId(formData);
   const err = await saveDraft(id, formData);
   if (err) go(`/articoli/${id}`, { error: err });
@@ -232,6 +253,13 @@ async function prepareCheck(formData: FormData, { forceNew }: { forceNew: boolea
   const supabase = await createClient();
   const post = await loadPost(supabase, id);
   if (!post) go("/articoli", { error: "Articolo non trovato." });
+
+  // Fonti bloccate dalla redazione: l'articolo non parte (lo rifiuta anche il
+  // database), quindi non serve spendere un controllo IA.
+  if (stopIfBlocked) {
+    const blocked = blockedText(await listedSources(supabase, post));
+    if (blocked) go(`/articoli/${id}`, { error: `${BLOCKED_PREFIX}${blocked}. ${BLOCKED_SUFFIX}` });
+  }
 
   const checks = await loadChecks(supabase, id);
   const saved = await saveDecisions(writer, formData, checks);
@@ -247,7 +275,12 @@ async function prepareCheck(formData: FormData, { forceNew }: { forceNew: boolea
     current.verdict === "error" ||
     (current.verdict === "unavailable" && mistralConfigured());
   if (retry) {
-    const fresh = await newCheck(supabase, writer, id, post, checks);
+    // Il controllo dei link delle fonti parte insieme a quello dell'IA, solo
+    // se il testo è cambiato dall'ultimo controllo dei link.
+    const [fresh] = await Promise.all([
+      newCheck(supabase, writer, id, post, checks),
+      linkCheckIfChanged(supabase, writer, id, post),
+    ]);
     if (!fresh) go(`/articoli/${id}`, { error: "Impossibile salvare il risultato del controllo. Riprova." });
     current = fresh;
   }
@@ -268,7 +301,7 @@ async function submit(supabase: Db, id: number, message: string) {
 
 // "Controlla ora": controllo su richiesta mentre si scrive.
 export async function checkWithAi(formData: FormData) {
-  const { id, check } = await prepareCheck(formData, { forceNew: true });
+  const { id, check } = await prepareCheck(formData, { forceNew: true, stopIfBlocked: false });
   if (check.verdict === "pass") go(`/articoli/${id}`, { message: "Controllo superato: puoi mandare l'articolo in revisione." });
   if (check.verdict === "fail") go(`/articoli/${id}`, { error: FAIL_MESSAGE });
   if (check.verdict === "unavailable") {
@@ -283,7 +316,7 @@ export async function checkWithAi(formData: FormData) {
 }
 
 export async function submitForReview(formData: FormData) {
-  const { id, supabase, check } = await prepareCheck(formData, { forceNew: false });
+  const { id, supabase, check } = await prepareCheck(formData, { forceNew: false, stopIfBlocked: true });
   switch (check.verdict) {
     case "pass":
       return submit(supabase, id, "Controllo superato. Articolo mandato in revisione.");
@@ -530,4 +563,55 @@ export async function assistedReview(formData: FormData) {
   if (status === "unavailable") go(back, { error: "La revisione assistita non è attiva (manca il servizio IA). Puoi revisionare a mano." });
   if (status === "error") go(back, { error: "Il servizio IA non ha risposto. Riprova tra un minuto con \"Rifai la revisione assistita\"." });
   go(back, { message: "Revisione assistita pronta: la trovi nel riquadro \"Revisione assistita\"." });
+}
+
+// ---------------------------------------------------------------------------
+// Controllo dei link delle fonti ("Controlla i link")
+// L'autore lo usa sulle sue bozze (salva prima il testo), il revisore sugli
+// articoli in revisione di altri. Senza IA: non consuma niente.
+// ---------------------------------------------------------------------------
+
+export async function checkSourceLinks(formData: FormData) {
+  const id = postId(formData);
+  const back = `/articoli/${id}`;
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+  const { data: row } = await supabase
+    .from("posts")
+    .select("status, author:authors(profile_id)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!row) go("/articoli", { error: "Articolo non trovato." });
+  const author = Array.isArray(row.author) ? row.author[0] : row.author;
+  const mine = author?.profile_id === user.id;
+
+  if (row.status === "draft") {
+    if (!mine) go(back, { error: "Solo l'autore può controllare i link di una bozza." });
+    // saveDraft con la sessione dell'utente: prova che la bozza è sua.
+    const err = await saveDraft(id, formData);
+    if (err) go(back, { error: err });
+  } else if (row.status === "pending") {
+    if (!canReview(user) || (mine && !isAdmin(user))) {
+      go(back, { error: "Solo un altro revisore può controllare i link di un articolo in revisione." });
+    }
+  } else {
+    go(back, { error: "Il controllo dei link si fa sulle bozze e sugli articoli in revisione." });
+  }
+
+  const writer = createAdminClient();
+  if (!writer) go(back, { error: NO_WRITER_MESSAGE });
+  const post = await loadPost(supabase, id);
+  if (!post) go("/articoli", { error: "Articolo non trovato." });
+  if (tooSoon(await latestLinkCheck(supabase, id), contentHash(post))) {
+    go(back, { error: "Hai appena controllato i link di questo testo: riprova tra un minuto." });
+  }
+  const check = await runLinkCheck(writer, id, post, user.id);
+  if (!check) go(back, { error: "Impossibile salvare il controllo dei link. Riprova." });
+  const broken = check.results.filter((r) => r.status === "broken" || r.status === "unreachable").length;
+  if (!check.results.length) go(back, { message: "Nel testo non ci sono link da controllare." });
+  go(back, {
+    message: broken
+      ? `Link controllati: ${broken === 1 ? "1 non funziona" : `${broken} non funzionano`}. Li trovi nel riquadro "Fonti".`
+      : "Link controllati: tutti rispondono (quelli da aprire a mano sono segnati).",
+  });
 }

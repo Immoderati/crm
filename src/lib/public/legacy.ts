@@ -43,6 +43,7 @@ export const APP_SEGMENTS = new Set([
   "revisione",
   "utenti",
   "consumi-ia",
+  "fonti",
   // file speciali
   "sitemap.xml",
   "sitemap-news.xml",

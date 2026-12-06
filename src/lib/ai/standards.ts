@@ -46,6 +46,10 @@ export const STANDARD = {
 
   // Massimo di rilievi sulla linea editoriale per controllo.
   maxRilievi: 30,
+
+  // FONTI DEBOLI: l'IA segnala le fonti poco solide e scrive sempre perché.
+  // Sono solo avvisi: non fermano l'invio (decide il revisore).
+  maxFontiDeboli: 20,
 } as const;
 
 // Regole che l'IA deve seguire, in italiano. Finiscono nel prompt.

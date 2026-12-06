@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
+  ShieldAlert,
   BookUser,
   ClipboardCheck,
   FileText,
@@ -28,7 +29,7 @@ import { MobileNav } from "./mobile-nav";
 import { Toaster } from "./public/share";
 import { Alert, Avatar, EmptyState } from "./ui";
 
-export type NavKey = "articoli" | "revisione" | "linea" | "contatti" | "utenti" | "consumi" | "profilo" | "sito";
+export type NavKey = "articoli" | "revisione" | "linea" | "fonti" | "contatti" | "utenti" | "consumi" | "profilo" | "sito";
 
 type NavItem = {
   key: NavKey;
@@ -82,6 +83,7 @@ export async function AppShell({
   }
   if (canWrite(user)) {
     work.push({ key: "linea", href: "/linea-editoriale", label: "Linea editoriale", icon: <ScrollText /> });
+    work.push({ key: "fonti", href: "/fonti", label: "Elenco fonti", icon: <ShieldAlert /> });
   }
   if (user.role !== "pending") {
     work.push({ key: "contatti", href: "/contatti", label: "Contatti", icon: <BookUser /> });

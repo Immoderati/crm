@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 6 dicembre 2026 (limiti di uso dell'IA e nuova pagina "Consumi IA" per l'amministratore; la revisione assistita usa un modello IA più potente)
+Ultimo aggiornamento: 6 dicembre 2026 (fonti più affidabili: "Elenco fonti" con le fonti bloccate o da segnalare, controllo dei link delle fonti, il perché delle fonti deboli)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -19,7 +19,7 @@ Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
 | --- | --- |
 | **Autore** | Scrive gli articoli e li manda in revisione. Usa anche i contatti. |
 | **Revisore** | Legge gli articoli degli altri, li approva (e così li pubblica) o li rimanda all'autore con una nota. Può anche scrivere articoli suoi. |
-| **Amministratore** | Abilita i nuovi account e decide chi è autore e chi è revisore. Scrive la linea editoriale. Sceglie i limiti di uso dell'IA. Può fare tutto. |
+| **Amministratore** | Abilita i nuovi account e decide chi è autore e chi è revisore. Scrive la linea editoriale. Tiene l'elenco delle fonti bloccate o da segnalare. Sceglie i limiti di uso dell'IA. Può fare tutto. |
 
 Altri due stati che puoi vedere sotto il tuo nome, in basso a sinistra:
 
@@ -30,7 +30,7 @@ Altri due stati che puoi vedere sotto il tuo nome, in basso a sinistra:
 
 - **Su computer:** il menu è sempre a sinistra. Trovi i collegamenti che puoi
   usare: "I miei articoli", "Da revisionare" (solo revisori), "Linea
-  editoriale" (autori, revisori, amministratore), "Contatti", "Sito pubblico"
+  editoriale" e "Elenco fonti" (autori, revisori, amministratore), "Contatti", "Sito pubblico"
   (la pagina che vedono i lettori) e, sotto "Amministrazione", "Utenti" e "Consumi
   IA" (solo amministratore). La pagina in cui sei è evidenziata.
 - Il quadrato rosso con la "I", in alto, ti riporta a "I miei articoli".
@@ -219,6 +219,11 @@ la dettatura torna disponibile.
    capitolo 6.4.
 7. Quando è **In revisione** non puoi più modificarlo. Aspetta la risposta di un revisore.
 
+Se l'articolo cita una **fonte bloccata** dalla redazione (vedi capitolo
+6.4.1), non parte: compare "L'articolo cita una fonte bloccata dalla
+redazione: … (motivo: …). Togli il link e usa un'altra fonte, poi manda di
+nuovo." Togli quel link dal testo e clicca di nuovo "Manda in revisione".
+
 ### 6.4 Autore: il primo filtro automatico
 
 Il primo filtro è un controllo fatto da un'intelligenza artificiale. Legge
@@ -317,6 +322,23 @@ preciso. Apri la linea editoriale (link in fondo all'avviso) e verifica.
 In fondo al riquadro, dopo "Ultimo controllo", c'è il link alla versione
 della linea editoriale usata (es. "linea editoriale, versione n. 3").
 
+**Le fonti deboli**
+
+Nel riquadro "Primo filtro" può comparire la parte "Fonti deboli (…)": sono
+frasi che **hanno** una fonte, ma secondo l'IA poco solida (per esempio un
+post sui social per un dato statistico). Ogni voce mostra:
+
+- un'etichetta con il tipo di problema: "Vaga o anonima", "Social network",
+  "Blog o sito personale", "Di parte", "Di seconda mano", "Datata", "Non
+  pertinente" o "Altro";
+- la frase tra virgolette e "Fonte citata: …";
+- "Perché è debole: …": la spiegazione scritta dall'IA, con il tipo di fonte
+  più solida che servirebbe.
+
+Sono **solo avvisi**: non fermano l'invio. Se sei d'accordo, sostituisci o
+aggiungi una fonte più solida nel testo; se no, lascia com'è. Il revisore li
+vede. L'IA non apre i link: giudica da come è scritta la fonte.
+
 **Rifare il controllo**
 
 - Clicca di nuovo "Manda in revisione": se hai cambiato il testo, il controllo
@@ -341,6 +363,49 @@ della linea editoriale usata (es. "linea editoriale, versione n. 3").
   lo stesso: l'articolo parte e il revisore vede che non è stato controllato.
   Il giorno dopo (o il mese dopo) il controllo torna da solo.
 
+### 6.4.1 Autore: il riquadro "Fonti" (link che non funzionano e fonti in elenco)
+
+Sotto il "Primo filtro" c'è il riquadro "Fonti". Qui **non c'è l'IA**: è un
+controllo automatico semplice.
+
+**Link che non funzionano**
+
+1. Quando clicchi "Manda in revisione" o "Controlla ora", oltre al primo
+   filtro vengono aperti anche tutti i link del testo (al massimo 30). Puoi
+   farlo anche da solo con "Controlla i link" (in alto a destra nel
+   riquadro): il testo viene prima salvato.
+2. Ogni link ha un'etichetta:
+   - "Funziona" (verde): la pagina risponde. Se il sito rimanda altrove, sotto
+     c'è "Porta a: …";
+   - "Rotto" (rosso): la pagina non esiste più o il sito non esiste;
+   - "Non risponde" (rosso): il sito è lento, fermo o ha un problema;
+   - "Da aprire a mano" (giallo): il sito non si lascia controllare in
+     automatico (succede con alcuni giornali): aprilo tu per essere sicuro;
+   - "Non controllato" (grigio): il link punta a un indirizzo interno o usa
+     una porta strana, e per sicurezza non viene aperto.
+3. Se compare "… link non funzionano", apri quei link e sostituiscili con uno
+   che funziona (o con una copia archiviata della pagina). Non fermano
+   l'invio, ma il revisore li vede.
+
+Puoi ricontrollare lo stesso testo al massimo una volta al minuto.
+
+**Fonti bloccate o da segnalare**
+
+L'amministratore tiene un elenco di siti (menu "Elenco fonti", capitolo 6.11)
+con il motivo.
+
+- **Fonte bloccata**: in cima alla pagina compare il riquadro rosso "Fonte
+  bloccata dalla redazione: l'articolo non può andare in revisione", con il
+  sito, il motivo e i link che lo citano. Togli quei link, usa un'altra fonte
+  e clicca "Manda in revisione".
+- **Fonte da segnalare**: compare il riquadro giallo "Fonte da segnalare: la
+  redazione chiede attenzione". L'articolo può partire lo stesso, ma se puoi
+  usa una fonte più solida. Il revisore vede lo stesso avviso.
+
+Nel riquadro "Fonti" quei link hanno anche l'etichetta "Bloccata" o "Da
+segnalare". Vale anche per le pagine interne del sito (es. un elenco con
+"esempio.it" vale anche per "notizie.esempio.it").
+
 ### 6.5 Autore: se il revisore chiede correzioni
 
 1. In "I miei articoli" l'articolo torna **Bozza**, e sotto il titolo c'è una riga rossa "Da correggere: …".
@@ -364,7 +429,9 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
    Accanto a ogni articolo un'etichetta dice com'è andato il primo filtro:
    "Controllo IA superato", "Senza controllo IA (non attivo)", "Senza
    controllo IA (non rispondeva)" oppure "Nessun controllo IA" (articoli
-   mandati prima che il filtro esistesse).
+   mandati prima che il filtro esistesse). Se l'articolo cita una fonte
+   dell'"Elenco fonti" c'è anche l'etichetta rossa "Fonte bloccata" o quella
+   gialla "Fonte da segnalare".
 2. Clicca la riga di un articolo e leggilo. Sotto il testo, nel riquadro
    "Primo filtro", vedi il risultato del controllo: le correzioni che l'autore
    ha applicato ("Applicata") o rifiutato ("Rifiutata dall'autore") e le fonti
@@ -374,11 +441,20 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
    nel testo dell'articolo sono cliccabili. Se l'autore ha ricevuto avvisi
    sulla linea editoriale li vedi sotto "Linea editoriale". Il filtro **non
    decide**: approvare o rimandare resta una tua scelta.
-3. Se vuoi un aiuto in più, usa la **Revisione assistita** (vedi sotto).
-4. In fondo, nel riquadro "La tua revisione", scegli:
+   Se in cima alla pagina c'è un riquadro rosso "Fonte bloccata dalla
+   redazione: l'articolo non può essere pubblicato" (o giallo "Fonte da
+   segnalare…"), leggi il motivo: un articolo con una fonte bloccata **non si
+   può pubblicare**, rimandalo all'autore chiedendo di cambiare la fonte.
+3. Guarda il riquadro "Fonti": se dice "Clicca "Controlla i link"…", clicca
+   "Controlla i link" e aspetta (fino a 20 secondi). Compare "Link
+   controllati: …". I link "Rotto" o "Non risponde" sono fonti che il lettore
+   non potrà verificare; quelli "Da aprire a mano" aprili tu. Le etichette
+   sono spiegate nel capitolo 6.4.1.
+4. Se vuoi un aiuto in più, usa la **Revisione assistita** (vedi sotto).
+5. In fondo, nel riquadro "La tua revisione", scegli:
    - **Va bene così:** se vuoi scrivi una nota, poi clicca "Approva e pubblica". L'articolo diventa **Pubblicato** e compare "Articolo approvato e pubblicato." Da quel momento è sul sito pubblico, in cima alla prima pagina (capitolo 8).
    - **Serve qualche correzione:** scrivi nella casella "Nota per l'autore" cosa deve cambiare (chiaro e preciso), poi clicca "Rimanda all'autore". L'articolo torna **Bozza** all'autore, con la tua nota.
-5. Torni all'elenco "Da revisionare". Se non c'è più niente leggi "Nessun articolo da revisionare. Ottimo lavoro!"
+6. Torni all'elenco "Da revisionare". Se non c'è più niente leggi "Nessun articolo da revisionare. Ottimo lavoro!"
 
 Non puoi approvare un **tuo** articolo: deve farlo un altro revisore. Nell'elenco
 i tuoi articoli hanno la scritta "(tuo)".
@@ -401,13 +477,14 @@ cambia il testo, non cambia lo stato e non pubblica: decidi sempre tu.
      obbligatoria;
    - "Da verificare": numeri, date, nomi, citazioni e accuse da controllare
      prima di pubblicare;
-   - "Fonti deboli": frasi che hanno una fonte, ma poco solida (anonima, un
-     post sui social, un blog…). L'IA non apre i link: aprili tu.
+   - "Fonti deboli": frasi che hanno una fonte, ma poco solida. Ogni voce ha
+     il tipo di problema (es. "Social network", "Di parte") e "Perché è
+     debole: …" con la spiegazione dell'IA. L'IA non apre i link: aprili tu.
    - Se non c'è niente da segnalare leggi "Nessun problema segnalato. Leggi
      comunque l'articolo: decidi tu."
 4. In fondo al riquadro c'è la data del report e il link alla versione della
    linea editoriale usata (es. "linea editoriale, versione n. 3").
-5. Usa il report per scrivere la tua nota, poi continua dal passo 4 qui sopra
+5. Usa il report per scrivere la tua nota, poi continua dal passo 5 qui sopra
    ("Approva e pubblica" o "Rimanda all'autore").
 
 Il report resta salvato: gli altri revisori lo vedono aprendo l'articolo. Per
@@ -657,6 +734,39 @@ scrivi un articolo (oggi le hanno solo gli articoli che importeremo dal
 vecchio sito; gli altri mostrano un riquadro colorato al posto della foto);
 il dominio immoderati.it.
 
+### 6.11 Tutti: l'elenco delle fonti ("Elenco fonti")
+
+È l'elenco dei siti che la redazione **blocca** o vuole **segnalare**, con il
+motivo. Lo leggono autori, revisori e amministratore; lo cambia solo
+l'amministratore. Non c'è l'IA: conta solo l'elenco.
+
+- **Bloccata**: un articolo che cita quel sito (con un link) non può andare in
+  revisione né essere pubblicato.
+- **Da segnalare**: l'articolo va avanti, ma autore e revisore vedono un
+  avviso giallo con il motivo.
+
+1. Clicca "Elenco fonti" nel menu.
+2. Per ogni sito vedi il nome, l'etichetta "Bloccata" o "Da segnalare", la
+   data e il motivo. Se l'elenco è vuoto leggi "L'elenco è vuoto".
+
+**Amministratore: aggiungere, cambiare, togliere**
+
+1. Nel riquadro "Aggiungi una fonte" scrivi il "Dominio" (es. esempio.it).
+   Puoi anche incollare un link intero del sito: conta solo il dominio.
+2. In "Cosa succede" scegli "Da segnalare (avviso)" oppure "Bloccata (non si
+   pubblica)".
+3. Scrivi il "Motivo": autori e revisori lo leggono accanto alla fonte.
+4. Clicca "Aggiungi all'elenco". Compare "… aggiunto all'elenco: vale da
+   subito."
+5. Per cambiare una fonte: nella sua riga cambia "Cosa succede" o "Motivo" e
+   clicca "Salva". Compare "… aggiornato."
+6. Per toglierla clicca "Togli dall'elenco". Compare "… tolto dall'elenco."
+
+Un sito vale anche per i suoi sottodomini ("esempio.it" blocca anche
+"notizie.esempio.it"). Se blocchi un sito quando un articolo che lo cita è già
+in revisione, quell'articolo non si può più pubblicare finché l'autore non
+cambia la fonte. Gli articoli già pubblicati non cambiano.
+
 ---
 
 ## 9. Se qualcosa non va
@@ -678,6 +788,16 @@ il dominio immoderati.it.
 | "Inserisci almeno un nome o un'email." | Nel nuovo contatto hai lasciato vuoti sia Nome/Cognome sia Email. Riempi almeno uno dei due. |
 | "Esiste già un contatto con questa email." | Quel contatto c'è già: cercalo nella tabella. Non serve aggiungerlo. |
 | "Impossibile salvare il contatto." o "Impossibile caricare i contatti." | Ricarica la pagina (tasto F5). Se succede ancora, esci, rientra e riprova. Poi avvisa l'amministratore. |
+| "L'articolo cita una fonte bloccata dalla redazione: … Togli il link e usa un'altra fonte…" | Togli dal testo il link a quel sito (il motivo è scritto nel messaggio), usa un'altra fonte e clicca di nuovo "Manda in revisione". Vedi capitolo 6.4.1. |
+| "Non si può pubblicare: l'articolo cita una fonte bloccata dalla redazione: …" | (Revisore) Scrivi nella nota quale fonte cambiare e clicca "Rimanda all'autore". |
+| "Hai appena controllato i link di questo testo: riprova tra un minuto." | Aspetta un minuto e clicca di nuovo "Controlla i link". |
+| "Impossibile salvare il controllo dei link. Riprova." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
+| "Solo l'autore può controllare i link di una bozza.", "Solo un altro revisore può controllare i link di un articolo in revisione." o "Il controllo dei link si fa sulle bozze e sugli articoli in revisione." | Il controllo dei link lo fa l'autore sulla sua bozza o un altro revisore sull'articolo in revisione. |
+| "Scrivi il dominio della fonte…", "Non sembra un dominio…" o "Il dominio non può contenere spazi." | (Amministratore) Scrivi solo il nome del sito, per esempio esempio.it, e clicca di nuovo "Aggiungi all'elenco". |
+| "… è già nell'elenco: cambialo nella tabella qui sotto." | (Amministratore) Il sito c'è già: cambia "Cosa succede" o "Motivo" nella sua riga e clicca "Salva". |
+| "Scrivi il motivo…", "Il motivo è troppo lungo…" o "Scegli se la fonte è bloccata o da segnalare." | (Amministratore) Riempi "Motivo" (da 3 a 500 caratteri) e scegli "Cosa succede", poi riprova. |
+| "Impossibile aggiungere la fonte.", "Impossibile salvare la fonte." o "Impossibile togliere la fonte dall'elenco." | (Amministratore) Ricarica la pagina (F5) e riprova. |
+| "Solo un amministratore può cambiare l'elenco delle fonti." | Solo l'amministratore cambia l'elenco. Se pensi che una fonte vada aggiunta o tolta, scrivigli. |
 | "Il primo filtro ha trovato cose da sistemare prima della revisione…" | Guarda il riquadro "Primo filtro" sotto il testo e segui il capitolo 6.4. |
 | "Prima di mandarlo in revisione l'articolo deve passare il controllo automatico." o "Il controllo automatico ha trovato problemi da sistemare prima della revisione." | Clicca "Manda in revisione" dalla pagina dell'articolo (il controllo parte da solo) e sistema quello che il riquadro "Primo filtro" ti chiede. |
 | "Il controllo automatico non ha risposto…" | Aspetta un minuto e clicca di nuovo "Manda in revisione". Se non va ancora, clicca "Manda senza controllo". |

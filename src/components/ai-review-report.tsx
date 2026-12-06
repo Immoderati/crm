@@ -1,8 +1,9 @@
-import { FileWarning, ListChecks, RefreshCw, Sparkles } from "lucide-react";
+import { ListChecks, RefreshCw, Sparkles } from "lucide-react";
 import { assistedReview } from "@/app/articoli/actions";
 import { FormPending } from "@/components/form-pending";
 import { GuidelineFindings, GuidelinesVersionLink } from "@/components/guideline-findings";
 import { Alert, Card, CardHeader, buttonClass } from "@/components/ui";
+import { WeakSources } from "@/components/weak-sources";
 import { formatDate } from "@/lib/posts";
 import { FIELD_LABELS, type AiReview } from "@/lib/ai/types";
 
@@ -117,32 +118,10 @@ function ReviewBody({ review }: { review: AiReview }) {
         </section>
       )}
 
-      {review.weak_sources.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <FileWarning className="size-4" aria-hidden />
-            Fonti deboli ({review.weak_sources.length})
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            L&apos;IA non apre i link: giudica solo da come è scritta la fonte. Aprila tu per controllare.
-          </p>
-          <ul className="flex flex-col gap-2">
-            {review.weak_sources.map((w) => (
-              <li key={w.id} className="rounded-md border px-3 py-2 text-sm">
-                <span className="text-xs text-muted-foreground">{FIELD_LABELS[w.campo]}</span>
-                <p className="mt-1 font-serif italic">“{w.frase}”</p>
-                {w.fonte && (
-                  <p className="mt-1 break-all">
-                    <span className="font-medium">Fonte citata: </span>
-                    {w.fonte}
-                  </p>
-                )}
-                {w.motivo && <p className="mt-1 text-muted-foreground">{w.motivo}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <WeakSources
+        items={review.weak_sources}
+        intro="L'IA non apre i link: giudica da come è scritta la fonte e spiega perché le sembra debole. Aprila tu per controllare."
+      />
     </>
   );
 }
