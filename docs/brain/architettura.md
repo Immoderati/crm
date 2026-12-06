@@ -8,7 +8,7 @@ vecchio archivio.
 
 ## Stack
 
-- **Next.js 16** (App Router, React 19, TypeScript, Tailwind 4) su **Vercel**.
+- **Next.js 16** (App Router, React 19, TypeScript 6.0, Tailwind 4, Node 26) su **Vercel**.
   Attenzione: è una versione recente, leggi `node_modules/next/dist/docs/` prima
   di usare API di Next (vedi `AGENTS.md`). `next.config.ts` attiva
   `cacheComponents` e `partialPrefetching`. Il middleware si chiama **proxy**

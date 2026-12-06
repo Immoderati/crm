@@ -54,3 +54,9 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   Condivisione: foglio nativo sul telefono, pannello sul computer, niente
   script di terze parti né UTM. Fonti = i link nel testo dell'articolo.
   Scelte di Claude, non confermate da Saul.
+- **2026-12-06** TypeScript resta su **6.0.x** invece di 7.0 (PR Dependabot
+  #16 rompeva Lint, Typecheck, Test e Build): TypeScript 7 (in Go) non ha
+  ancora un'API stabile e `typescript-eslint` 8.74 accetta solo `<6.1.0`.
+  6.0 è l'ultima versione compatibile con tutta la catena (Next.js,
+  ESLint, vitest). Node unico **26.x LTS** per locale, CI e Vercel (prima la
+  CI usava 22 e Vercel 26); `@types/node` 26. Chiesto da Saul.

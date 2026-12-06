@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-06 (sito pubblico)
+Ultimo aggiornamento: 2026-12-06 (TypeScript 6.0, Node 26 ovunque)
 
 ## Cosa leggere per cosa
 

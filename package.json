@@ -2,6 +2,9 @@
   "name": "immoderati-crm",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/migrate.mjs && next build",
@@ -37,7 +40,7 @@
     "eslint-config-next": "16.5.0",
     "supabase": "^3.5.0",
     "tailwindcss": "4.3.5",
-    "typescript": "^5",
+    "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
 }
