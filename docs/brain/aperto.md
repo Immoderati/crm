@@ -9,11 +9,18 @@ Togli una riga quando è risolta (nella stessa PR).
   `private.sync_wp_sequences()`.
 - **Sito pubblico, pezzi mancanti**: autori e revisori non possono ancora
   scegliere categorie, tag o copertina (ci sono solo per gli articoli importati);
-  l'app non aggiorna `terms.count` (il menu categorie usa `count > 0`); i
-  vecchi URL di immoderati.it vanno reindirizzati a `/a/<slug>` dopo l'import
-  (struttura dei permalink da scoprire); l'HTML di WordPress si mostra come
+  l'app non aggiorna `terms.count` (il menu categorie e la sitemap usano
+  `count > 0`, quindi categorie create in app non entrano in sitemap); l'HTML di WordPress si mostra come
   testo semplice (`htmlToPlain`), senza immagini nel testo; un articolo
-  inesistente risponde 200 con "noindex" (il `notFound` avviene in streaming).
+  inesistente (`/a/<slug>` sbagliato) risponde 200 con "noindex" (il `notFound`
+  avviene in streaming dopo l'invio della pagina; i percorsi sconosciuti invece
+  danno 404 vero, vedi [seo.md](seo.md)).
+- **SEO, dopo l'import WordPress**: leggere `permalink_structure` dal dump e
+  completare `LEGACY_MAP` / le regole in `src/lib/public/legacy.ts`; usare
+  `_wp_old_slug` (postmeta) per i vecchi slug; vecchie immagini
+  `/wp-content/uploads/...` ancora senza redirect (404). Oltre 45.000 articoli
+  servirà `generateSitemaps`. Le pagine autore non hanno ancora biografia né
+  link esterni (`sameAs`): utili come segnale di fiducia.
 - **Tipi del database**: lo script `npm run db:types` scrive
   `src/lib/supabase/database.types.ts`, che non esiste ancora; il codice usa tipi scritti a mano.
 
@@ -27,6 +34,10 @@ Togli una riga quando è risolta (nella stessa PR).
 - Vecchio progetto Vercel `immoderati-crm-prova` da eliminare (lo fa Saul).
 - SMTP proprio per Supabase Auth: non configurato (recupero password ed
   email di cambio indirizzo arrivano solo ai membri del team Supabase).
+- **SEO, passi di Saul** (vedi [seo.md](seo.md)): verificare il sito in Google
+  Search Console e Bing Webmaster Tools (variabili `GOOGLE_SITE_VERIFICATION`,
+  `BING_SITE_VERIFICATION`), inviare `sitemap.xml` e `sitemap-news.xml`. Non
+  ancora fatto. Rifare tutto quando arriva immoderati.it.
 - Piano Free di Supabase: il progetto va in pausa dopo un periodo senza attività.
 
 ## Limiti noti

@@ -31,6 +31,11 @@
 2. Prima riga del componente async: `const user = await getCurrentUser()`.
    Utente `pending` → `PendingNotice`; ruolo sbagliato → `NotAllowed`.
 3. Se è una pagina pubblica, aggiungila a `PUBLIC_PATHS` in `src/lib/supabase/proxy.ts`.
+   **Ogni nuova cartella di primo livello** (anche nel gruppo `(sito)`) va in
+   `APP_SEGMENTS` di `src/lib/public/legacy.ts`, altrimenti il proxy la tratta
+   come vecchio link WordPress (un test lo segnala). Pagina del sito pubblico?
+   Titolo e descrizione dai modelli di `src/lib/public/seo.ts` e un blocco
+   `<JsonLd>` ([seo.md](seo.md)).
 4. Voce di menu in `src/components/app-shell.tsx`, condizionata al ruolo.
 5. Modifiche in `actions.ts` accanto (`"use server"`), esito con
    `redirect` e `?message=` / `?error=`.

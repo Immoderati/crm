@@ -22,8 +22,10 @@ vecchio archivio.
 1. `src/proxy.ts` → `src/lib/supabase/proxy.ts` aggiorna la sessione Supabase e
    manda a `/login` chi non è autenticato. Percorsi pubblici: `/login`,
    `/auth/*`, `/invito/*` e tutto il sito pubblico (`/`, `/a`, `/categoria`,
-   `/tag`, `/autore`, `/cerca`, `/feed`, `/p`, sitemap, robots, immagini OG),
-   per cui il proxy esce subito senza toccare la sessione.
+   `/tag`, `/autore`, `/cerca`, `/feed`, `/p`, sitemap, robots, `llms.txt`,
+   immagini OG), per cui il proxy esce subito senza toccare la sessione. Prima
+   ancora, i vecchi URL di WordPress ricevono un 301 e i percorsi sconosciuti
+   vanno a `/vecchi-link` (redirect o 404 vero): vedi [seo.md](seo.md).
 2. La pagina (Server Component) chiama `getCurrentUser()` di `src/lib/auth.ts`,
    **unico punto** che legge utente e ruolo, e controlla il ruolo con
    `canWrite` / `canReview` / `isAdmin`.
@@ -38,9 +40,9 @@ vecchio archivio.
 | Percorso | Contenuto |
 | --- | --- |
 | `src/app/(sito)/` | **Sito pubblico** (gruppo di route, layout con testata e piè di pagina): `page.tsx` = `/` ultimi articoli, `a/[slug]/` articolo + `opengraph-image.tsx`, `categoria/[slug]`, `tag/[slug]`, `autore/[slug]` (nicename o id), `cerca` |
-| `src/app/feed/route.ts`, `sitemap.ts`, `robots.ts`, `p/[id]/route.ts`, `opengraph-image.tsx` | RSS `/feed`, sitemap, robots (area redazione esclusa), link breve `/p/<id>` → `/a/<slug>`, immagine social predefinita |
-| `src/lib/public/` | `data.ts`: letture del sito pubblico, **sempre come `anon`** (client senza cookie), `use cache` + `cacheLife("minutes")` + `cacheTag("posts")`; `site.ts`: URL del sito, percorsi, fonti estratte dai link del testo, tempo di lettura, HTML WordPress → testo; `og.tsx`: immagine social 1200×630 |
-| `src/components/public/` | `post-card` (schede e griglia), `share` (`ShareBar`, `ShareButton`, `FloatingShare`, `Toaster`: Web Share API + WhatsApp, Telegram, X, Facebook, LinkedIn, Bluesky, email, copia link; pannello = `popover` nativo), `site-chrome` (testata, piè, paginazione), `listing`, `term-page`, icone dei social inline |
+| `src/app/feed/route.ts`, `sitemap.ts`, `sitemap-news.xml/`, `robots.ts`, `llms.txt/`, `logo.png/`, `vecchi-link/`, `not-found.tsx`, `p/[id]/route.ts`, `opengraph-image.tsx` | RSS, sitemap e sitemap Google News, robots, llms.txt, logo dell'editore, vecchi link WordPress, pagina 404, link breve `/p/<id>` → `/a/<slug>` (301), immagine social predefinita. Dettagli in [seo.md](seo.md) |
+| `src/lib/public/` | `data.ts`: letture del sito pubblico, **sempre come `anon`** (client senza cookie), `use cache` + `cacheLife("minutes")` + `cacheTag("posts")`; `site.ts`: URL del sito, percorsi, fonti estratte dai link del testo, tempo di lettura, HTML WordPress → testo; `og.tsx`: immagine social 1200×630 e logo; `seo.ts` (titoli, descrizioni, canonici, JSON-LD), `sitemaps.ts`, `crawlers.ts` (robots), `legacy.ts` (vecchi URL), `llms.ts` |
+| `src/components/public/` | `post-card` (schede e griglia), `share` (`ShareBar`, `ShareButton`, `FloatingShare`, `Toaster`: Web Share API + WhatsApp, Telegram, X, Facebook, LinkedIn, Bluesky, email, copia link; pannello = `popover` nativo), `site-chrome` (testata, piè, paginazione), `listing`, `term-page`, `json-ld`, icone dei social inline |
 | `src/app/login/` | Accesso e uscita (niente registrazione pubblica) |
 | `src/app/invito/[token]/` | Creazione account da link di invito |
 | `src/app/auth/callback/route.ts` | Ritorno dai link email di Supabase |

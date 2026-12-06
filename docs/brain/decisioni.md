@@ -60,3 +60,11 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   6.0 è l'ultima versione compatibile con tutta la catena (Next.js,
   ESLint, vitest). Node unico **26.x LTS** per locale, CI e Vercel (prima la
   CI usava 22 e Vercel 26); `@types/node` 26. Chiesto da Saul.
+- **2026-12-06** SEO nell'era delle risposte IA (PR SEO): crawler IA **tutti
+  ammessi** di predefinito, perché una testata piccola ha più da guadagnare a
+  essere letta e citata che a proteggersi; l'addestramento si chiude con una
+  variabile (`SEO_BLOCCA_ADDESTRAMENTO_IA`). `llms.txt` aggiunto anche se senza
+  effetto provato (costo zero). Le fonti vanno in `citation` del NewsArticle.
+  Nessuna analisi del traffico per ora (bastano Search Console e Bing). Vecchi
+  URL WordPress: regole fisse nel proxy + ricerca per slug, 404 veri invece di
+  mandare al login. Scelte di Claude, non confermate da Saul.
