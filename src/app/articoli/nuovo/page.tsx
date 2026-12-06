@@ -35,7 +35,15 @@ async function Nuovo({ searchParams }: { searchParams: PageProps<"/articoli/nuov
   return (
     <AppShell
       {...shell}
-      description="Scrivi con calma: diventa una bozza che solo tu e i revisori vedete."
+      description={
+        <>
+          Scrivi con calma: diventa una bozza che solo tu e i revisori vedete. Prima di iniziare leggi la{" "}
+          <Link href="/linea-editoriale" className="underline underline-offset-2 hover:text-foreground">
+            linea editoriale
+          </Link>
+          .
+        </>
+      }
       actions={
         <Link href="/articoli" className={buttonClass("ghost")}>
           <ArrowLeft aria-hidden />

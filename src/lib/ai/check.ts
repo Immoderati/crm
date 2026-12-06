@@ -3,14 +3,22 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { MistralError, mistralConfigured, mistralJson, mistralModel } from "./mistral";
 import { REGOLE_FONTI, REGOLE_ORTOGRAFIA, STANDARD } from "./standards";
+import {
+  GUIDELINE_FINDINGS_SCHEMA,
+  GUIDELINE_RULES,
+  guidelinesPrompt,
+  normalizeFindings,
+} from "./guidelines";
 import type {
   AiCheck,
   AiDecision,
   AiField,
+  AiGuidelineFinding,
   AiReason,
   AiSourceGap,
   AiSuggestion,
   AiVerdict,
+  Guidelines,
 } from "./types";
 
 export type PostText = { title: string; excerpt: string; content: string };
@@ -33,6 +41,16 @@ function countWords(s: string) {
 const FIELDS = ["titolo", "sommario", "testo"] as const;
 
 // Schema JSON della risposta di Mistral (modalità strict).
+// Con la linea editoriale si aggiunge la lista "linea_editoriale".
+function schema(withGuidelines: boolean) {
+  if (!withGuidelines) return SCHEMA;
+  return {
+    ...SCHEMA,
+    required: [...SCHEMA.required, "linea_editoriale"],
+    properties: { ...SCHEMA.properties, linea_editoriale: GUIDELINE_FINDINGS_SCHEMA },
+  };
+}
+
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -72,7 +90,17 @@ const SCHEMA = {
   },
 } as const;
 
-function systemPrompt() {
+function systemPrompt(guidelines: Guidelines | null) {
+  const extra = guidelines
+    ? [
+        "",
+        "LINEA EDITORIALE",
+        "Controlla anche che l'articolo rispetti la linea editoriale qui sotto e metti i rilievi in \"linea_editoriale\". Sono avvisi per l'autore.",
+        ...GUIDELINE_RULES.map((r) => `- ${r}`),
+        "",
+        guidelinesPrompt(guidelines),
+      ]
+    : [];
   return [
     "Sei il primo filtro della redazione di Immoderati, una testata giornalistica italiana.",
     "Controlli un articolo PRIMA che lo legga un revisore umano. Non pubblichi niente e non decidi niente: aiuti l'autore.",
@@ -87,6 +115,7 @@ function systemPrompt() {
     "- In \"frase\" copia esattamente l'affermazione dal testo.",
     "",
     "Scrivi tutto in italiano semplice. Se non trovi niente, restituisci liste vuote.",
+    ...extra,
   ].join("\n");
 }
 
@@ -207,13 +236,28 @@ function fixedReasons(p: PostText): AiReason[] {
 
 // Ricalcola il verdetto dopo le scelte dell'autore (accetta/rifiuta).
 export function evaluate(
-  check: Pick<AiCheck, "verdict" | "blocking_reasons" | "suggestions" | "source_gaps">,
+  check: Pick<AiCheck, "verdict" | "blocking_reasons" | "suggestions" | "source_gaps" | "guideline_findings">,
   decisions: Record<string, AiDecision>,
 ): { verdict: AiVerdict; reasons: AiReason[] } {
   if (check.verdict === "unavailable" || check.verdict === "error") {
     return { verdict: check.verdict, reasons: check.blocking_reasons };
   }
-  const reasons = check.blocking_reasons.filter((r) => r.code !== "errors" && r.code !== "sources");
+  const reasons = check.blocking_reasons.filter(
+    (r) => r.code !== "errors" && r.code !== "sources" && r.code !== "guidelines",
+  );
+  // Linea editoriale: di norma solo avvisi. Blocca solo se lo dice STANDARD.
+  if (STANDARD.lineaEditorialeBloccante) {
+    const important = (check.guideline_findings ?? []).filter((f) => f.gravita === "importante").length;
+    if (important) {
+      reasons.push({
+        code: "guidelines",
+        text:
+          important === 1
+            ? "L'articolo non rispetta 1 regola importante della linea editoriale: sistemala nel testo e ricontrolla."
+            : `L'articolo non rispetta ${important} regole importanti della linea editoriale: sistemale nel testo e ricontrolla.`,
+      });
+    }
+  }
   // Una fonte mancante è risolta quando l'autore ci ha incollato un link.
   const gaps = (check.source_gaps ?? []).filter(
     (g) => g.gravita === "bloccante" && decisions[g.id] !== "source_added",
@@ -250,8 +294,12 @@ export async function runCheck(
   p: PostText,
   rejected: { originale: string; proposta: string }[],
   added: AddedSource[] = [],
+  guidelines: Guidelines | null = null,
 ): Promise<NewCheck> {
-  const base = { model: "", summary: "", suggestions: [], source_gaps: [], error: "" };
+  // Le colonne della linea editoriale si scrivono solo se c'è un documento:
+  // così, prima della migrazione, il salvataggio funziona come prima.
+  const g = guidelines ? { guidelines_version_id: guidelines.id, guideline_findings: [] as AiGuidelineFinding[] } : {};
+  const base = { model: "", summary: "", suggestions: [], source_gaps: [], error: "", ...g };
   const length = p.title.length + p.excerpt.length + p.content.length;
   if (length > STANDARD.maxCaratteri) {
     return {
@@ -278,16 +326,32 @@ export async function runCheck(
   try {
     const raw = await mistralJson(
       [
-        { role: "system", content: systemPrompt() },
+        { role: "system", content: systemPrompt(guidelines) },
         { role: "user", content: userPrompt(p, rejected, added) },
       ],
       "primo_filtro",
-      SCHEMA as unknown as Record<string, unknown>,
+      schema(Boolean(guidelines)) as unknown as Record<string, unknown>,
     );
     const { summary, suggestions, gaps } = normalize(raw, p, rejected);
-    const draft = { verdict: "pass" as AiVerdict, blocking_reasons: fixedReasons(p), suggestions, source_gaps: gaps };
+    const findings = guidelines
+      ? normalizeFindings(
+          (raw as Record<string, unknown> | null)?.linea_editoriale,
+          (c) => fieldText(p, c),
+          guidelines,
+          STANDARD.maxRilievi,
+        )
+      : [];
+    const draft = {
+      verdict: "pass" as AiVerdict,
+      blocking_reasons: fixedReasons(p),
+      suggestions,
+      source_gaps: gaps,
+      guideline_findings: findings,
+    };
     const { verdict, reasons } = evaluate(draft, {});
     return {
+      ...g,
+      ...(guidelines ? { guideline_findings: findings } : {}),
       model: mistralModel(),
       summary,
       suggestions,

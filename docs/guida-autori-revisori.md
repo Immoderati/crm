@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 6 dicembre 2026 (dettatura con "Detta" e "Aggiungi link" per le fonti)
+Ultimo aggiornamento: 6 dicembre 2026 (linea editoriale e "Revisione assistita" per il revisore)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -19,7 +19,7 @@ Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
 | --- | --- |
 | **Autore** | Scrive gli articoli e li manda in revisione. Usa anche i contatti. |
 | **Revisore** | Legge gli articoli degli altri, li approva (e così li pubblica) o li rimanda all'autore con una nota. Può anche scrivere articoli suoi. |
-| **Amministratore** | Abilita i nuovi account e decide chi è autore e chi è revisore. Può fare tutto. |
+| **Amministratore** | Abilita i nuovi account e decide chi è autore e chi è revisore. Scrive la linea editoriale. Può fare tutto. |
 
 Altri due stati che puoi vedere sotto il tuo nome, in basso a sinistra:
 
@@ -29,7 +29,8 @@ Altri due stati che puoi vedere sotto il tuo nome, in basso a sinistra:
 ### Come muoversi tra le pagine
 
 - **Su computer:** il menu è sempre a sinistra. Trovi i collegamenti che puoi
-  usare: "I miei articoli", "Da revisionare" (solo revisori), "Contatti" e,
+  usare: "I miei articoli", "Da revisionare" (solo revisori), "Linea
+  editoriale" (autori, revisori, amministratore), "Contatti" e,
   sotto "Amministrazione", "Utenti" (solo amministratore). La pagina in cui sei
   è evidenziata.
 - **Su telefono:** in alto a destra tocca "Menu". Si apre lo stesso menu da
@@ -126,12 +127,18 @@ Il percorso, in breve:
    automatico** (capitolo 6.4): controlla ortografia, sintassi e fonti. Se
    l'articolo va bene diventa **In revisione**; se no resta Bozza e l'autore
    vede cosa sistemare.
-3. Un revisore la legge e sceglie:
+3. Un revisore la legge (se vuole, con l'aiuto della "Revisione assistita",
+   capitolo 6.7) e sceglie:
    - "Approva e pubblica" → diventa **Pubblicato**;
    - "Rimanda all'autore" con una nota → torna **Bozza**, e l'autore vede la nota.
 4. Se è tornata Bozza, l'autore corregge e ricomincia dal passo 2.
 
 ### 6.1 Autore: scrivere un articolo nuovo
+
+Prima di scrivere il tuo primo articolo leggi la **linea editoriale**: sono le
+regole della redazione (capitolo 6.9). La trovi nel menu, alla voce "Linea
+editoriale", e anche nel link "linea editoriale" in cima alla pagina "Nuovo
+articolo".
 
 1. Entra (capitolo 3). Sei nella pagina "I miei articoli". In alto vedi quante Bozze, quanti articoli In revisione e quanti Pubblicati hai.
 2. Clicca "Nuovo articolo" (in alto a destra; su telefono sotto il titolo della pagina).
@@ -211,6 +218,9 @@ Lo trovi nel riquadro "Primo filtro", sotto il testo della bozza.
 - Grammatica e sintassi (concordanze, congiuntivi, frasi incomplete).
 - Fonti: segnala le frasi con numeri, citazioni, accuse o fatti precisi che non
   dicono da dove arrivano.
+- Linea editoriale: se l'amministratore l'ha scritta (capitolo 6.9), segnala
+  le regole che l'articolo non rispetta. Sono **solo avvisi**: non fermano mai
+  l'invio (vedi "Gli avvisi sulla linea editoriale" più sotto).
 
 **Quando un articolo viene fermato** (le regole della redazione)
 
@@ -221,7 +231,8 @@ Lo trovi nel riquadro "Primo filtro", sotto il testo della bozza.
 - Il testo ha meno di 80 parole.
 - L'articolo è più lungo di 30.000 caratteri (circa 5.000 parole): dividilo in due.
 
-I consigli di stile e di punteggiatura non fermano mai l'articolo.
+I consigli di stile e di punteggiatura e gli avvisi sulla linea editoriale non
+fermano mai l'articolo.
 
 **Sistemare le correzioni**
 
@@ -265,6 +276,31 @@ testo, nella riga "Fonte per il titolo (…)".
 Puoi anche scrivere tu la fonte nel "Testo", vicino alla frase: un link
 oppure chi lo dice (es. "secondo l'Istat", "lo ha detto il sindaco in
 conferenza stampa"). Poi clicca "Salva bozza".
+
+**Gli avvisi sulla linea editoriale**
+
+Se c'è una linea editoriale, nel riquadro "Primo filtro" può comparire la
+parte "Linea editoriale (…)". Ogni avviso mostra:
+
+- un'etichetta: "Importante" (rossa) per le regole che la linea editoriale
+  chiama obbligatorie, "Consiglio" per le altre;
+- "Regola: «…»": la frase esatta della linea editoriale che non è rispettata;
+- tra virgolette il pezzo del tuo articolo che non la rispetta (se l'avviso
+  riguarda tutto l'articolo c'è scritto "Tutto l'articolo");
+- il motivo e, a volte, "Come sistemare: …".
+
+Cosa fare:
+
+1. Leggi l'avviso. Se sei d'accordo, cambia il testo nell'editor.
+2. Se non sei d'accordo, lascia com'è: l'articolo parte lo stesso.
+3. Clicca "Manda in revisione". Il revisore vede gli stessi avvisi e decide lui.
+
+Se accanto a un avviso c'è la scritta gialla "Regola non trovata parola per
+parola: controlla nel documento", l'IA ha citato la regola in modo non
+preciso. Apri la linea editoriale (link in fondo all'avviso) e verifica.
+
+In fondo al riquadro, dopo "Ultimo controllo", c'è il link alla versione
+della linea editoriale usata (es. "linea editoriale, versione n. 3").
 
 **Rifare il controllo**
 
@@ -315,15 +351,52 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
    segnalate. Quelle con l'etichetta verde "Fonte aggiunta" hanno il link
    incollato dall'autore ("Fonte dell'autore: …"): cliccalo per aprire la
    fonte e verificare che dica davvero quello che c'è scritto. Anche i link
-   nel testo dell'articolo sono cliccabili. Il filtro **non decide**:
-   approvare o rimandare resta una tua scelta.
-3. In fondo, nel riquadro "La tua revisione", scegli:
+   nel testo dell'articolo sono cliccabili. Se l'autore ha ricevuto avvisi
+   sulla linea editoriale li vedi sotto "Linea editoriale". Il filtro **non
+   decide**: approvare o rimandare resta una tua scelta.
+3. Se vuoi un aiuto in più, usa la **Revisione assistita** (vedi sotto).
+4. In fondo, nel riquadro "La tua revisione", scegli:
    - **Va bene così:** se vuoi scrivi una nota, poi clicca "Approva e pubblica". L'articolo diventa **Pubblicato** e compare "Articolo approvato e pubblicato."
    - **Serve qualche correzione:** scrivi nella casella "Nota per l'autore" cosa deve cambiare (chiaro e preciso), poi clicca "Rimanda all'autore". L'articolo torna **Bozza** all'autore, con la tua nota.
-4. Torni all'elenco "Da revisionare". Se non c'è più niente leggi "Nessun articolo da revisionare. Ottimo lavoro!"
+5. Torni all'elenco "Da revisionare". Se non c'è più niente leggi "Nessun articolo da revisionare. Ottimo lavoro!"
 
 Non puoi approvare un **tuo** articolo: deve farlo un altro revisore. Nell'elenco
 i tuoi articoli hanno la scritta "(tuo)".
+
+**Revisione assistita**
+
+L'IA rilegge l'articolo con la linea editoriale e ti prepara un report. Non
+cambia il testo, non cambia lo stato e non pubblica: decidi sempre tu.
+
+1. Apri un articolo **In revisione**. Sopra "La tua revisione" c'è il riquadro
+   "Revisione assistita".
+2. Clicca "Avvia revisione assistita". Sotto il pulsante compare "L'IA sta
+   rileggendo l'articolo… può volerci fino a un minuto." Aspetta.
+3. Compare "Revisione assistita pronta: la trovi nel riquadro "Revisione
+   assistita"." Nel riquadro trovi:
+   - in alto un breve giudizio;
+   - "Regole della linea editoriale non rispettate": per ognuna la regola
+     citata ("Regola: «…»"), il pezzo di articolo, il motivo e "Come
+     sistemare". "Importante" = regola che la linea editoriale chiama
+     obbligatoria;
+   - "Da verificare": numeri, date, nomi, citazioni e accuse da controllare
+     prima di pubblicare;
+   - "Fonti deboli": frasi che hanno una fonte, ma poco solida (anonima, un
+     post sui social, un blog…). L'IA non apre i link: aprili tu.
+   - Se non c'è niente da segnalare leggi "Nessun problema segnalato. Leggi
+     comunque l'articolo: decidi tu."
+4. In fondo al riquadro c'è la data del report e il link alla versione della
+   linea editoriale usata (es. "linea editoriale, versione n. 3").
+5. Usa il report per scrivere la tua nota, poi continua dal passo 4 qui sopra
+   ("Approva e pubblica" o "Rimanda all'autore").
+
+Il report resta salvato: gli altri revisori lo vedono aprendo l'articolo. Per
+farne uno nuovo (per esempio dopo che è cambiata la linea editoriale) clicca
+"Rifai la revisione assistita". Se non c'è ancora una linea editoriale, il
+riquadro lo dice ("Non c'è ancora una linea editoriale: …") e il report
+contiene solo i punti da verificare e le fonti deboli.
+
+L'autore non vede la revisione assistita: vede solo la tua nota.
 
 ### 6.8 Amministratore: abilitare un account e scegliere il ruolo
 
@@ -334,6 +407,57 @@ i tuoi articoli hanno la scritta "(tuo)".
 5. Avvisa la persona: deve cliccare "Esci" e rientrare.
 
 Non puoi cambiare il tuo ruolo (per non chiuderti fuori per sbaglio).
+
+### 6.9 Tutti: leggere la linea editoriale
+
+La linea editoriale è il documento con le regole della redazione: come
+scriviamo e cosa deve rispettare ogni articolo. La scrive l'amministratore. La
+possono leggere autori, revisori e amministratore.
+
+1. Clicca "Linea editoriale" nel menu.
+2. Leggi il testo. In fondo c'è "Versione n. … · scritta da … il …".
+3. A destra (su telefono in fondo) c'è il riquadro "Versioni": chi l'ha
+   cambiata, quando e, se c'è, cosa ha cambiato. Quella in uso ha
+   l'etichetta verde "In uso".
+4. Per leggere una versione vecchia, cliccala nel riquadro "Versioni". In alto
+   compare "Stai guardando una versione vecchia (n. …)." Per tornare a quella
+   in uso clicca "Vai alla versione attiva".
+
+Se non c'è ancora leggi "La linea editoriale non è ancora stata scritta." In
+quel caso i controlli funzionano lo stesso (ortografia, sintassi e fonti).
+
+### 6.10 Amministratore: scrivere e cambiare la linea editoriale
+
+Solo l'amministratore può farlo. Ogni volta che salvi nasce una **nuova
+versione**: le vecchie restano, non si cancellano.
+
+1. Clicca "Linea editoriale" nel menu.
+2. Clicca "Scrivi la linea editoriale" (la prima volta) oppure "Modifica" (in
+   alto a destra).
+3. Nella casella "Testo della linea editoriale" scrivi le regole. Consigli:
+   - usa `#` all'inizio della riga per un titolo e `-` per un elenco;
+   - una regola per riga, breve e chiara;
+   - nelle regole che contano di più scrivi "obbligatorio", "sempre" o
+     "mai": l'IA segnala quegli errori come "Importanti".
+   - Massimo 20.000 caratteri: più è breve, più il controllo è preciso.
+4. Se vuoi, scrivi in "Cosa hai cambiato (facoltativo)" una nota (es.
+   "Aggiunta la regola sui titoli").
+5. Clicca "Salva nuova versione".
+6. Compare "Nuova versione salvata. Da adesso i controlli IA usano questa."
+   Gli articoli già controllati mostrano ancora la versione usata allora.
+
+Per tornare a una versione vecchia: aprila dal riquadro "Versioni", clicca
+"Riprendi questa versione", controlla il testo e clicca "Salva nuova
+versione".
+
+Per togliere la linea editoriale: in "Modifica" svuota la casella e clicca
+"Salva nuova versione". Compare "Linea editoriale svuotata. …" e i controlli
+non la usano più.
+
+Gli avvisi sulla linea editoriale **non fermano** l'invio in revisione: sono
+consigli per l'autore e un aiuto per il revisore. 🚧 **In arrivo** (se
+servirà): scegliere dalla pagina se le regole "Importanti" devono fermare
+l'articolo. Oggi si può cambiare solo con un intervento tecnico.
 
 ---
 
@@ -406,6 +530,16 @@ immagini è in arrivo: oggi il testo è semplice.
 | "La trascrizione ci ha messo troppo.", "Il servizio di trascrizione …" o "Connessione assente o troppo lenta…" | Controlla la connessione, aspetta un minuto e riprova. Registra pezzi più brevi. Se non va ancora, avvisa l'amministratore. |
 | "La registrazione è troppo grande…" | Registra pezzi più brevi (uno dopo l'altro) e riprova. |
 | "La sessione è scaduta: ricarica la pagina e accedi di nuovo." | Prima copia da parte il testo che non hai salvato. Poi ricarica la pagina (F5) e rientra. |
+| "Solo un amministratore può modificare la linea editoriale." | Solo l'amministratore scrive le regole. Se vuoi proporre un cambio, scrivigli. |
+| "Non hai cambiato niente: il testo è uguale alla versione attiva." | Cambia il testo prima di cliccare "Salva nuova versione", oppure torna indietro con "Linea editoriale". |
+| "La linea editoriale è troppo lunga: …" | Accorcia il testo sotto i 20.000 caratteri. |
+| "Impossibile salvare la linea editoriale." o "Impossibile caricare la linea editoriale." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
+| "Questa versione non esiste." | Il link è sbagliato: apri "Linea editoriale" dal menu. |
+| "La revisione assistita non è attiva (manca il servizio IA)…" | Il servizio IA non è acceso. Revisiona a mano come sempre e avvisa l'amministratore. |
+| "Il servizio IA non ha risposto. Riprova tra un minuto…" | Aspetta un minuto e clicca "Rifai la revisione assistita". |
+| "Impossibile salvare la revisione assistita. Riprova." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
+| "La revisione assistita si usa solo sugli articoli in revisione." | L'articolo è già stato approvato o rimandato. Ricarica la pagina (F5). |
+| "Solo un revisore può chiedere la revisione assistita." | La revisione assistita è uno strumento dei revisori. |
 | "Impossibile applicare le correzioni." o "Impossibile salvare il risultato del controllo. Riprova." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
 | "Scrivi un titolo prima di mandare l'articolo in revisione." | Aggiungi il titolo, poi clicca di nuovo "Manda in revisione". |
 | "Scrivi almeno un titolo o un testo." | Il nuovo articolo è vuoto: scrivi qualcosa prima di "Salva bozza". |

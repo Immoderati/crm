@@ -14,9 +14,18 @@ import {
   type AddedSource,
   type PostText,
 } from "@/lib/ai/check";
+import { loadActiveGuidelines } from "@/lib/ai/guidelines";
 import { mistralConfigured } from "@/lib/ai/mistral";
+import { runAssistedReview } from "@/lib/ai/review";
 import { STANDARD } from "@/lib/ai/standards";
-import { AI_CHECK_COLUMNS, type AiCheck, type AiSourceGap, type AiSourceLink } from "@/lib/ai/types";
+import {
+  AI_CHECK_COLUMNS,
+  type AiCheck,
+  type AiReview,
+  type AiSourceGap,
+  type AiSourceLink,
+} from "@/lib/ai/types";
+import { canReview, getCurrentUser, isAdmin } from "@/lib/auth";
 
 const text = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
 const postId = (formData: FormData) => {
@@ -153,7 +162,8 @@ function addedSources(checks: AiCheck[]): AddedSource[] {
 }
 
 async function newCheck(supabase: Db, id: number, post: PostText, checks: AiCheck[]) {
-  const result = await runCheck(post, rejectedPairs(checks), addedSources(checks));
+  const guidelines = await loadActiveGuidelines(supabase);
+  const result = await runCheck(post, rejectedPairs(checks), addedSources(checks), guidelines);
   const { data, error } = await supabase
     .from("post_ai_checks")
     .insert({ post_id: id, ...result })
@@ -408,4 +418,45 @@ export async function sendBack(formData: FormData) {
   });
   if (error) go(`/articoli/${id}`, { error: dbMessage(error, "Impossibile rimandare l'articolo.") });
   go("/revisione", { message: "Articolo rimandato all'autore." });
+}
+
+// ---------------------------------------------------------------------------
+// Revisione assistita (revisore): l'IA rilegge l'articolo in revisione con la
+// linea editoriale e prepara un report. Non cambia niente: decide il revisore.
+// ---------------------------------------------------------------------------
+
+export async function assistedReview(formData: FormData) {
+  const id = postId(formData);
+  const back = `/articoli/${id}`;
+  const user = await getCurrentUser();
+  if (!canReview(user)) go(back, { error: "Solo un revisore può chiedere la revisione assistita." });
+
+  const supabase = await createClient();
+  const { data: post } = await supabase
+    .from("posts")
+    .select("title, excerpt, content, status, author:authors(profile_id)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!post) go("/revisione", { error: "Articolo non trovato." });
+  if (post.status !== "pending") go(back, { error: "La revisione assistita si usa solo sugli articoli in revisione." });
+  const author = Array.isArray(post.author) ? post.author[0] : post.author;
+  if (author?.profile_id === user.id && !isAdmin(user)) {
+    go(back, { error: "Non puoi revisionare un tuo articolo: serve un altro revisore." });
+  }
+
+  const guidelines = await loadActiveGuidelines(supabase);
+  const result = await runAssistedReview(post as PostText, guidelines);
+  const { data, error } = await supabase
+    .from("post_ai_reviews")
+    .insert({ post_id: id, ...result })
+    .select("id, status")
+    .single();
+  if (error || !data) {
+    console.error("[revisione-assistita] salvataggio", error?.message);
+    go(back, { error: "Impossibile salvare la revisione assistita. Riprova." });
+  }
+  const status = (data as Pick<AiReview, "status">).status;
+  if (status === "unavailable") go(back, { error: "La revisione assistita non è attiva (manca il servizio IA). Puoi revisionare a mano." });
+  if (status === "error") go(back, { error: "Il servizio IA non ha risposto. Riprova tra un minuto con \"Rifai la revisione assistita\"." });
+  go(back, { message: "Revisione assistita pronta: la trovi nel riquadro \"Revisione assistita\"." });
 }

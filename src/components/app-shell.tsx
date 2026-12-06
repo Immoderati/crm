@@ -7,6 +7,7 @@ import {
   Hourglass,
   Lock,
   LogOut,
+  ScrollText,
   UserRound,
   UsersRound,
 } from "lucide-react";
@@ -24,7 +25,7 @@ import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { Alert, Avatar, EmptyState } from "./ui";
 
-export type NavKey = "articoli" | "revisione" | "contatti" | "utenti" | "profilo";
+export type NavKey = "articoli" | "revisione" | "linea" | "contatti" | "utenti" | "profilo";
 
 type NavItem = {
   key: NavKey;
@@ -75,6 +76,9 @@ export async function AppShell({
       icon: <ClipboardCheck />,
       badge: pendingCount,
     });
+  }
+  if (canWrite(user)) {
+    work.push({ key: "linea", href: "/linea-editoriale", label: "Linea editoriale", icon: <ScrollText /> });
   }
   if (user.role !== "pending") {
     work.push({ key: "contatti", href: "/contatti", label: "Contatti", icon: <BookUser /> });
