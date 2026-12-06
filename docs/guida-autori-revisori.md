@@ -36,7 +36,7 @@ revisori, una volta abilitati, vedono e fanno esattamente le stesse cose.
 
 Ti serve: un indirizzo email che usi davvero e una password di almeno 8 caratteri.
 
-1. Apri il sito della piattaforma (l'indirizzo te lo dà l'amministratore).
+1. Apri il sito della piattaforma: <https://immoderati-crm-six.vercel.app> (se l'indirizzo cambia, te lo dice l'amministratore).
 2. Clicca "Accedi".
 3. Nella casella "Email" scrivi la tua email.
 4. Nella casella "Password" scegli una password di **almeno 8 caratteri**. Scrivila da qualche parte: ti servirà.
