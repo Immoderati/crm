@@ -8,7 +8,7 @@ import { testUrl } from "./config";
 
 export type Role = "pending" | "staff" | "autore" | "revisore" | "admin";
 export type User = { id: string; email: string; role: Role };
-type Who = User | "anon" | "system";
+type Who = User | "anon" | "system" | "service";
 
 // Un testo abbastanza lungo da superare la soglia minima di parole.
 export const LONG_TEXT = Array.from({ length: 120 }, (_, i) => `parola${i}`).join(" ");
@@ -17,12 +17,14 @@ export class Db {
   private sp = 0;
   constructor(private client: pg.Client) {}
 
-  // Esegue come: un utente (ruolo authenticated + JWT), anon, o "system"
-  // (il superutente: come le migrazioni e il server senza utente).
+  // Esegue come: un utente (ruolo authenticated + JWT), anon, "service"
+  // (ruolo service_role: il server con la chiave segreta, come l'app salva i
+  // controlli IA) o "system" (il superutente: come le migrazioni).
   async as(who: Who) {
     await this.client.query("reset role");
-    if (who === "system") {
+    if (who === "system" || who === "service") {
       await this.client.query("select set_config('request.jwt.claims', '', true)");
+      if (who === "service") await this.client.query("set local role service_role");
       return;
     }
     const claims = who === "anon" ? { role: "anon" } : { sub: who.id, role: "authenticated", email: who.email };
@@ -79,10 +81,11 @@ export class Db {
     return Number(create_draft);
   }
 
-  // Salva un controllo IA come farebbe il server (con la sessione dell'autore).
+  // Salva un controllo IA come fa il server: con la chiave segreta
+  // (service_role), a nome dell'autore. Gli utenti non possono scriverli.
   async aiCheck(who: User, postId: number, verdict: "pass" | "fail" | "unavailable" | "error") {
-    await this.as(who);
-    await this.q("insert into public.post_ai_checks (post_id, verdict) values ($1, $2)", [postId, verdict]);
+    await this.as("service");
+    await this.q("insert into public.post_ai_checks (post_id, verdict, created_by) values ($1, $2, $3)", [postId, verdict, who.id]);
   }
 
   // Bozza con controllo superato, mandata in revisione.
