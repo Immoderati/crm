@@ -56,7 +56,7 @@ con SQL (vedi `README.md`).
   (`private.ensure_current_author`), o riusa l'autore storico indicato in
   `profiles.legacy_author_id`.
 - RLS `posts`: pubblicati (senza password) leggibili da tutti; il resto da autore e revisori.
-- **Lettori anonimi (`anon`)**, migrazione `20261206200000_public_site.sql`:
+- **Lettori anonimi (`anon`)**, migrazione `20261206210000_public_site.sql`:
   leggono solo articoli pubblicati, `terms`, `post_terms` dei pubblicati,
   commenti approvati **senza** `author_email`/`author_ip` (grant per colonna) e
   di `authors` solo `id, nicename, display_name` degli autori con almeno un
