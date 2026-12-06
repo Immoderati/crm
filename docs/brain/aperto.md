@@ -31,6 +31,15 @@ Togli una riga quando è risolta (nella stessa PR).
 - **Consumi IA, pezzi mancanti**: l'autore non vede quanto gli resta oggi
   (lo scopre solo al limite); nessun avviso all'admin vicino al tetto (si vede
   solo in "Consumi IA"); i prezzi vanno aggiornati a mano se Mistral li cambia.
+- **Fonti, pezzi mancanti** (vedi [fonti.md](fonti.md)): l'elenco fonti
+  guarda solo i link `http(s)`, non i nomi scritti a parole ("secondo
+  esempio.it") né i domini con accenti scritti non in punycode nel testo; gli
+  articoli già pubblicati con una fonte bloccata dopo non vengono segnalati;
+  i link oltre i primi 30 non si controllano; il controllo dei link non si
+  ripete da solo nel tempo (link che muoiono dopo la pubblicazione).
+- **Prossimo passo proposto**: agente che suggerisce **fonti candidate** per
+  fonti mancanti o deboli (ricerca web, l'autore sceglie; mai inserite da
+  sole). Da decidere con Saul: motore di ricerca, costi, limiti in `ai_usage`.
 - **TypeScript 7**: passare quando `typescript-eslint` lo supporta (atteso
   con TypeScript 7.1 e la sua nuova API). Allora togliere la regola `ignore`
   di `typescript` in `.github/dependabot.yml` e la tilde `~6.0.3` in `package.json`.

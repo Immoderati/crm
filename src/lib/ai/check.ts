@@ -3,6 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { MistralError, mistralConfigured, mistralJson, mistralModel, type UsageMeter } from "./mistral";
 import { REGOLE_FONTI, REGOLE_ORTOGRAFIA, STANDARD } from "./standards";
+import { WEAK_SOURCES_SCHEMA, WEAK_SOURCE_RULES, normalizeWeakSources } from "./sources";
 import {
   GUIDELINE_FINDINGS_SCHEMA,
   GUIDELINE_RULES,
@@ -18,6 +19,7 @@ import type {
   AiSourceGap,
   AiSuggestion,
   AiVerdict,
+  AiWeakSource,
   Guidelines,
 } from "./types";
 
@@ -54,7 +56,7 @@ function schema(withGuidelines: boolean) {
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["sintesi", "correzioni", "fonti_mancanti"],
+  required: ["sintesi", "correzioni", "fonti_mancanti", "fonti_deboli"],
   properties: {
     sintesi: { type: "string", description: "Giudizio generale in una o due frasi, in italiano semplice." },
     correzioni: {
@@ -87,6 +89,7 @@ const SCHEMA = {
         },
       },
     },
+    fonti_deboli: WEAK_SOURCES_SCHEMA,
   },
 } as const;
 
@@ -113,6 +116,9 @@ function systemPrompt(guidelines: Guidelines | null) {
     "FONTI",
     ...REGOLE_FONTI.map((r) => `- ${r}`),
     "- In \"frase\" copia esattamente l'affermazione dal testo.",
+    "",
+    "FONTI DEBOLI (lista \"fonti_deboli\": solo avvisi per l'autore, non fermano l'articolo)",
+    ...WEAK_SOURCE_RULES.map((r) => `- ${r}`),
     "",
     "Scrivi tutto in italiano semplice. Se non trovi niente, restituisci liste vuote.",
     ...extra,
@@ -218,7 +224,8 @@ function normalize(raw: unknown, p: PostText, rejected: { originale: string; pro
   gaps.sort((a, b) => order(a) - order(b));
   gaps.forEach((g, i) => (g.id = `f${i + 1}`));
 
-  return { summary: str(obj.sintesi).slice(0, 600), suggestions: kept, gaps };
+  const weak = normalizeWeakSources(obj.fonti_deboli, STANDARD.maxFontiDeboli);
+  return { summary: str(obj.sintesi).slice(0, 600), suggestions: kept, gaps, weak };
 }
 
 // Motivi di blocco che non dipendono dalle scelte dell'autore.
@@ -292,7 +299,10 @@ export type NewCheck = Omit<AiCheck, "id" | "post_id" | "created_at" | "content_
 // così, prima della migrazione, il salvataggio funziona come prima.
 function checkBase(guidelines: Guidelines | null) {
   const g = guidelines ? { guidelines_version_id: guidelines.id, guideline_findings: [] as AiGuidelineFinding[] } : {};
-  return { g, base: { model: "", summary: "", suggestions: [], source_gaps: [], error: "", ...g } };
+  return {
+    g,
+    base: { model: "", summary: "", suggestions: [], source_gaps: [], weak_sources: [] as AiWeakSource[], error: "", ...g },
+  };
 }
 
 // Esito senza chiamare l'IA perché un limite di consumo è raggiunto
@@ -361,7 +371,7 @@ export async function runCheck(
       schema(Boolean(guidelines)) as unknown as Record<string, unknown>,
       { onUsage: meter },
     );
-    const { summary, suggestions, gaps } = normalize(raw, p, rejected);
+    const { summary, suggestions, gaps, weak } = normalize(raw, p, rejected);
     const findings = guidelines
       ? normalizeFindings(
           (raw as Record<string, unknown> | null)?.linea_editoriale,
@@ -385,6 +395,7 @@ export async function runCheck(
       summary,
       suggestions,
       source_gaps: gaps,
+      weak_sources: weak,
       verdict,
       blocking_reasons: reasons,
       error: "",

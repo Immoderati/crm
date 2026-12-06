@@ -30,6 +30,8 @@ tabelle nuove (`post_reviews`, `post_ai_checks`, `post_ai_reviews`, ...).
 | `ai_usage` | Registro dei consumi IA: chi, funzione (`controllo`/`revisione`/`dettatura`), articolo, modello, token, secondi di audio, costo stimato, esito (`started`/`ok`/`error`/`blocked`) | legge sé stesso, l'admin tutto; **scrive solo il server** (`ai_usage_start`/`ai_usage_finish`, `service_role`) |
 | `ai_settings` | Una riga: limiti giornalieri per persona e tetto mensile in euro | solo admin (legge e cambia) |
 | `ai_model_prices` | Prezzo stimato per modello (euro per milione di token entrata/uscita, al minuto di audio); riga `*` = altri modelli, non si cancella | solo admin |
+| `source_domains` | Elenco fonti: dominio, `level` (`blocca`/`segnala`), motivo dell'admin | legge chi scrive; scrive solo admin ([fonti](#fonti)) |
+| `post_link_checks` | Esito del controllo dei link di un articolo (`results` jsonb, `content_hash`) | leggono autore e revisori; **scrive solo il server** (`service_role`) |
 | `invites` | Inviti: solo hash sha256 del codice, ruolo, scadenza 48 ore | admin |
 | `contacts` | Rubrica | abilitati; elimina solo admin |
 
@@ -73,6 +75,7 @@ con SQL (vedi `README.md`).
 
 `submit_post` (ultima versione in `20261206191000_submit_only_via_button.sql`):
 
+0. nessun link a una fonte **bloccata** dell'elenco fonti (`private.blocked_source_message`, da `20261206230000_source_reliability.sql`; vale anche per `approve_post`);
 1. serve un `post_ai_checks` sul **testo attuale** (`content_hash` =
    md5 di titolo + sommario + testo, calcolato dal database) con verdetto
    diverso da `fail`; `unavailable`/`error` passano (scelta in
@@ -98,6 +101,19 @@ dell'invito e lo consuma, rifiuta inviti scaduti/usati/per un'altra email;
 senza invito il profilo resta `pending`. `purge_expired_invites` cancella gli
 scaduti a ogni uso. Con `SUPABASE_SECRET_KEY` l'account viene creato già
 confermato (`src/app/invito/[token]/actions.ts`), senza email.
+
+## Fonti
+
+Migrazione `20261206230000_source_reliability.sql`, regole in [fonti.md](fonti.md).
+`source_domains`: dominio in minuscolo validato da `check`, motivo 3–500
+caratteri (trim dal trigger, che scrive anche `created_by`/`updated_by`);
+l'utente può aggiornare solo `level` e `reason`. `private.text_hosts(text)` e
+`private.post_listed_sources(post_id)` trovano i domini citati;
+`submit_post` (ultima versione qui) e `approve_post` rifiutano le fonti
+bloccate. `post_link_checks`: come `post_ai_checks`, l'impronta la calcola il
+trigger; nessuna restrizione sullo stato (lo usa anche il revisore).
+`post_ai_checks.weak_sources` (jsonb): fonti deboli del primo filtro.
+Test: `tests/db/source-domains.test.ts`.
 
 ## Consumi IA
 

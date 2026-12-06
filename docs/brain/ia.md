@@ -16,6 +16,7 @@ sempre il revisore umano.
 | `src/lib/ai/check.ts` | Primo filtro: prompt, `runCheck` (non lancia mai: in caso di problemi restituisce `unavailable` o `error`), `evaluate` (ricalcola il verdetto dalle scelte dell'autore), `applySuggestions`, `insertSourceLinks` |
 | `src/lib/ai/review.ts` | Revisione assistita del revisore: `runAssistedReview` |
 | `src/lib/ai/guidelines.ts` | Carica la linea editoriale attiva e la mette nel messaggio di sistema (prima parte stabile del prompt, utile per la cache) |
+| `src/lib/ai/sources.ts` | Fonti deboli: schema JSON, regole del prompt, `normalizeWeakSources` (motivo sempre presente), condivisi da primo filtro e revisione assistita ([fonti.md](fonti.md)) |
 | `src/lib/ai/types.ts` | Tipi dei risultati (suggerimenti, fonti mancanti, rilievi, decisioni) |
 | `src/app/articoli/actions.ts` | Orchestrazione: `checkWithAi`, `submitForReview`, `submitWithoutAi`, `applyAccepted`, `addSourceLinks`, `assistedReview` |
 | `src/app/api/trascrivi/route.ts` + `src/components/dictation.tsx` | Dettatura "Detta" |
@@ -28,7 +29,8 @@ sempre il revisore umano.
    (`checksWriter`; senza `SUPABASE_SECRET_KEY` l'autore vede "Il controllo
    automatico non è configurato su questo sito…").
 2. Il modello restituisce suggerimenti (`errore`/`consiglio`), fonti mancanti
-   (`bloccante`/`consiglio`) e, se c'è la linea editoriale, rilievi (solo avvisi,
+   (`bloccante`/`consiglio`), fonti deboli con tipo e **motivo** (solo avvisi,
+   colonna `weak_sources`) e, se c'è la linea editoriale, rilievi (solo avvisi,
    `lineaEditorialeBloccante: false`).
 3. L'autore accetta/rifiuta ogni correzione e può incollare un link sotto ogni
    fonte mancante ("Aggiungi link": il link va nel testo dopo la frase e in
@@ -46,7 +48,9 @@ Usa un **modello più potente** del primo filtro (`MISTRAL_REVIEW_MODEL`,
 predefinito `mistral-large-latest`; richiesta di Saul): deve ragionare su linea
 editoriale e fonti. Solo su articoli `pending` di altri. Salvata in `post_ai_reviews` con
 `guidelines_version_id`: violazioni della linea editoriale con citazione esatta
-della regola, punti da verificare, fonti deboli. È solo un aiuto.
+della regola, punti da verificare, fonti deboli (con tipo e motivo, schema in
+`src/lib/ai/sources.ts`). È solo un aiuto. Il controllo dei link e l'elenco
+fonti sono fuori dall'IA: [fonti.md](fonti.md).
 
 ## Dettatura
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bot, ChevronRight, Clock, PartyPopper } from "lucide-react";
+import { Ban, Bot, ChevronRight, Clock, Flag, PartyPopper } from "lucide-react";
 import {
   AppShell,
   ErrorBox,
@@ -34,6 +34,8 @@ const AI_BADGES: Record<AiVerdict | "none", { label: string; className: string }
   none: { label: "Nessun controllo IA", className: "" },
 };
 import { createClient } from "@/lib/supabase/server";
+import { findListed } from "@/lib/sources/domains";
+import { loadSourceList } from "@/lib/sources/server";
 
 export default function RevisionePage({ searchParams }: PageProps<"/revisione">) {
   return (
@@ -57,7 +59,7 @@ async function Revisione({ searchParams }: { searchParams: PageProps<"/revisione
   const supabase = await createClient();
   const { data: posts, error } = await supabase
     .from("posts")
-    .select("id, title, modified_at, author:authors(display_name, profile_id)")
+    .select("id, title, excerpt, content, modified_at, author:authors(display_name, profile_id)")
     .eq("post_type", "post")
     .eq("status", "pending")
     .order("modified_at", { ascending: true })
@@ -75,6 +77,9 @@ async function Revisione({ searchParams }: { searchParams: PageProps<"/revisione
       if (!verdicts.has(c.post_id)) verdicts.set(c.post_id, c.verdict as AiVerdict);
     }
   }
+
+  // Fonti bloccate o da segnalare (elenco della redazione) in ogni articolo.
+  const sourceList = posts?.length ? await loadSourceList(supabase) : [];
 
   const n = posts?.length ?? 0;
   return (
@@ -127,6 +132,23 @@ async function Revisione({ searchParams }: { searchParams: PageProps<"/revisione
                             <Pill className={cn(b.className)}>
                               <Bot className="size-3" aria-hidden />
                               {b.label}
+                            </Pill>
+                          );
+                        })()}
+                        {(() => {
+                          const hits = findListed(p, sourceList);
+                          if (!hits.length) return null;
+                          const blocked = hits.some((h) => h.level === "blocca");
+                          return (
+                            <Pill
+                              className={cn(
+                                blocked
+                                  ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
+                                  : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200",
+                              )}
+                            >
+                              {blocked ? <Ban className="size-3" aria-hidden /> : <Flag className="size-3" aria-hidden />}
+                              {blocked ? "Fonte bloccata" : "Fonte da segnalare"}
                             </Pill>
                           );
                         })()}

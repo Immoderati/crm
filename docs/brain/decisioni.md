@@ -84,3 +84,15 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   Medium 3.5 (alias `mistral-medium-latest`, usato dal primo filtro) costa di
   più (1,50/7,50 $) ed è indicato da Mistral come deprecato dal 31/10/2026 in
   favore di Large 4: da rivalutare anche per il primo filtro (vedi [aperto](aperto.md)).
+- **2026-12-06** Fonti più affidabili (chieste da Saul tramite il
+  coordinatore). **Elenco fonti senza IA**: `blocca` ferma l'articolo nel
+  database (`submit_post` **e** `approve_post`, perché un dominio può essere
+  bloccato dopo l'invio), `segnala` è solo un avviso ben visibile; scelta di
+  Claude per avere sia una regola dura sia un'attenzione morbida, motivo sempre
+  scritto dall'admin. Corrispondenza per dominio e sottodomini sui soli link
+  `http(s)`. Nessuna eccezione per l'admin: se il blocco è sbagliato, si toglie
+  il dominio. **Link rotti non bloccano** (un sito può essere giù per un'ora,
+  molti giornali rifiutano i bot): si mostrano ad autore e revisore. Difese
+  SSRF con controllo dell'indirizzo dentro la connessione (`lookup`) invece di
+  un controllo DNS separato. **Fonti deboli** anche nel primo filtro, nella
+  stessa chiamata IA (nessun consumo in più), con motivo obbligatorio.
