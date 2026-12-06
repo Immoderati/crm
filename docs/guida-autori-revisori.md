@@ -516,6 +516,7 @@ immagini è in arrivo: oggi il testo è semplice.
 | "Il controllo automatico non ha risposto…" | Aspetta un minuto e clicca di nuovo "Manda in revisione". Se non va ancora, clicca "Manda senza controllo". |
 | "Il controllo IA non è attivo. Puoi comunque mandare l'articolo in revisione." | Normale finché il controllo non viene acceso: clicca "Manda in revisione". |
 | "Il controllo IA non è attivo e senza controllo non si può mandare in revisione. Avvisa l'amministratore." | Scrivi all'amministratore: il controllo automatico va riacceso. |
+| "Per mandare un articolo in revisione usa il pulsante "Manda in revisione"." | Apri l'articolo da "I miei articoli" e clicca "Manda in revisione": il primo filtro parte da solo. |
 | "Puoi mandare senza controllo solo quando il controllo automatico non risponde." | Clicca "Manda in revisione": il controllo parte da solo. |
 | "Non hai accettato nessuna correzione…" | Prima di "Applica accettate" clicca "Accetta" sulle correzioni che vuoi. |
 | "Il link per "…" non va bene: …" | Il link incollato non è un indirizzo web. Copialo di nuovo dalla barra degli indirizzi (deve iniziare con https://, senza spazi) e clicca "Aggiungi link". |
