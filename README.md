@@ -15,6 +15,8 @@ Gestionale di Immoderati: contatti e archivio dei contenuti del vecchio sito Wor
 
 ## Avvio in locale
 
+Serve Node 26 (vedi `.nvmrc`; con nvm: `nvm use`).
+
 ```bash
 cp .env.example .env.local
 npm install

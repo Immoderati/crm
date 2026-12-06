@@ -17,6 +17,10 @@ Togli una riga quando è risolta (nella stessa PR).
 - **Tipi del database**: lo script `npm run db:types` scrive
   `src/lib/supabase/database.types.ts`, che non esiste ancora; il codice usa tipi scritti a mano.
 
+- **TypeScript 7**: passare quando `typescript-eslint` lo supporta (atteso
+  con TypeScript 7.1 e la sua nuova API). Allora togliere la regola `ignore`
+  di `typescript` in `.github/dependabot.yml` e la tilde `~6.0.3` in `package.json`.
+
 ## Da verificare o configurare (fuori dal codice)
 
 - `MISTRAL_API_KEY` su Production e Preview: necessaria per filtro e dettatura.

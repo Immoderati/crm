@@ -8,6 +8,11 @@
   un'anteprima, protetta dal login Vercel.
 - Le PR si uniscono con **"Rebase and merge"**: tieni il ramo ribasato su `main`,
   senza commit di merge ([decisioni.md](decisioni.md)).
+- **Versione di Node: 26.x (LTS) ovunque.** Fissata in `.nvmrc` (CI e locale,
+  `nvm use`) e in `package.json` `engines.node` = `26.x` (Vercel usa questo
+  campo, che vince sull'impostazione del progetto, anche lei su 26.x).
+  `@types/node` segue la stessa versione maggiore. Per cambiare Node: `.nvmrc`,
+  `engines`, `@types/node` nella stessa PR.
 - Dal container cloud `*.vercel.app` non è raggiungibile (proxy 403): per
   leggere il sito usa lo strumento Vercel `web_fetch_vercel_url`.
 
@@ -20,8 +25,15 @@ Controlli (da rendere obbligatori in branch protection): `Lint`, `Typecheck`
 migrazioni si saltano) e `Secrets` (gitleaks su tutta la storia git).
 Come lanciarli in locale: [convenzioni.md](convenzioni.md#test).
 
+I job usano la versione di Node di `.nvmrc` (`node-version-file`).
+
 Dependabot (`.github/dependabot.yml`): PR settimanali raggruppate per npm e
-GitHub Actions; i salti maggiori di Next.js e React si fanno a mano.
+GitHub Actions; i salti maggiori di Next.js, React, TypeScript e `@types/node`
+si fanno a mano (sono ignorati da Dependabot).
+
+TypeScript è fermo su **6.0.x** (`~6.0.3`): TypeScript 7 non ha ancora l'API
+JavaScript che usa `typescript-eslint` (dentro `eslint-config-next`), che
+accetta solo `<6.1.0`. Vedi [aperto.md](aperto.md).
 
 ## Backup del database
 
