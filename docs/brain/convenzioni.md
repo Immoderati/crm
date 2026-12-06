@@ -50,6 +50,25 @@
 6. Non toccare le tabelle compatibili WordPress: crea tabelle nuove.
 7. Va online da sola al merge ([deploy.md](deploy.md)). Aggiorna [dati.md](dati.md).
 
+## Test
+
+Regola fissa in `AGENTS.md`: ogni PR tiene verde la CI e non indebolisce i test.
+
+- `npm run test:unit`: `tests/unit/`, logica pura; Mistral sempre finto
+  (`tests/unit/mistral-mock.ts`), `server-only` sostituito da un modulo vuoto
+  (`vitest.config.mts`).
+- `npm run test:db:start` poi `npm run test:db`: `tests/db/` su Postgres 17 in
+  Docker (porta 54329). `global-setup.ts` ricrea `immoderati_test`, applica
+  `supabase-shim.sql` (ruoli `anon`/`authenticated`/`service_role`,
+  `auth.users`, `auth.uid()` dal JWT, permessi predefiniti di Supabase) e poi
+  le migrazioni con `scripts/migrate.mjs`. Rifiuta indirizzi non locali.
+- Ogni test è una transazione annullata: `withDb(async (db) => ...)`,
+  `db.user("autore")`, `db.as(utente | "anon" | "system")`, `db.fails(sql, [], /msg/)`,
+  `db.draft`, `db.aiCheck`, `db.pending` (`tests/db/helpers.ts`).
+- Nuova policy, ruolo, tabella o RPC = nuovi test in `tests/db/` nella stessa PR.
+- Il finto Supabase non è Supabase vero (niente GoTrue, Storage, PostgREST):
+  copre RLS, trigger e funzioni SQL, non le chiamate HTTP.
+
 ## Guida utenti
 
 `docs/guida-autori-revisori.md`, regola fissa in `AGENTS.md`: ogni PR che cambia
