@@ -1,16 +1,16 @@
 import { Suspense } from "react";
+import { Building2, Mail, Phone, UserPlus, UsersRound } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { AppHeader, PendingNotice } from "@/components/app-header";
+import { AppShell, PendingNotice, ShellFallback } from "@/components/app-shell";
+import { Alert, Avatar, Card, CardHeader, EmptyState, Field, Input, buttonClass } from "@/components/ui";
 import { createContact } from "./actions";
 
 export default function ContattiPage({ searchParams }: PageProps<"/contatti">) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 p-8">
-      <Suspense fallback={<p>Caricamento…</p>}>
-        <Contatti searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<ShellFallback />}>
+      <Contatti searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -22,16 +22,10 @@ async function Contatti({
   const user = await getCurrentUser();
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : undefined;
-
-  const header = <AppHeader user={user} title="Contatti" />;
+  const shell = { user, active: "contatti" as const, title: "Contatti" };
 
   if (user.role === "pending") {
-    return (
-      <>
-        {header}
-        <PendingNotice />
-      </>
-    );
+    return <AppShell {...shell}><PendingNotice /></AppShell>;
   }
 
   const supabase = await createClient();
@@ -43,80 +37,106 @@ async function Contatti({
     .limit(500);
 
   return (
-    <>
-      {header}
-
-      <form
-        action={createContact}
-        className="grid grid-cols-1 gap-3 rounded-lg border p-4 sm:grid-cols-6"
-      >
-        <h2 className="font-medium sm:col-span-6">Nuovo contatto</h2>
-        {error && (
-          <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800 sm:col-span-6">
-            {error}
-          </p>
-        )}
-        <Field name="first_name" label="Nome" className="sm:col-span-3" />
-        <Field name="last_name" label="Cognome" className="sm:col-span-3" />
-        <Field name="email" label="Email" type="email" className="sm:col-span-2" />
-        <Field name="phone" label="Telefono" type="tel" className="sm:col-span-2" />
-        <Field name="company" label="Azienda" className="sm:col-span-2" />
-        <div className="sm:col-span-6">
-          <button className="rounded-md bg-neutral-900 px-4 py-2 text-white dark:bg-white dark:text-neutral-900">
-            Aggiungi
-          </button>
-        </div>
-      </form>
+    <AppShell
+      {...shell}
+      description={
+        contacts?.length
+          ? `Rubrica condivisa della redazione · ${contacts.length} ${contacts.length === 1 ? "contatto" : "contatti"}.`
+          : "Rubrica condivisa della redazione."
+      }
+    >
+      <Card>
+        <CardHeader
+          icon={<UserPlus />}
+          title="Nuovo contatto"
+          description="Basta almeno un nome oppure un'email. Il resto è facoltativo."
+        />
+        <form action={createContact} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-6">
+          {error && <Alert tone="error" className="sm:col-span-6">{error}</Alert>}
+          <Field label="Nome" className="sm:col-span-3">
+            <Input name="first_name" autoComplete="off" />
+          </Field>
+          <Field label="Cognome" className="sm:col-span-3">
+            <Input name="last_name" autoComplete="off" />
+          </Field>
+          <Field label="Email" className="sm:col-span-2">
+            <Input name="email" type="email" autoComplete="off" />
+          </Field>
+          <Field label="Telefono" className="sm:col-span-2">
+            <Input name="phone" type="tel" autoComplete="off" />
+          </Field>
+          <Field label="Azienda" className="sm:col-span-2">
+            <Input name="company" autoComplete="off" />
+          </Field>
+          <div className="sm:col-span-6">
+            <button className={buttonClass("primary")}>
+              <UserPlus aria-hidden />
+              Aggiungi
+            </button>
+          </div>
+        </form>
+      </Card>
 
       {loadError ? (
-        <p role="alert" className="text-red-700">
-          Impossibile caricare i contatti.
-        </p>
+        <Alert tone="error">Impossibile caricare i contatti.</Alert>
       ) : contacts.length === 0 ? (
-        <p className="text-neutral-500">Nessun contatto ancora.</p>
+        <EmptyState
+          icon={<UsersRound />}
+          title="Nessun contatto ancora."
+          description="Aggiungi il primo con il modulo qui sopra."
+        />
       ) : (
-        <table className="w-full text-left text-sm">
-          <thead className="border-b text-neutral-500">
-            <tr>
-              <th className="py-2">Nome</th>
-              <th>Email</th>
-              <th>Telefono</th>
-              <th>Azienda</th>
-            </tr>
-          </thead>
-          <tbody>
-            {contacts.map((c) => (
-              <tr key={c.id} className="border-b last:border-0">
-                <td className="py-2">
-                  {[c.first_name, c.last_name].filter(Boolean).join(" ") || "—"}
-                </td>
-                <td>{c.email ?? "—"}</td>
-                <td>{c.phone ?? "—"}</td>
-                <td>{c.company ?? "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Card className="overflow-hidden">
+          <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1.3fr)_150px_minmax(0,1fr)] gap-4 border-b bg-muted/50 px-5 py-2.5 text-xs font-medium text-muted-foreground md:grid">
+            <span>Nome</span>
+            <span>Email</span>
+            <span>Telefono</span>
+            <span>Azienda</span>
+          </div>
+          <ul className="divide-y">
+            {contacts.map((c) => {
+              const name = [c.first_name, c.last_name].filter(Boolean).join(" ");
+              return (
+                <li
+                  key={c.id}
+                  className="grid gap-1.5 px-5 py-3.5 text-sm md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.3fr)_150px_minmax(0,1fr)] md:items-center md:gap-4"
+                >
+                  <span className="flex min-w-0 items-center gap-3 font-medium">
+                    <Avatar name={name || c.email} />
+                    <span className="truncate">{name || "—"}</span>
+                  </span>
+                  <Cell icon={<Mail />} label="Email">
+                    {c.email ? (
+                      <a href={`mailto:${c.email}`} className="truncate hover:text-foreground hover:underline">
+                        {c.email}
+                      </a>
+                    ) : "—"}
+                  </Cell>
+                  <Cell icon={<Phone />} label="Telefono">
+                    {c.phone ? (
+                      <a href={`tel:${c.phone}`} className="hover:text-foreground hover:underline">
+                        {c.phone}
+                      </a>
+                    ) : "—"}
+                  </Cell>
+                  <Cell icon={<Building2 />} label="Azienda">{c.company ?? "—"}</Cell>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
       )}
-    </>
+    </AppShell>
   );
 }
 
-function Field({
-  name,
-  label,
-  type = "text",
-  className = "",
-}: {
-  name: string;
-  label: string;
-  type?: string;
-  className?: string;
-}) {
+// Su telefono ogni dato ha la sua icona; su schermo largo è una colonna.
+function Cell({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <label className={`flex flex-col gap-1 text-sm ${className}`}>
-      {label}
-      <input name={name} type={type} className="rounded-md border px-3 py-2" />
-    </label>
+    <span className="flex min-w-0 items-center gap-2 pl-11 text-muted-foreground md:pl-0">
+      <span className="md:hidden [&_svg]:size-3.5" aria-hidden>{icon}</span>
+      <span className="sr-only md:hidden">{label}: </span>
+      <span className="min-w-0 truncate">{children}</span>
+    </span>
   );
 }

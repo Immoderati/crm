@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
+/* Colori della piattaforma (stile shadcn). Chiaro di default, scuro se il
+   dispositivo è impostato in modalità scura. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: oklch(0.985 0.002 260);
+  --foreground: oklch(0.2 0.01 260);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --muted: oklch(0.965 0.004 260);
+  --muted-foreground: oklch(0.5 0.015 260);
+  --accent: oklch(0.955 0.006 260);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.915 0.006 260);
+  --input: oklch(0.88 0.008 260);
+  --primary: oklch(0.24 0.02 265);
+  --primary-foreground: oklch(0.985 0 0);
+  --brand: oklch(0.58 0.2 25);
+  --brand-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.58 0.2 25 / 0.45);
+  --destructive: oklch(0.55 0.21 25);
+  --sidebar: oklch(0.975 0.003 260);
+  --radius: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.16 0.006 260);
+    --foreground: oklch(0.96 0.003 260);
+    --card: oklch(0.2 0.007 260);
+    --muted: oklch(0.24 0.008 260);
+    --muted-foreground: oklch(0.7 0.012 260);
+    --accent: oklch(0.27 0.01 260);
+    --border: oklch(0.3 0.01 260);
+    --input: oklch(0.36 0.012 260);
+    --primary: oklch(0.96 0.003 260);
+    --primary-foreground: oklch(0.18 0.01 260);
+    --brand: oklch(0.66 0.19 25);
+    --ring: oklch(0.66 0.19 25 / 0.5);
+    --destructive: oklch(0.64 0.2 25);
+    --sidebar: oklch(0.18 0.006 260);
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-sidebar: var(--sidebar);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+  dialog::backdrop {
+    background: oklch(0 0 0 / 0.45);
+    backdrop-filter: blur(2px);
+  }
 }

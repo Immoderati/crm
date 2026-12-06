@@ -1,24 +1,26 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ChevronRight, FilePen, MessageSquareWarning, Plus } from "lucide-react";
 import {
-  AppHeader,
+  AppShell,
   ErrorBox,
   NoticeBox,
   NotAllowed,
   PendingNotice,
-} from "@/components/app-header";
+  ShellFallback,
+} from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { Alert, Card, EmptyState, buttonClass } from "@/components/ui";
 import { canWrite, getCurrentUser } from "@/lib/auth";
-import { formatDate } from "@/lib/posts";
+import { STATUS_LABELS, STATUS_STYLES, formatDate } from "@/lib/posts";
 import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
 
 export default function ArticoliPage({ searchParams }: PageProps<"/articoli">) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-8">
-      <Suspense fallback={<p>Caricamento…</p>}>
-        <Articoli searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<ShellFallback />}>
+      <Articoli searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -26,11 +28,15 @@ async function Articoli({ searchParams }: { searchParams: PageProps<"/articoli">
   const user = await getCurrentUser();
   const params = await searchParams;
   const pick = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : undefined);
-  const header = <AppHeader user={user} title="I miei articoli" />;
+  const shell = { user, active: "articoli" as const, title: "I miei articoli" };
 
-  if (user.role === "pending") return <>{header}<PendingNotice /></>;
+  if (user.role === "pending") return <AppShell {...shell}><PendingNotice /></AppShell>;
   if (!canWrite(user)) {
-    return <>{header}<NotAllowed text="Il tuo account non può scrivere articoli. Se ti serve, chiedilo all'amministratore." /></>;
+    return (
+      <AppShell {...shell}>
+        <NotAllowed text="Il tuo account non può scrivere articoli. Se ti serve, chiedilo all'amministratore." />
+      </AppShell>
+    );
   }
 
   const supabase = await createClient();
@@ -60,51 +66,97 @@ async function Articoli({ searchParams }: { searchParams: PageProps<"/articoli">
     }
   }
 
+  const list = posts.data ?? [];
+  const counts = (["draft", "pending", "publish"] as const).map((s) => ({
+    status: s,
+    count: list.filter((p) => p.status === s).length,
+  }));
+  const newButton = (
+    <Link href="/articoli/nuovo" className={buttonClass("primary")}>
+      <Plus aria-hidden />
+      Nuovo articolo
+    </Link>
+  );
+
   return (
-    <>
-      {header}
+    <AppShell
+      {...shell}
+      description="Le tue bozze, gli articoli in revisione e quelli pubblicati."
+      actions={newButton}
+    >
       <NoticeBox message={pick("message")} />
       <ErrorBox message={pick("error")} />
-      <div>
-        <Link
-          href="/articoli/nuovo"
-          className="inline-block rounded-md bg-neutral-900 px-4 py-2 text-white dark:bg-white dark:text-neutral-900"
-        >
-          Nuovo articolo
-        </Link>
-      </div>
 
       {posts.error ? (
-        <p role="alert" className="text-red-700">Impossibile caricare gli articoli.</p>
-      ) : !posts.data?.length ? (
-        <p className="text-neutral-500">Non hai ancora scritto nessun articolo.</p>
+        <Alert tone="error">Impossibile caricare gli articoli.</Alert>
+      ) : !list.length ? (
+        <EmptyState
+          icon={<FilePen />}
+          title="Non hai ancora scritto nessun articolo."
+          description="Inizia con una bozza: puoi salvarla e tornarci quando vuoi."
+          action={newButton}
+        />
       ) : (
-        <table className="w-full text-left text-sm">
-          <thead className="border-b text-neutral-500">
-            <tr>
-              <th className="py-2">Titolo</th>
-              <th>Stato</th>
-              <th>Ultima modifica</th>
-            </tr>
-          </thead>
-          <tbody>
-            {posts.data.map((p) => (
-              <tr key={p.id} className="border-b align-top last:border-0">
-                <td className="py-2">
-                  <Link href={`/articoli/${p.id}`} className="font-medium underline-offset-4 hover:underline">
-                    {p.title || "(senza titolo)"}
-                  </Link>
-                  {notes.get(p.id) && (
-                    <p className="mt-1 text-xs text-red-800">Da correggere: {notes.get(p.id)}</p>
-                  )}
-                </td>
-                <td><StatusBadge status={p.status} /></td>
-                <td>{formatDate(p.status === "publish" ? p.published_at : p.modified_at)}</td>
-              </tr>
+        <>
+          <dl className="grid grid-cols-3 gap-3">
+            {counts.map((c) => (
+              <Card key={c.status} className="px-4 py-3">
+                <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <span aria-hidden className={cn("size-2 rounded-full", STATUS_STYLES[c.status].dot)} />
+                  {STATUS_LABELS[c.status]}
+                </dt>
+                <dd className="mt-1 text-2xl font-semibold tabular-nums">{c.count}</dd>
+              </Card>
             ))}
-          </tbody>
-        </table>
+          </dl>
+
+          <Card className="overflow-hidden">
+            <div className="hidden grid-cols-[1fr_130px_170px_20px] gap-4 border-b bg-muted/50 px-5 py-2.5 text-xs font-medium text-muted-foreground md:grid">
+              <span>Titolo</span>
+              <span>Stato</span>
+              <span>Ultima modifica</span>
+              <span />
+            </div>
+            <ul className="divide-y">
+              {list.map((p) => {
+                const note = notes.get(p.id);
+                return (
+                  <li key={p.id}>
+                    <Link
+                      href={`/articoli/${p.id}`}
+                      className="group grid grid-cols-[1fr_20px] items-center gap-x-4 gap-y-2 px-5 py-4 outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent md:grid-cols-[1fr_130px_170px_20px]"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-medium group-hover:underline group-hover:underline-offset-4">
+                          {p.title || "(senza titolo)"}
+                        </p>
+                        {note && (
+                          <p className="mt-1.5 flex items-start gap-1.5 text-xs text-red-700 dark:text-red-300">
+                            <MessageSquareWarning className="mt-px size-3.5 shrink-0" aria-hidden />
+                            <span className="line-clamp-2">Da correggere: {note}</span>
+                          </p>
+                        )}
+                      </div>
+                      <ChevronRight
+                        className="row-span-2 size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:order-last md:row-span-1"
+                        aria-hidden
+                      />
+                      <div className="col-start-1 flex flex-wrap items-center gap-3 md:contents">
+                        <span>
+                          <StatusBadge status={p.status} />
+                        </span>
+                        <span className="text-xs text-muted-foreground md:text-sm">
+                          {formatDate(p.status === "publish" ? p.published_at : p.modified_at)}
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        </>
       )}
-    </>
+    </AppShell>
   );
 }

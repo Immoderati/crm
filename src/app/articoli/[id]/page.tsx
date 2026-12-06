@@ -1,16 +1,30 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import {
-  AppHeader,
+  ArrowLeft,
+  CheckCircle2,
+  History,
+  Send,
+  Save,
+  Trash2,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  AppShell,
   ErrorBox,
   NoticeBox,
   NotAllowed,
   PendingNotice,
-} from "@/components/app-header";
+  ShellFallback,
+} from "@/components/app-shell";
 import { PostFields } from "@/components/post-form";
 import { StatusBadge } from "@/components/status-badge";
+import { Alert, Avatar, Card, CardHeader, Field, Textarea, buttonClass } from "@/components/ui";
 import { canReview, getCurrentUser, isAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/posts";
 import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
 import {
   approve,
   deleteDraft,
@@ -19,23 +33,29 @@ import {
   updateDraft,
 } from "../actions";
 
-const ACTION_LABELS: Record<string, string> = {
-  submitted: "Mandato in revisione",
-  approved: "Approvato e pubblicato",
-  changes_requested: "Rimandato all'autore",
+const ACTIONS: Record<string, { label: string; icon: LucideIcon; tone: string }> = {
+  submitted: {
+    label: "Mandato in revisione",
+    icon: Send,
+    tone: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  },
+  approved: {
+    label: "Approvato e pubblicato",
+    icon: CheckCircle2,
+    tone: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+  },
+  changes_requested: {
+    label: "Rimandato all'autore",
+    icon: Undo2,
+    tone: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300",
+  },
 };
-
-const primary =
-  "rounded-md bg-neutral-900 px-4 py-2 text-white dark:bg-white dark:text-neutral-900";
-const secondary = "rounded-md border px-4 py-2";
 
 export default function ArticoloPage(props: PageProps<"/articoli/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-8">
-      <Suspense fallback={<p>Caricamento…</p>}>
-        <Articolo {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<ShellFallback />}>
+      <Articolo {...props} />
+    </Suspense>
   );
 }
 
@@ -47,7 +67,7 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
   const id = Number(rawId);
 
   if (user.role === "pending") {
-    return <><AppHeader user={user} title="Articolo" /><PendingNotice /></>;
+    return <AppShell user={user} title="Articolo"><PendingNotice /></AppShell>;
   }
 
   const supabase = await createClient();
@@ -61,10 +81,9 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
 
   if (!post) {
     return (
-      <>
-        <AppHeader user={user} title="Articolo" />
+      <AppShell user={user} title="Articolo">
         <NotAllowed text="Articolo non trovato, oppure non hai il permesso di vederlo." />
-      </>
+      </AppShell>
     );
   }
 
@@ -81,104 +100,177 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
     post.status === "draft" && lastReview?.action === "changes_requested" ? lastReview.note : null;
   const editable = mine && post.status === "draft";
   const reviewable = post.status === "pending" && canReview(user) && (!mine || isAdmin(user));
+  const active = mine ? ("articoli" as const) : canReview(user) ? ("revisione" as const) : undefined;
+  const backHref = mine ? "/articoli" : "/revisione";
 
   return (
-    <>
-      <AppHeader user={user} title={post.title || "(senza titolo)"} />
-      <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-600">
-        <StatusBadge status={post.status} />
-        <span>Autore: {author?.display_name ?? "—"}</span>
-        {post.status === "publish" && <span>Pubblicato il {formatDate(post.published_at)}</span>}
-      </div>
+    <AppShell
+      user={user}
+      active={active}
+      title={post.title || "(senza titolo)"}
+      description={
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <StatusBadge status={post.status} />
+          <span>Autore: {author?.display_name ?? "—"}</span>
+          {post.status === "publish" && <span>Pubblicato il {formatDate(post.published_at)}</span>}
+        </span>
+      }
+      actions={
+        <Link href={backHref} className={buttonClass("ghost")}>
+          <ArrowLeft aria-hidden />
+          {mine ? "I miei articoli" : "Da revisionare"}
+        </Link>
+      }
+    >
       <NoticeBox message={pick("message")} />
       <ErrorBox message={pick("error")} />
 
       {correction && (
-        <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-          <p className="font-medium">Il revisore chiede queste correzioni:</p>
-          <p className="mt-1 whitespace-pre-wrap">{correction}</p>
-        </div>
+        <Alert tone="error" title="Il revisore chiede queste correzioni:">
+          {correction}
+        </Alert>
       )}
 
-      {editable ? (
-        <>
-          <form action={updateDraft} className="flex flex-col gap-4">
-            <input type="hidden" name="id" value={post.id} />
-            <PostFields title={post.title} excerpt={post.excerpt} content={post.content} />
-            <div className="flex flex-wrap gap-3">
-              <button className={secondary}>Salva bozza</button>
-              <button formAction={submitForReview} className={primary}>
-                Manda in revisione
-              </button>
-            </div>
-          </form>
-          <form action={deleteDraft} className="flex flex-wrap items-center gap-3 border-t pt-4 text-sm">
-            <input type="hidden" name="id" value={post.id} />
-            <label className="flex items-center gap-2">
-              <input type="checkbox" name="confirm" required />
-              Sì, voglio eliminare questa bozza
-            </label>
-            <button className="rounded-md border border-red-300 px-3 py-1 text-red-800">
-              Elimina bozza
-            </button>
-          </form>
-        </>
-      ) : (
-        <>
-          {post.status === "pending" && mine && (
-            <p className="rounded-md bg-amber-50 p-4 text-sm text-amber-900">
-              L&apos;articolo è in revisione. Non puoi modificarlo finché un revisore non risponde.
-            </p>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {editable ? (
+            <>
+              <form action={updateDraft}>
+                <input type="hidden" name="id" value={post.id} />
+                <Card className="p-5 sm:p-6">
+                  <PostFields title={post.title} excerpt={post.excerpt} content={post.content} />
+                </Card>
+                <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex flex-wrap justify-end gap-3 border-t bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">
+                  <button className={buttonClass("secondary")}>
+                    <Save aria-hidden />
+                    Salva bozza
+                  </button>
+                  <button formAction={submitForReview} className={buttonClass("primary")}>
+                    <Send aria-hidden />
+                    Manda in revisione
+                  </button>
+                </div>
+              </form>
+
+              <Card className="border-red-200 dark:border-red-900/60">
+                <form
+                  action={deleteDraft}
+                  className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <input type="hidden" name="id" value={post.id} />
+                  <div>
+                    <p className="text-sm font-medium">Elimina bozza</p>
+                    <label className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                      <input type="checkbox" name="confirm" required className="size-4 accent-[var(--destructive)]" />
+                      Sì, voglio eliminare questa bozza
+                    </label>
+                  </div>
+                  <button className={buttonClass("danger", "sm")}>
+                    <Trash2 aria-hidden />
+                    Elimina bozza
+                  </button>
+                </form>
+              </Card>
+            </>
+          ) : (
+            <>
+              {post.status === "pending" && mine && (
+                <Alert tone="warning">
+                  L&apos;articolo è in revisione. Non puoi modificarlo finché un revisore non risponde.
+                </Alert>
+              )}
+              <Card className="p-6 sm:p-10">
+                <article className="mx-auto flex max-w-[68ch] flex-col gap-5">
+                  {post.excerpt && (
+                    <p className="border-l-2 border-brand pl-4 text-lg italic leading-relaxed text-muted-foreground">
+                      {post.excerpt}
+                    </p>
+                  )}
+                  <div className="whitespace-pre-wrap font-serif text-[17px] leading-8">
+                    {post.content || "(testo vuoto)"}
+                  </div>
+                </article>
+              </Card>
+            </>
           )}
-          <article className="flex flex-col gap-4 rounded-lg border p-6">
-            {post.excerpt && <p className="italic text-neutral-600">{post.excerpt}</p>}
-            <div className="whitespace-pre-wrap font-serif text-base leading-relaxed">
-              {post.content || "(testo vuoto)"}
-            </div>
-          </article>
-        </>
-      )}
 
-      {post.status === "pending" && canReview(user) && mine && !isAdmin(user) && (
-        <p className="rounded-md bg-neutral-100 p-4 text-sm">
-          Questo è un tuo articolo: deve approvarlo un altro revisore.
-        </p>
-      )}
+          {post.status === "pending" && canReview(user) && mine && !isAdmin(user) && (
+            <Alert tone="info">Questo è un tuo articolo: deve approvarlo un altro revisore.</Alert>
+          )}
 
-      {reviewable && (
-        <form action={approve} className="flex flex-col gap-3 rounded-lg border p-4">
-          <h2 className="font-medium">La tua revisione</h2>
-          <input type="hidden" name="id" value={post.id} />
-          <label className="flex flex-col gap-1 text-sm">
-            Nota per l&apos;autore (obbligatoria se rimandi l&apos;articolo)
-            <textarea name="note" rows={4} className="rounded-md border px-3 py-2" />
-          </label>
-          <div className="flex flex-wrap gap-3">
-            <button className={primary}>Approva e pubblica</button>
-            <button formAction={sendBack} className={secondary}>
-              Rimanda all&apos;autore
-            </button>
-          </div>
-        </form>
-      )}
+          {reviewable && (
+            <Card className="ring-2 ring-brand/20">
+              <CardHeader
+                icon={<CheckCircle2 />}
+                title="La tua revisione"
+                description="Approva per pubblicare, oppure rimanda all'autore spiegando cosa correggere."
+              />
+              <form action={approve} className="flex flex-col gap-4 p-5">
+                <input type="hidden" name="id" value={post.id} />
+                <Field label="Nota per l'autore (obbligatoria se rimandi l'articolo)">
+                  <Textarea name="note" rows={4} placeholder="Es. accorcia l'attacco e verifica la data nel secondo paragrafo." />
+                </Field>
+                <div className="flex flex-wrap gap-3">
+                  <button className={buttonClass("primary")}>
+                    <CheckCircle2 aria-hidden />
+                    Approva e pubblica
+                  </button>
+                  <button formAction={sendBack} className={buttonClass("secondary")}>
+                    <Undo2 aria-hidden />
+                    Rimanda all&apos;autore
+                  </button>
+                </div>
+              </form>
+            </Card>
+          )}
+        </div>
 
-      {!!reviews?.length && (
-        <section className="flex flex-col gap-2 text-sm">
-          <h2 className="font-medium">Storico</h2>
-          <ul className="flex flex-col gap-2">
-            {reviews.map((r) => {
-              const actor = Array.isArray(r.actor) ? r.actor[0] : r.actor;
-              return (
-                <li key={r.id} className="border-l-2 pl-3">
-                  <span className="text-neutral-500">{formatDate(r.created_at)}</span> ·{" "}
-                  {ACTION_LABELS[r.action] ?? r.action} da {actor?.display_name ?? "—"}
-                  {r.note && <p className="whitespace-pre-wrap text-neutral-700">“{r.note}”</p>}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-    </>
+        <aside className="flex flex-col gap-6 lg:sticky lg:top-10">
+          <Card>
+            <CardHeader icon={<History />} title="Storico" />
+            {!reviews?.length ? (
+              <p className="px-5 py-4 text-sm text-muted-foreground">
+                Ancora nessun passaggio di revisione.
+              </p>
+            ) : (
+              <ol className="flex flex-col px-5 py-4">
+                {reviews.map((r, i) => {
+                  const actor = Array.isArray(r.actor) ? r.actor[0] : r.actor;
+                  const a = ACTIONS[r.action];
+                  const Icon = a?.icon ?? History;
+                  return (
+                    <li key={r.id} className="relative flex gap-3 pb-5 last:pb-0">
+                      {i < reviews.length - 1 && (
+                        <span aria-hidden className="absolute top-8 bottom-0 left-[13px] w-px bg-border" />
+                      )}
+                      <span
+                        className={cn(
+                          "relative flex size-7 shrink-0 items-center justify-center rounded-full",
+                          a?.tone ?? "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        <Icon className="size-3.5" aria-hidden />
+                      </span>
+                      <div className="min-w-0 flex-1 text-sm">
+                        <p className="font-medium leading-snug">{a?.label ?? r.action}</p>
+                        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Avatar name={actor?.display_name} className="size-4 text-[8px]" />
+                          {actor?.display_name ?? "—"} · {formatDate(r.created_at)}
+                        </p>
+                        {r.note && (
+                          <p className="mt-2 rounded-md border bg-muted/60 px-3 py-2 whitespace-pre-wrap text-foreground">
+                            “{r.note}”
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </Card>
+        </aside>
+      </div>
+    </AppShell>
   );
 }
