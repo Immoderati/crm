@@ -27,12 +27,6 @@ Togli una riga quando è risolta (nella stessa PR).
 - Vecchio progetto Vercel `immoderati-crm-prova` da eliminare (lo fa Saul).
 - SMTP proprio per Supabase Auth: non configurato (recupero password ed
   email di cambio indirizzo arrivano solo ai membri del team Supabase).
-- Backup notturno (`.github/workflows/backup.yml`): servono i Secrets GitHub
-  `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`, chiesti a Saul, non confermati.
-  Senza, il job finisce con un avviso e **non c'è nessun backup**.
-- Branch protection su `main` con i controlli obbligatori `Lint`, `Typecheck`,
-  `Test`, `Build`, `Secrets`: chiesta a Saul, non confermata (da qui non si può
-  impostare).
 - Piano Free di Supabase: il progetto va in pausa dopo un periodo senza attività.
 
 ## Limiti noti

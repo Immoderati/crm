@@ -19,7 +19,7 @@
 ## CI su ogni PR
 
 `.github/workflows/ci.yml` gira su ogni PR verso `main` e a ogni push su `main`.
-Controlli (da rendere obbligatori in branch protection): `Lint`, `Typecheck`
+Controlli (obbligatori su `main` con il ruleset "main protection"): `Lint`, `Typecheck`
 (`next typegen && tsc --noEmit`), `Test` (`npm test` con un servizio
 `postgres:17` usa e getta), `Build` (`npm run build`: fuori da Vercel le
 migrazioni si saltano) e `Secrets` (gitleaks su tutta la storia git).
@@ -75,8 +75,8 @@ Solo nomi, **mai valori** in questo repository (tranne la chiave pubblica in
 | `MISTRAL_API_KEY` | Vercel (Production + Preview), solo server | Filtro IA, revisione assistita, dettatura |
 | `MISTRAL_MODEL`, `MISTRAL_STT_MODEL` | facoltative | Cambiano i modelli Mistral |
 | `SUPABASE_SECRET_KEY` | Vercel, **solo Production**, solo server | **Obbligatoria**: è l'unico modo in cui l'app salva i controlli del primo filtro (`post_ai_checks`) e crea gli account invitati già confermati (`src/lib/supabase/admin.ts`). Presente su Production (verificato 2026-12-06) |
-| `SUPABASE_DB_URL` | **Secret GitHub** (Actions) | Session pooler, solo per il backup notturno. Richiesto, non confermato |
-| `BACKUP_PASSPHRASE` | **Secret GitHub** (Actions) + gestore password di Saul | Cifra i backup. Richiesto, non confermato |
+| `SUPABASE_DB_URL` | **Secret GitHub** (Actions) | Session pooler, solo per il backup notturno. Impostato (primo backup riuscito il 2026-12-06) |
+| `BACKUP_PASSPHRASE` | **Secret GitHub** (Actions) + gestore password di Saul | Cifra i backup. Impostato |
 | `TEST_DATABASE_URL` | CI e locale | Postgres **locale** per i test del database (predefinito porta 54329) |
 | `VERCEL_ENV` | messa da Vercel | Decide se girano le migrazioni |
 | `NEXT_PUBLIC_SITE_URL` | facoltativa, `.env.example` | Indirizzo pubblico del sito per link condivisi, RSS, sitemap e anteprime social (es. quando arriva immoderati.it). Se manca: `https://$VERCEL_PROJECT_PRODUCTION_URL` |
