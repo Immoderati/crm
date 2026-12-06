@@ -67,6 +67,8 @@ Solo nomi, **mai valori** in questo repository (tranne la chiave pubblica in
 | `BACKUP_PASSPHRASE` | **Secret GitHub** (Actions) + gestore password di Saul | Cifra i backup. Richiesto, non confermato |
 | `TEST_DATABASE_URL` | CI e locale | Postgres **locale** per i test del database (predefinito porta 54329) |
 | `VERCEL_ENV` | messa da Vercel | Decide se girano le migrazioni |
+| `NEXT_PUBLIC_SITE_URL` | facoltativa, `.env.example` | Indirizzo pubblico del sito per link condivisi, RSS, sitemap e anteprime social (es. quando arriva immoderati.it). Se manca: `https://$VERCEL_PROJECT_PRODUCTION_URL` |
+| `VERCEL_PROJECT_PRODUCTION_URL` | messa da Vercel | Dominio di produzione, usato se manca `NEXT_PUBLIC_SITE_URL` |
 
 Aggiungi una variabile? Aggiorna questa tabella, `.env.example` (senza valore se
 segreta) e, se l'utente deve impostarla, digli dove su Vercel.

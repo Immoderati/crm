@@ -47,3 +47,10 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   Scelta rispetto a "calcolare il verdetto nel database": il risultato
   dell'IA arriva comunque dal server, quindi senza un segreto lato server un
   autore potrebbe sempre falsificarlo. Chiesto da Saul (PR separata).
+- **2026-12-06** Sito pubblico "Social First" (PR #11): `/` diventa la prima
+  pagina dei lettori, l'area redazione resta ai suoi percorsi. Articoli su
+  `/a/<slug>` (corto da condividere, nessun conflitto con le pagine della
+  redazione); categorie/tag/autori con i nomi italiani dei percorsi WordPress.
+  Condivisione: foglio nativo sul telefono, pannello sul computer, niente
+  script di terze parti né UTM. Fonti = i link nel testo dell'articolo.
+  Scelte di Claude, non confermate da Saul.

@@ -1,8 +1,9 @@
 # Architettura
 
 Redazione online di Immoderati: gli autori scrivono articoli con le fonti, un
-filtro IA li controlla, i revisori li approvano o li rimandano. C'è anche una
-rubrica contatti. Lo schema dei contenuti ricalca WordPress per importare il
+filtro IA li controlla, i revisori li approvano o li rimandano. Gli articoli
+pubblicati vanno sul **sito pubblico** per i lettori (senza login, "Social
+First": condivisione in un tocco). C'è anche una rubrica contatti. Lo schema dei contenuti ricalca WordPress per importare il
 vecchio archivio.
 
 ## Stack
@@ -19,8 +20,10 @@ vecchio archivio.
 ## Flusso di una richiesta
 
 1. `src/proxy.ts` → `src/lib/supabase/proxy.ts` aggiorna la sessione Supabase e
-   manda a `/login` chi non è autenticato. Percorsi pubblici: `/`, `/login`,
-   `/auth/*`, `/invito/*`.
+   manda a `/login` chi non è autenticato. Percorsi pubblici: `/login`,
+   `/auth/*`, `/invito/*` e tutto il sito pubblico (`/`, `/a`, `/categoria`,
+   `/tag`, `/autore`, `/cerca`, `/feed`, `/p`, sitemap, robots, immagini OG),
+   per cui il proxy esce subito senza toccare la sessione.
 2. La pagina (Server Component) chiama `getCurrentUser()` di `src/lib/auth.ts`,
    **unico punto** che legge utente e ruolo, e controlla il ruolo con
    `canWrite` / `canReview` / `isAdmin`.
@@ -34,7 +37,10 @@ vecchio archivio.
 
 | Percorso | Contenuto |
 | --- | --- |
-| `src/app/page.tsx` | Pagina iniziale pubblica |
+| `src/app/(sito)/` | **Sito pubblico** (gruppo di route, layout con testata e piè di pagina): `page.tsx` = `/` ultimi articoli, `a/[slug]/` articolo + `opengraph-image.tsx`, `categoria/[slug]`, `tag/[slug]`, `autore/[slug]` (nicename o id), `cerca` |
+| `src/app/feed/route.ts`, `sitemap.ts`, `robots.ts`, `p/[id]/route.ts`, `opengraph-image.tsx` | RSS `/feed`, sitemap, robots (area redazione esclusa), link breve `/p/<id>` → `/a/<slug>`, immagine social predefinita |
+| `src/lib/public/` | `data.ts`: letture del sito pubblico, **sempre come `anon`** (client senza cookie), `use cache` + `cacheLife("minutes")` + `cacheTag("posts")`; `site.ts`: URL del sito, percorsi, fonti estratte dai link del testo, tempo di lettura, HTML WordPress → testo; `og.tsx`: immagine social 1200×630 |
+| `src/components/public/` | `post-card` (schede e griglia), `share` (`ShareBar`, `ShareButton`, `FloatingShare`, `Toaster`: Web Share API + WhatsApp, Telegram, X, Facebook, LinkedIn, Bluesky, email, copia link; pannello = `popover` nativo), `site-chrome` (testata, piè, paginazione), `listing`, `term-page`, icone dei social inline |
 | `src/app/login/` | Accesso e uscita (niente registrazione pubblica) |
 | `src/app/invito/[token]/` | Creazione account da link di invito |
 | `src/app/auth/callback/route.ts` | Ritorno dai link email di Supabase |
@@ -69,3 +75,8 @@ vecchio archivio.
 | `/revisione` | revisore, admin |
 | `/linea-editoriale/modifica`, `/utenti` | admin |
 | `/contatti`, `/profilo` | tutti gli account abilitati (non `pending`) |
+| `/`, `/a/*`, `/categoria/*`, `/tag/*`, `/autore/*`, `/cerca`, `/feed` | tutti, anche senza account (solo articoli pubblicati) |
+
+Quando un revisore pubblica (`approve` in `articoli/actions.ts`) si chiama
+`updateTag("posts")`: il sito pubblico mostra subito l'articolo. Il logo del
+menu della redazione porta a `/articoli`; la voce "Sito pubblico" porta a `/`.
