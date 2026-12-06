@@ -18,10 +18,14 @@ import {
   PendingNotice,
   ShellFallback,
 } from "@/components/app-shell";
+import { AiReport } from "@/components/ai-report";
+import { FormPending } from "@/components/form-pending";
 import { PostFields } from "@/components/post-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Avatar, Card, CardHeader, Field, Textarea, buttonClass } from "@/components/ui";
 import { canReview, getCurrentUser, isAdmin } from "@/lib/auth";
+import { contentHash } from "@/lib/ai/check";
+import { AI_CHECK_COLUMNS, type AiCheck } from "@/lib/ai/types";
 import { formatDate } from "@/lib/posts";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -50,6 +54,9 @@ const ACTIONS: Record<string, { label: string; icon: LucideIcon; tone: string }>
     tone: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300",
   },
 };
+
+// Il controllo IA ("Manda in revisione", "Controlla ora") può durare fino a ~50 secondi.
+export const maxDuration = 60;
 
 export default function ArticoloPage(props: PageProps<"/articoli/[id]">) {
   return (
@@ -94,6 +101,15 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
     .select("id, action, note, created_at, actor:profiles(display_name)")
     .eq("post_id", post.id)
     .order("created_at", { ascending: false });
+
+  const { data: checkRows } = await supabase
+    .from("post_ai_checks")
+    .select(AI_CHECK_COLUMNS)
+    .eq("post_id", post.id)
+    .order("id", { ascending: false })
+    .limit(1);
+  const aiCheck = (checkRows?.[0] ?? null) as AiCheck | null;
+  const aiStale = aiCheck ? aiCheck.content_hash !== contentHash(post) : false;
 
   const lastReview = reviews?.[0];
   const correction =
@@ -140,7 +156,11 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
                 <Card className="p-5 sm:p-6">
                   <PostFields title={post.title} excerpt={post.excerpt} content={post.content} />
                 </Card>
-                <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex flex-wrap justify-end gap-3 border-t bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">
+                <div className="mt-6">
+                  <AiReport check={aiCheck} mode="author" stale={aiStale} />
+                </div>
+                <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">
+                  <FormPending text="Un momento… se c'è il controllo automatico può volerci fino a un minuto." />
                   <button className={buttonClass("secondary")}>
                     <Save aria-hidden />
                     Salva bozza
@@ -196,6 +216,10 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
 
           {post.status === "pending" && canReview(user) && mine && !isAdmin(user) && (
             <Alert tone="info">Questo è un tuo articolo: deve approvarlo un altro revisore.</Alert>
+          )}
+
+          {canReview(user) && !mine && post.status !== "draft" && (
+            <AiReport check={aiCheck} mode="reviewer" stale={false} />
           )}
 
           {reviewable && (

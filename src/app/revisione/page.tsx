@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronRight, Clock, PartyPopper } from "lucide-react";
+import { Bot, ChevronRight, Clock, PartyPopper } from "lucide-react";
 import {
   AppShell,
   ErrorBox,
@@ -12,7 +12,27 @@ import {
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Avatar, Card, EmptyState, Pill } from "@/components/ui";
 import { canReview, getCurrentUser } from "@/lib/auth";
+import type { AiVerdict } from "@/lib/ai/types";
 import { formatDate } from "@/lib/posts";
+import { cn } from "@/lib/utils";
+
+// Esito del primo filtro IA mostrato accanto a ogni articolo.
+const AI_BADGES: Record<AiVerdict | "none", { label: string; className: string }> = {
+  pass: {
+    label: "Controllo IA superato",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200",
+  },
+  fail: {
+    label: "Controllo IA non superato",
+    className: "border-red-200 bg-red-50 text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200",
+  },
+  unavailable: { label: "Senza controllo IA (non attivo)", className: "" },
+  error: {
+    label: "Senza controllo IA (non rispondeva)",
+    className: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200",
+  },
+  none: { label: "Nessun controllo IA", className: "" },
+};
 import { createClient } from "@/lib/supabase/server";
 
 export default function RevisionePage({ searchParams }: PageProps<"/revisione">) {
@@ -42,6 +62,19 @@ async function Revisione({ searchParams }: { searchParams: PageProps<"/revisione
     .eq("status", "pending")
     .order("modified_at", { ascending: true })
     .limit(200);
+
+  // Ultimo controllo IA di ogni articolo in coda.
+  const verdicts = new Map<number, AiVerdict>();
+  if (posts?.length) {
+    const { data: checks } = await supabase
+      .from("post_ai_checks")
+      .select("post_id, verdict, id")
+      .in("post_id", posts.map((p) => p.id))
+      .order("id", { ascending: false });
+    for (const c of checks ?? []) {
+      if (!verdicts.has(c.post_id)) verdicts.set(c.post_id, c.verdict as AiVerdict);
+    }
+  }
 
   const n = posts?.length ?? 0;
   return (
@@ -88,6 +121,15 @@ async function Revisione({ searchParams }: { searchParams: PageProps<"/revisione
                           <Clock className="size-3" aria-hidden />
                           Mandato il {formatDate(p.modified_at)}
                         </span>
+                        {(() => {
+                          const b = AI_BADGES[verdicts.get(p.id) ?? "none"];
+                          return (
+                            <Pill className={cn(b.className)}>
+                              <Bot className="size-3" aria-hidden />
+                              {b.label}
+                            </Pill>
+                          );
+                        })()}
                       </p>
                     </div>
                     <StatusBadge status="pending" className="hidden sm:inline-flex" />

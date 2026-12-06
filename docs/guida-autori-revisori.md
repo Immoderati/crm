@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 6 dicembre 2026
+Ultimo aggiornamento: 6 dicembre 2026 (primo filtro automatico)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -122,7 +122,10 @@ Ogni articolo ha uno di questi stati (gli stessi di WordPress):
 Il percorso, in breve:
 
 1. L'autore scrive una **Bozza**.
-2. L'autore clicca "Manda in revisione": diventa **In revisione**.
+2. L'autore clicca "Manda in revisione". Prima parte il **primo filtro
+   automatico** (capitolo 6.4): controlla ortografia, sintassi e fonti. Se
+   l'articolo va bene diventa **In revisione**; se no resta Bozza e l'autore
+   vede cosa sistemare.
 3. Un revisore la legge e sceglie:
    - "Approva e pubblica" → diventa **Pubblicato**;
    - "Rimanda all'autore" con una nota → torna **Bozza**, e l'autore vede la nota.
@@ -152,19 +155,91 @@ Puoi chiudere e tornare quando vuoi: l'articolo resta nell'elenco "I miei artico
 1. Apri la bozza (capitolo 6.2).
 2. Controlla che ci sia il titolo.
 3. Clicca "Manda in revisione". Le ultime modifiche vengono salvate in automatico.
-4. Compare "Articolo mandato in revisione." e lo stato diventa **In revisione**.
-5. Da ora non puoi più modificarlo. Aspetta la risposta di un revisore.
+4. Parte il primo filtro automatico. In basso leggi "Un momento… se c'è il
+   controllo automatico può volerci fino a un minuto." **Non chiudere la pagina.**
+5. Se il controllo va bene compare "Controllo superato. Articolo mandato in
+   revisione." e lo stato diventa **In revisione**.
+6. Se invece compare il riquadro rosso "Il primo filtro ha trovato cose da
+   sistemare prima della revisione…", l'articolo resta **Bozza**: vai al
+   capitolo 6.4.
+7. Quando è **In revisione** non puoi più modificarlo. Aspetta la risposta di un revisore.
 
-### 6.4 Autore: se il revisore chiede correzioni
+### 6.4 Autore: il primo filtro automatico
+
+Il primo filtro è un controllo fatto da un'intelligenza artificiale. Legge
+l'articolo e **propone**: non cambia niente da solo, non aggiunge fonti e non
+pubblica. Decidi tu cosa accettare. L'ultima parola è sempre del revisore.
+
+Lo trovi nel riquadro "Primo filtro", sotto il testo della bozza.
+
+**Cosa controlla**
+
+- Ortografia e accenti (es. "perchè" → "perché").
+- Grammatica e sintassi (concordanze, congiuntivi, frasi incomplete).
+- Fonti: segnala le frasi con numeri, citazioni, accuse o fatti precisi che non
+  dicono da dove arrivano.
+
+**Quando un articolo viene fermato** (le regole della redazione)
+
+- Ci sono errori di ortografia o grammatica su cui non hai ancora scelto
+  "Accetta" o "Rifiuta".
+- Manca la fonte di un'affermazione importante (nel riquadro ha l'etichetta
+  "Obbligatoria"). Quelle "Consigliate" non fermano l'articolo.
+- Il testo ha meno di 80 parole.
+- L'articolo è più lungo di 30.000 caratteri (circa 5.000 parole): dividilo in due.
+
+I consigli di stile e di punteggiatura non fermano mai l'articolo.
+
+**Sistemare le correzioni**
+
+1. Nel riquadro "Primo filtro", sotto "Correzioni proposte", leggi ogni
+   correzione: in rosso il testo di adesso, in verde la proposta, sotto il
+   motivo e "Dove:" il pezzo di frase in cui si trova.
+2. Per ognuna clicca "Accetta" oppure "Rifiuta".
+3. Clicca "Applica accettate". Le correzioni accettate vengono scritte nel
+   testo e compare "… correzioni applicate." Quelle rifiutate non ti verranno
+   più proposte.
+4. Se una correzione non si può applicare perché nel frattempo hai cambiato
+   quel pezzo di testo, leggi "… non è stata applicata perché quel pezzo di
+   testo è cambiato.": correggila tu a mano, se serve.
+
+**Aggiungere le fonti**
+
+1. Sotto "Fonti da aggiungere" leggi la frase segnalata e il tipo di fonte che serve.
+2. Nel "Testo", vicino a quella frase, scrivi tu la fonte: un link
+   (https://…) oppure chi lo dice (es. "secondo l'Istat", "lo ha detto il
+   sindaco in conferenza stampa"). L'IA non scrive fonti al posto tuo.
+3. Clicca "Salva bozza".
+
+**Rifare il controllo**
+
+- Clicca di nuovo "Manda in revisione": se hai cambiato il testo, il controllo
+  viene rifatto da solo.
+- Vuoi controllare prima di mandare? Clicca "Controlla ora" (in alto a destra
+  nel riquadro "Primo filtro"). Se va tutto bene compare "Controllo superato:
+  puoi mandare l'articolo in revisione."
+- Se hai solo rifiutato correzioni (senza cambiare il testo), clicca
+  direttamente "Manda in revisione": non serve un nuovo controllo.
+
+**Se il controllo non funziona**
+
+- Riquadro giallo "Il controllo automatico non ha risposto": aspetta un minuto
+  e clicca di nuovo "Manda in revisione". Se ancora non va, clicca "Manda senza
+  controllo". L'articolo parte lo stesso e il revisore vede che non è stato
+  controllato.
+- Riquadro giallo "Controllo IA non attivo": il controllo non è ancora acceso.
+  "Manda in revisione" funziona lo stesso, e il revisore lo vede.
+
+### 6.5 Autore: se il revisore chiede correzioni
 
 1. In "I miei articoli" l'articolo torna **Bozza**, e sotto il titolo c'è una riga rossa "Da correggere: …".
 2. Clicca la riga. In alto, nel riquadro rosso "Il revisore chiede queste correzioni:", leggi cosa cambiare.
 3. Fai le correzioni.
-4. Clicca "Manda in revisione" (capitolo 6.3).
+4. Clicca "Manda in revisione" (capitolo 6.3). Il primo filtro ricontrolla il testo.
 
 Accanto a ogni articolo c'è il riquadro "Storico" (su computer a destra, su telefono in fondo): chi l'ha mandato, approvato o rimandato, quando, e con quale nota. Il passaggio più recente è in alto. Se l'articolo non è mai stato mandato in revisione leggi "Ancora nessun passaggio di revisione."
 
-### 6.5 Autore: eliminare una bozza
+### 6.6 Autore: eliminare una bozza
 
 Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati.
 
@@ -172,10 +247,18 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
 2. In fondo, nel riquadro con il bordo rosso "Elimina bozza", metti la spunta su "Sì, voglio eliminare questa bozza".
 3. Clicca "Elimina bozza". **Non si può annullare.**
 
-### 6.6 Revisore: revisionare un articolo
+### 6.7 Revisore: revisionare un articolo
 
 1. Clicca "Da revisionare" nel menu. Vedi gli articoli **In revisione**, i più vecchi per primi, con autore e data in cui sono stati mandati. In cima alla pagina c'è quanti articoli aspettano.
-2. Clicca la riga di un articolo e leggilo.
+   Accanto a ogni articolo un'etichetta dice com'è andato il primo filtro:
+   "Controllo IA superato", "Senza controllo IA (non attivo)", "Senza
+   controllo IA (non rispondeva)" oppure "Nessun controllo IA" (articoli
+   mandati prima che il filtro esistesse).
+2. Clicca la riga di un articolo e leggilo. Sotto il testo, nel riquadro
+   "Primo filtro", vedi il risultato del controllo: le correzioni che l'autore
+   ha applicato ("Applicata") o rifiutato ("Rifiutata dall'autore") e le fonti
+   consigliate che mancano ancora. Il filtro **non decide**: approvare o
+   rimandare resta una tua scelta.
 3. In fondo, nel riquadro "La tua revisione", scegli:
    - **Va bene così:** se vuoi scrivi una nota, poi clicca "Approva e pubblica". L'articolo diventa **Pubblicato** e compare "Articolo approvato e pubblicato."
    - **Serve qualche correzione:** scrivi nella casella "Nota per l'autore" cosa deve cambiare (chiaro e preciso), poi clicca "Rimanda all'autore". L'articolo torna **Bozza** all'autore, con la tua nota.
@@ -184,7 +267,7 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
 Non puoi approvare un **tuo** articolo: deve farlo un altro revisore. Nell'elenco
 i tuoi articoli hanno la scritta "(tuo)".
 
-### 6.7 Amministratore: abilitare un account e scegliere il ruolo
+### 6.8 Amministratore: abilitare un account e scegliere il ruolo
 
 1. Clicca "Utenti" nel menu, sotto "Amministrazione".
 2. Trova la persona (nome, email, data di registrazione). Chi aspetta di essere abilitato ha la riga gialla e la scritta "Nuovo". In cima alla pagina c'è quante persone aspettano.
@@ -246,6 +329,14 @@ immagini è in arrivo: oggi il testo è semplice.
 | "Inserisci almeno un nome o un'email." | Nel nuovo contatto hai lasciato vuoti sia Nome/Cognome sia Email. Riempi almeno uno dei due. |
 | "Esiste già un contatto con questa email." | Quel contatto c'è già: cercalo nella tabella. Non serve aggiungerlo. |
 | "Impossibile salvare il contatto." o "Impossibile caricare i contatti." | Ricarica la pagina (tasto F5). Se succede ancora, esci, rientra e riprova. Poi avvisa l'amministratore. |
+| "Il primo filtro ha trovato cose da sistemare prima della revisione…" | Guarda il riquadro "Primo filtro" sotto il testo e segui il capitolo 6.4. |
+| "Prima di mandarlo in revisione l'articolo deve passare il controllo automatico." o "Il controllo automatico ha trovato problemi da sistemare prima della revisione." | Clicca "Manda in revisione" dalla pagina dell'articolo (il controllo parte da solo) e sistema quello che il riquadro "Primo filtro" ti chiede. |
+| "Il controllo automatico non ha risposto…" | Aspetta un minuto e clicca di nuovo "Manda in revisione". Se non va ancora, clicca "Manda senza controllo". |
+| "Il controllo IA non è attivo. Puoi comunque mandare l'articolo in revisione." | Normale finché il controllo non viene acceso: clicca "Manda in revisione". |
+| "Il controllo IA non è attivo e senza controllo non si può mandare in revisione. Avvisa l'amministratore." | Scrivi all'amministratore: il controllo automatico va riacceso. |
+| "Puoi mandare senza controllo solo quando il controllo automatico non risponde." | Clicca "Manda in revisione": il controllo parte da solo. |
+| "Non hai accettato nessuna correzione…" | Prima di "Applica accettate" clicca "Accetta" sulle correzioni che vuoi. |
+| "Impossibile applicare le correzioni." o "Impossibile salvare il risultato del controllo. Riprova." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
 | "Scrivi un titolo prima di mandare l'articolo in revisione." | Aggiungi il titolo, poi clicca di nuovo "Manda in revisione". |
 | "Scrivi almeno un titolo o un testo." | Il nuovo articolo è vuoto: scrivi qualcosa prima di "Salva bozza". |
 | "Non puoi più modificare questo articolo." o "Non puoi modificare questo articolo adesso." | L'articolo è già in revisione o pubblicato. Ricarica la pagina (F5) per vedere lo stato giusto. |
