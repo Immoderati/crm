@@ -90,7 +90,13 @@ function systemPrompt() {
   ].join("\n");
 }
 
-function userPrompt(p: PostText, rejected: { originale: string; proposta: string }[]) {
+export type AddedSource = { frase: string; url: string };
+
+function userPrompt(
+  p: PostText,
+  rejected: { originale: string; proposta: string }[],
+  added: AddedSource[],
+) {
   const parts = [
     "Controlla questo articolo.",
     "",
@@ -103,6 +109,13 @@ function userPrompt(p: PostText, rejected: { originale: string; proposta: string
       "",
       "L'autore ha già rifiutato queste correzioni: sono scelte volute, NON riproporle.",
       ...rejected.slice(0, 50).map((r) => `- "${r.originale}" → "${r.proposta}"`),
+    );
+  }
+  if (added.length) {
+    parts.push(
+      "",
+      "L'autore ha già aggiunto un link come fonte per queste affermazioni (lo trovi nel testo, tra parentesi dopo la frase): sono coperte, NON segnalarle di nuovo.",
+      ...added.slice(0, 50).map((a) => `- "${a.frase}" → ${a.url}`),
     );
   }
   return parts.join("\n");
@@ -180,7 +193,7 @@ function normalize(raw: unknown, p: PostText, rejected: { originale: string; pro
 }
 
 // Motivi di blocco che non dipendono dalle scelte dell'autore.
-function fixedReasons(p: PostText, gaps: AiSourceGap[]): AiReason[] {
+function fixedReasons(p: PostText): AiReason[] {
   const reasons: AiReason[] = [];
   const words = countWords(p.content);
   if (words < STANDARD.minParole) {
@@ -189,28 +202,31 @@ function fixedReasons(p: PostText, gaps: AiSourceGap[]): AiReason[] {
       text: `L'articolo è troppo corto: servono almeno ${STANDARD.minParole} parole nel testo (ora sono ${words}).`,
     });
   }
-  const blockingGaps = gaps.filter((g) => g.gravita === "bloccante").length;
-  if (STANDARD.fontiMancantiBloccanti && blockingGaps) {
-    reasons.push({
-      code: "sources",
-      text:
-        blockingGaps === 1
-          ? "Manca la fonte per 1 affermazione importante: aggiungila nel testo (un link, o chi lo dice)."
-          : `Mancano le fonti per ${blockingGaps} affermazioni importanti: aggiungile nel testo (un link, o chi lo dice).`,
-    });
-  }
   return reasons;
 }
 
 // Ricalcola il verdetto dopo le scelte dell'autore (accetta/rifiuta).
 export function evaluate(
-  check: Pick<AiCheck, "verdict" | "blocking_reasons" | "suggestions">,
+  check: Pick<AiCheck, "verdict" | "blocking_reasons" | "suggestions" | "source_gaps">,
   decisions: Record<string, AiDecision>,
 ): { verdict: AiVerdict; reasons: AiReason[] } {
   if (check.verdict === "unavailable" || check.verdict === "error") {
     return { verdict: check.verdict, reasons: check.blocking_reasons };
   }
-  const reasons = check.blocking_reasons.filter((r) => r.code !== "errors");
+  const reasons = check.blocking_reasons.filter((r) => r.code !== "errors" && r.code !== "sources");
+  // Una fonte mancante è risolta quando l'autore ci ha incollato un link.
+  const gaps = (check.source_gaps ?? []).filter(
+    (g) => g.gravita === "bloccante" && decisions[g.id] !== "source_added",
+  ).length;
+  if (STANDARD.fontiMancantiBloccanti && gaps) {
+    reasons.push({
+      code: "sources",
+      text:
+        gaps === 1
+          ? "Manca la fonte per 1 affermazione importante: incolla il link con \"Aggiungi link\", oppure scrivi nel testo chi lo dice."
+          : `Mancano le fonti per ${gaps} affermazioni importanti: incolla i link con "Aggiungi link", oppure scrivi nel testo chi lo dice.`,
+    });
+  }
   const open = check.suggestions.filter(
     (s) => s.gravita === "errore" && decisions[s.id] !== "rejected" && decisions[s.id] !== "applied",
   ).length;
@@ -226,13 +242,14 @@ export function evaluate(
   return { verdict: reasons.length ? "fail" : "pass", reasons };
 }
 
-export type NewCheck = Omit<AiCheck, "id" | "post_id" | "created_at" | "content_hash" | "decisions">;
+export type NewCheck = Omit<AiCheck, "id" | "post_id" | "created_at" | "content_hash" | "decisions" | "source_links">;
 
 // Esegue il controllo. Non lancia mai errori: in caso di problemi restituisce
 // un controllo "unavailable" o "error", così l'articolo non resta bloccato.
 export async function runCheck(
   p: PostText,
   rejected: { originale: string; proposta: string }[],
+  added: AddedSource[] = [],
 ): Promise<NewCheck> {
   const base = { model: "", summary: "", suggestions: [], source_gaps: [], error: "" };
   const length = p.title.length + p.excerpt.length + p.content.length;
@@ -262,13 +279,13 @@ export async function runCheck(
     const raw = await mistralJson(
       [
         { role: "system", content: systemPrompt() },
-        { role: "user", content: userPrompt(p, rejected) },
+        { role: "user", content: userPrompt(p, rejected, added) },
       ],
       "primo_filtro",
       SCHEMA as unknown as Record<string, unknown>,
     );
     const { summary, suggestions, gaps } = normalize(raw, p, rejected);
-    const draft = { verdict: "pass" as AiVerdict, blocking_reasons: fixedReasons(p, gaps), suggestions };
+    const draft = { verdict: "pass" as AiVerdict, blocking_reasons: fixedReasons(p), suggestions, source_gaps: gaps };
     const { verdict, reasons } = evaluate(draft, {});
     return {
       model: mistralModel(),
@@ -312,6 +329,75 @@ export function applySuggestions(p: PostText, accepted: AiSuggestion[]) {
     }
     if (campo === "titolo") out.title = text;
     else if (campo === "sommario") out.excerpt = text;
+    else out.content = text;
+  }
+  return { text: out, result };
+}
+
+// ---------------------------------------------------------------------------
+// Fonti aggiunte dall'autore ("Aggiungi link")
+// ---------------------------------------------------------------------------
+
+// Controlla il link incollato. Restituisce l'indirizzo pulito o un errore.
+export function cleanSourceUrl(raw: string): { url: string } | { error: string } {
+  let v = raw.trim().replace(/^<|>$/g, "");
+  if (!v) return { error: "vuoto" };
+  if (/\s/.test(v)) return { error: "Un link non può contenere spazi." };
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = `https://${v.replace(/^\/+/, "")}`;
+  let u: URL;
+  try {
+    u = new URL(v);
+  } catch {
+    return { error: "Non sembra un link. Copialo dalla barra degli indirizzi (inizia con https://)." };
+  }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return { error: "Il link deve iniziare con https:// o http://." };
+  if (!u.hostname.includes(".") || u.hostname.endsWith(".")) return { error: "Il link non ha un indirizzo valido (es. www.istat.it)." };
+  if (u.username || u.password) return { error: "Il link non deve contenere nome utente o password." };
+  // Le parentesi nel link confonderebbero "(fonte: …)" nel testo.
+  const url = u.href.replace(/\(/g, "%28").replace(/\)/g, "%29");
+  if (url.length > 2000) return { error: "Il link è troppo lungo." };
+  return { url };
+}
+
+export function cleanSourceLabel(raw: string) {
+  return raw.replace(/[()\[\]\n\r\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+}
+
+// Scrive "(fonte: etichetta, link)" subito dopo la frase segnalata,
+// prima del punto finale se la frase finisce con un punto.
+// Per il titolo il link non va nel titolo: va in fondo al testo.
+export function insertSourceLinks(
+  p: PostText,
+  items: { gap: AiSourceGap; url: string; label: string }[],
+) {
+  const out: PostText = { ...p };
+  const result: Record<string, "source_added" | "not_found"> = {};
+  for (const i of items.filter((x) => x.gap.campo === "titolo")) {
+    const line = `Fonte per il titolo ("${i.gap.frase}"): ${i.label ? `${i.label}, ` : ""}${i.url}`;
+    out.content = out.content ? `${out.content.replace(/\s+$/, "")}\n\n${line}` : line;
+    result[i.gap.id] = "source_added";
+  }
+  for (const campo of ["sommario", "testo"] as const) {
+    let text = fieldText(out, campo);
+    const found = items
+      .filter((i) => i.gap.campo === campo)
+      .map((i) => {
+        const g = i.gap;
+        const at = g.posizione >= 0 && text.slice(g.posizione, g.posizione + g.frase.length) === g.frase
+          ? g.posizione
+          : text.indexOf(g.frase);
+        return { ...i, at };
+      });
+    for (const i of found.filter((x) => x.at < 0)) result[i.gap.id] = "not_found";
+    // Dalla fine all'inizio, così le posizioni restano giuste.
+    for (const i of found.filter((x) => x.at >= 0).sort((a, b) => b.at - a.at)) {
+      let end = i.at + i.gap.frase.length;
+      while (end > i.at && /[.!?…;:,\s]/.test(text[end - 1])) end--;
+      const note = ` (fonte: ${i.label ? `${i.label}, ` : ""}${i.url})`;
+      text = text.slice(0, end) + note + text.slice(end);
+      result[i.gap.id] = "source_added";
+    }
+    if (campo === "sommario") out.excerpt = text;
     else out.content = text;
   }
   return { text: out, result };

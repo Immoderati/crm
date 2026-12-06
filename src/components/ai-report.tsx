@@ -1,5 +1,6 @@
-import { Bot, Check, FileSearch, RefreshCw, Send, Wand2, X } from "lucide-react";
-import { applyAccepted, checkWithAi, submitWithoutAi } from "@/app/articoli/actions";
+import { Bot, Check, CheckCircle2, FileSearch, RefreshCw, Send, Wand2, X } from "lucide-react";
+import { addSourceLinks, applyAccepted, checkWithAi, submitWithoutAi } from "@/app/articoli/actions";
+import { SourceLinkInput } from "@/components/source-link-input";
 import { Alert, Card, CardHeader, Pill, buttonClass } from "@/components/ui";
 import { formatDate } from "@/lib/posts";
 import { STANDARD } from "@/lib/ai/standards";
@@ -18,6 +19,7 @@ const DECISION_LABELS: Record<AiDecision, string> = {
   rejected: "Rifiutata dall'autore",
   applied: "Applicata",
   not_found: "Non applicata: il testo era cambiato",
+  source_added: "Fonte aggiunta",
 };
 
 // Riquadro "Primo filtro" sotto l'editor (autore) o sotto l'articolo (revisore).
@@ -58,7 +60,7 @@ export function AiReport({
         {check && (check.verdict === "pass" || check.verdict === "fail") && (
           <>
             {check.summary && <p className="text-sm text-muted-foreground">{check.summary}</p>}
-            <SourceGaps gaps={check.source_gaps} author={author} />
+            <SourceGaps check={check} author={author} />
             <Suggestions check={check} author={author && !stale} />
           </>
         )}
@@ -150,39 +152,65 @@ function Verdict({ check, author, stale }: { check: AiCheck | null; author: bool
   }
 }
 
-function SourceGaps({ gaps, author }: { gaps: AiSourceGap[]; author: boolean }) {
+function SourceGaps({ check, author }: { check: AiCheck; author: boolean }) {
+  const gaps = check.source_gaps ?? [];
   if (!gaps.length) return null;
+  const open = gaps.filter((g) => check.decisions[g.id] !== "source_added").length;
   return (
     <section className="flex flex-col gap-2">
       <h3 className="flex items-center gap-2 text-sm font-semibold">
         <FileSearch className="size-4" aria-hidden />
         {author ? "Fonti da aggiungere" : "Fonti segnalate"} ({gaps.length})
       </h3>
-      {author && (
+      {author && open > 0 && (
         <p className="text-sm text-muted-foreground">
-          Aggiungi tu la fonte nel testo: un link, oppure chi lo dice (es. &quot;secondo l&apos;Istat&quot;). L&apos;IA non inserisce fonti.
+          Incolla il link della fonte nella casella sotto la frase e clicca &quot;Aggiungi link&quot;: lo mettiamo noi nel testo, subito dopo la frase. In alternativa scrivi nel testo chi lo dice (es. &quot;secondo l&apos;Istat&quot;). L&apos;IA non inserisce mai fonti da sola.
         </p>
       )}
       <ul className="flex flex-col gap-2">
         {gaps.map((g) => (
-          <li key={g.id} className="rounded-md border px-3 py-2 text-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <Pill
-                className={cn(
-                  g.gravita === "bloccante" &&
-                    "border-red-200 bg-red-50 text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200",
-                )}
-              >
-                {g.gravita === "bloccante" ? "Obbligatoria" : "Consigliata"}
-              </Pill>
-              <span className="text-xs text-muted-foreground">{FIELD_LABELS[g.campo]}</span>
-            </div>
-            <p className="mt-1.5 font-serif italic">“{g.frase}”</p>
-            {g.motivo && <p className="mt-1 text-muted-foreground">{g.motivo}</p>}
-          </li>
+          <SourceGapRow key={g.id} g={g} check={check} author={author} />
         ))}
       </ul>
     </section>
+  );
+}
+
+function SourceGapRow({ g, check, author }: { g: AiSourceGap; check: AiCheck; author: boolean }) {
+  const added = check.decisions[g.id] === "source_added";
+  const link = check.source_links?.[g.id];
+  return (
+    <li className={cn("rounded-md border px-3 py-2 text-sm", added && "border-emerald-200 dark:border-emerald-900/60")}>
+      <div className="flex flex-wrap items-center gap-2">
+        {added ? (
+          <Pill className="border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+            <CheckCircle2 className="size-3" aria-hidden />
+            Fonte aggiunta
+          </Pill>
+        ) : (
+          <Pill
+            className={cn(
+              g.gravita === "bloccante" &&
+                "border-red-200 bg-red-50 text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200",
+            )}
+          >
+            {g.gravita === "bloccante" ? "Obbligatoria" : "Consigliata"}
+          </Pill>
+        )}
+        <span className="text-xs text-muted-foreground">{FIELD_LABELS[g.campo]}</span>
+      </div>
+      <p className="mt-1.5 font-serif italic">“{g.frase}”</p>
+      {!added && g.motivo && <p className="mt-1 text-muted-foreground">{g.motivo}</p>}
+      {added && link && (
+        <p className="mt-1 break-all text-muted-foreground">
+          Fonte dell&apos;autore:{" "}
+          <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" className="text-foreground underline underline-offset-2">
+            {link.label || link.url}
+          </a>
+        </p>
+      )}
+      {author && !added && <SourceLinkInput name={`src_${check.id}_${g.id}`} action={addSourceLinks} />}
+    </li>
   );
 }
 

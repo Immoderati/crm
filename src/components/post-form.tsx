@@ -1,6 +1,9 @@
+import { DictationField } from "@/components/dictation";
 import { Field, Input, Textarea } from "@/components/ui";
+import { mistralConfigured } from "@/lib/ai/mistral";
 
-// Campi di un articolo (titolo, sommario, testo). Il testo è semplice:
+// Campi di un articolo (titolo, sommario, testo). Si usa solo dalle pagine
+// (lato server): il pulsante "Detta" è attivo solo se c'è la chiave Mistral. Il testo è semplice:
 // le righe vuote separano i paragrafi, come nell'editor classico di WordPress.
 export function PostFields({
   title = "",
@@ -24,14 +27,13 @@ export function PostFields({
       <Field label="Sommario (facoltativo)" hint="Due righe che riassumono l'articolo.">
         <Textarea name="excerpt" defaultValue={excerpt} rows={2} />
       </Field>
-      <Field label="Testo" hint="Per un nuovo paragrafo lascia una riga vuota.">
-        <Textarea
-          name="content"
-          defaultValue={content}
-          rows={18}
-          className="min-h-80 font-serif text-[17px] leading-8 md:text-[17px]"
-        />
-      </Field>
+      <DictationField
+        name="content"
+        defaultValue={content}
+        enabled={mistralConfigured()}
+        rows={18}
+        className="min-h-80 font-serif text-[17px] leading-8 md:text-[17px]"
+      />
     </div>
   );
 }

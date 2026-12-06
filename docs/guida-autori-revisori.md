@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 6 dicembre 2026 (primo filtro automatico)
+Ultimo aggiornamento: 6 dicembre 2026 (dettatura con "Detta" e "Aggiungi link" per le fonti)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -138,6 +138,7 @@ Il percorso, in breve:
 3. Scrivi il "Titolo".
 4. Se vuoi, scrivi un "Sommario" (due righe che riassumono l'articolo).
 5. Scrivi il "Testo". Per andare a capo con un nuovo paragrafo lascia una riga vuota.
+   Se preferisci parlare invece di scrivere, usa "Detta" (capitolo 6.2.1).
 6. Clicca "Salva bozza" (in basso: il pulsante resta sempre visibile mentre scrivi).
 7. Compare un riquadro verde "Bozza salvata." L'articolo ora è una **Bozza**.
 
@@ -149,6 +150,38 @@ Puoi chiudere e tornare quando vuoi: l'articolo resta nell'elenco "I miei artico
 2. Clicca la riga dell'articolo.
 3. Cambia quello che vuoi.
 4. Clicca "Salva bozza" (in basso, accanto a "Manda in revisione"). **Ricordati di salvare**: se chiudi la pagina senza salvare, le modifiche si perdono.
+
+### 6.2.1 Autore: dettare il testo a voce ("Detta")
+
+Puoi parlare invece di scrivere: quello che dici diventa testo nel "Testo".
+Funziona su computer e su telefono, con Chrome, Firefox, Edge o Safari aggiornati.
+La registrazione serve solo a scrivere il testo: **non viene salvata**.
+
+1. Nel "Testo", clicca nel punto in cui vuoi aggiungere le parole. Se non
+   clicchi da nessuna parte, il testo va in fondo.
+2. Clicca "Detta" (sopra la casella "Testo", a destra).
+3. La prima volta il browser chiede il permesso di usare il microfono: clicca
+   "Consenti" (o "Permetti").
+4. Compare un pallino rosso e "Sto ascoltando…" con il tempo. Parla con calma.
+   Puoi dire anche la punteggiatura a voce, ma è meglio sistemarla dopo.
+5. Quando hai finito clicca "Fine". Ogni registrazione dura al massimo
+   **3 minuti**: allo scadere si ferma da sola (negli ultimi 30 secondi vedi
+   quanti secondi restano).
+6. Leggi "Sto scrivendo quello che hai detto…" e aspetta qualche secondo.
+7. Il testo compare nella casella e leggi "Testo aggiunto. Rileggilo e
+   correggilo, poi clicca "Salva bozza"…". **Rileggilo sempre**: la
+   trascrizione può sbagliare nomi e numeri.
+8. Non ti piace? Clicca "Togli il testo dettato" e la casella torna com'era.
+9. Vuoi continuare? Clicca di nuovo "Detta": puoi fare tutte le registrazioni
+   che vuoi, una dopo l'altra.
+10. Alla fine clicca "Salva bozza". Finché non salvi, il testo dettato non è registrato.
+
+Hai cambiato idea mentre registri? Clicca "Annulla": la registrazione viene
+buttata e il testo non cambia.
+
+Se il pulsante "Detta" è grigio, sotto la casella leggi il motivo: "La
+dettatura non è attiva." (va accesa dall'amministratore) oppure "Questo
+browser non permette la dettatura." (prova con un altro browser aggiornato).
 
 ### 6.3 Autore: mandare in revisione
 
@@ -203,13 +236,35 @@ I consigli di stile e di punteggiatura non fermano mai l'articolo.
    quel pezzo di testo, leggi "… non è stata applicata perché quel pezzo di
    testo è cambiato.": correggila tu a mano, se serve.
 
-**Aggiungere le fonti**
+**Aggiungere le fonti con "Aggiungi link"**
 
-1. Sotto "Fonti da aggiungere" leggi la frase segnalata e il tipo di fonte che serve.
-2. Nel "Testo", vicino a quella frase, scrivi tu la fonte: un link
-   (https://…) oppure chi lo dice (es. "secondo l'Istat", "lo ha detto il
-   sindaco in conferenza stampa"). L'IA non scrive fonti al posto tuo.
-3. Clicca "Salva bozza".
+Non serve cercare la frase nel testo: incolli il link direttamente sotto la
+segnalazione. L'IA non scrive mai fonti al posto tuo: contano solo i link che
+incolli tu.
+
+1. Sotto "Fonti da aggiungere" leggi la frase segnalata (es. "il 40% degli
+   italiani non legge libri") e il tipo di fonte che serve.
+2. Apri in un'altra scheda la pagina della fonte (es. il rapporto dell'Istat)
+   e copia l'indirizzo dalla barra in alto (inizia con https://).
+3. Torna sull'articolo e incolla l'indirizzo nella casella "Link della fonte",
+   sotto la frase.
+4. Se vuoi, scrivi in "Nome della fonte (facoltativo)" chi è la fonte (es.
+   "Istat, rapporto 2025").
+5. Clicca "Aggiungi link" (oppure premi Invio nella casella).
+6. Compare "Link aggiunto nel testo, subito dopo la frase." Nel "Testo",
+   dopo la frase, ora c'è per esempio "(fonte: Istat, https://www.istat.it/…)".
+   Nel riquadro la segnalazione diventa verde con la scritta "Fonte aggiunta".
+7. Hai più fonti da aggiungere? Puoi riempire tutte le caselle e cliccare
+   "Aggiungi link" una volta sola: vengono aggiunte tutte.
+8. Quando clicchi "Manda in revisione" il testo viene ricontrollato, e il
+   controllo vede i link che hai aggiunto.
+
+Se la frase segnalata è nel titolo, il link non va nel titolo: va in fondo al
+testo, nella riga "Fonte per il titolo (…)".
+
+Puoi anche scrivere tu la fonte nel "Testo", vicino alla frase: un link
+oppure chi lo dice (es. "secondo l'Istat", "lo ha detto il sindaco in
+conferenza stampa"). Poi clicca "Salva bozza".
 
 **Rifare il controllo**
 
@@ -257,8 +312,11 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
 2. Clicca la riga di un articolo e leggilo. Sotto il testo, nel riquadro
    "Primo filtro", vedi il risultato del controllo: le correzioni che l'autore
    ha applicato ("Applicata") o rifiutato ("Rifiutata dall'autore") e le fonti
-   consigliate che mancano ancora. Il filtro **non decide**: approvare o
-   rimandare resta una tua scelta.
+   segnalate. Quelle con l'etichetta verde "Fonte aggiunta" hanno il link
+   incollato dall'autore ("Fonte dell'autore: …"): cliccalo per aprire la
+   fonte e verificare che dica davvero quello che c'è scritto. Anche i link
+   nel testo dell'articolo sono cliccabili. Il filtro **non decide**:
+   approvare o rimandare resta una tua scelta.
 3. In fondo, nel riquadro "La tua revisione", scegli:
    - **Va bene così:** se vuoi scrivi una nota, poi clicca "Approva e pubblica". L'articolo diventa **Pubblicato** e compare "Articolo approvato e pubblicato."
    - **Serve qualche correzione:** scrivi nella casella "Nota per l'autore" cosa deve cambiare (chiaro e preciso), poi clicca "Rimanda all'autore". L'articolo torna **Bozza** all'autore, con la tua nota.
@@ -336,6 +394,18 @@ immagini è in arrivo: oggi il testo è semplice.
 | "Il controllo IA non è attivo e senza controllo non si può mandare in revisione. Avvisa l'amministratore." | Scrivi all'amministratore: il controllo automatico va riacceso. |
 | "Puoi mandare senza controllo solo quando il controllo automatico non risponde." | Clicca "Manda in revisione": il controllo parte da solo. |
 | "Non hai accettato nessuna correzione…" | Prima di "Applica accettate" clicca "Accetta" sulle correzioni che vuoi. |
+| "Il link per "…" non va bene: …" | Il link incollato non è un indirizzo web. Copialo di nuovo dalla barra degli indirizzi (deve iniziare con https://, senza spazi) e clicca "Aggiungi link". |
+| "Incolla il link nella casella "Link della fonte" sotto la frase, poi clicca "Aggiungi link"." | Hai cliccato "Aggiungi link" con la casella vuota: incolla prima il link. |
+| "Non trovo più la frase nel testo (forse l'hai cambiata)…" o "… frase non l'ho più trovata …" | Hai cambiato quella frase dopo il controllo. Scrivi tu il link nel testo, subito dopo la frase, oppure clicca "Controlla ora". |
+| "Impossibile aggiungere il link." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
+| "Il browser non ha il permesso di usare il microfono…" | Consenti il microfono: su computer clicca l'icona del lucchetto accanto all'indirizzo della pagina e attiva "Microfono"; su telefono apri le impostazioni del browser e consenti il microfono per questo sito. Poi clicca di nuovo "Detta". |
+| "Non trovo nessun microfono collegato." o "Il microfono è occupato da un'altra app…" | Collega un microfono (o le cuffie con microfono), oppure chiudi l'app che lo sta usando (es. una videochiamata), poi riprova. |
+| "Non ho sentito niente…" o "Non ho riconosciuto parole…" | Parla più vicino al microfono, in un posto silenzioso, e registra almeno qualche secondo. |
+| "La dettatura non è attiva…" o il pulsante "Detta" è grigio | Avvisa l'amministratore: la dettatura va accesa. Intanto puoi scrivere a mano. |
+| "Questo browser non riesce a registrare…", "Questo browser registra in un formato che non riusciamo a leggere…" o "Non riesco a leggere la registrazione di questo browser…" | Usa Chrome, Firefox, Edge o Safari aggiornati all'ultima versione. |
+| "La trascrizione ci ha messo troppo.", "Il servizio di trascrizione …" o "Connessione assente o troppo lenta…" | Controlla la connessione, aspetta un minuto e riprova. Registra pezzi più brevi. Se non va ancora, avvisa l'amministratore. |
+| "La registrazione è troppo grande…" | Registra pezzi più brevi (uno dopo l'altro) e riprova. |
+| "La sessione è scaduta: ricarica la pagina e accedi di nuovo." | Prima copia da parte il testo che non hai salvato. Poi ricarica la pagina (F5) e rientra. |
 | "Impossibile applicare le correzioni." o "Impossibile salvare il risultato del controllo. Riprova." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
 | "Scrivi un titolo prima di mandare l'articolo in revisione." | Aggiungi il titolo, poi clicca di nuovo "Manda in revisione". |
 | "Scrivi almeno un titolo o un testo." | Il nuovo articolo è vuoto: scrivi qualcosa prima di "Salva bozza". |

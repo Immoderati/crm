@@ -20,6 +20,7 @@ import {
 } from "@/components/app-shell";
 import { AiReport } from "@/components/ai-report";
 import { FormPending } from "@/components/form-pending";
+import { Linkified } from "@/components/linkified";
 import { PostFields } from "@/components/post-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Avatar, Card, CardHeader, Field, Textarea, buttonClass } from "@/components/ui";
@@ -207,7 +208,7 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
                     </p>
                   )}
                   <div className="whitespace-pre-wrap font-serif text-[17px] leading-8">
-                    {post.content || "(testo vuoto)"}
+                    {post.content ? <Linkified text={post.content} /> : "(testo vuoto)"}
                   </div>
                 </article>
               </Card>
