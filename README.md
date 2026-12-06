@@ -2,6 +2,9 @@
 
 Gestionale di Immoderati: contatti e archivio dei contenuti del vecchio sito WordPress.
 
+> Per capire il progetto parti da [`docs/brain/`](docs/brain/README.md): architettura,
+> dati, IA, deploy, convenzioni e decisioni, sempre aggiornati.
+
 ## Stack
 
 - **Frontend e server**: Next.js 16 (App Router, TypeScript, Tailwind) su Vercel.

@@ -1,0 +1,36 @@
+# Registro delle decisioni
+
+Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
+
+- **2026-12-06** Stack Next.js su Vercel + Supabase, nessun backend separato (né
+  Rust): la logica sta in Server Actions e database. SiteGround resta inutilizzato.
+- **2026-12-06** Schema compatibile WordPress con ID e slug originali: il vecchio
+  archivio si importa senza trasformazioni. Dati nuovi in tabelle nuove.
+- **2026-12-06** Repository reso **pubblico**: Vercel Hobby non collega repository
+  privati di un'organizzazione. Conseguenza: niente segreti nel codice, mai.
+- **2026-12-06** Regole nel database (RLS, trigger, RPC `security invoker`), non
+  solo nell'app: chiunque usi le API con la chiave pubblica trova gli stessi limiti.
+- **2026-12-06** Stati degli articoli = stati WordPress (`draft`, `pending`,
+  `publish`); note del revisore in `post_reviews`.
+- **2026-12-06** Migrazioni nel build di produzione (`scripts/migrate.mjs`) al
+  posto dell'azione GitHub con `supabase db push`: un segreto in meno da gestire
+  e il deploy si ferma se la migrazione fallisce.
+- **2026-12-06** Merge con **"Rebase and merge"**, rami senza commit di merge. Non
+  proporre mai "Squash and merge".
+- **2026-12-06** IA con **Mistral** (non Claude), scelta di Saul. L'IA non
+  aggiunge mai fonti e non cambia il testo senza l'ok dell'autore; decide il revisore.
+- **2026-12-06** Se l'IA è spenta o non risponde l'articolo può partire lo stesso
+  (`inviaSeIaNonDisponibile`): la redazione non si blocca per un servizio esterno.
+- **2026-12-06** "Aggiungi link" sotto ogni fonte mancante: l'autore incolla il
+  link lì, senza cercare il punto nel testo.
+- **2026-12-06** Linea editoriale a versioni solo aggiunte; per l'autore solo
+  avvisi, serve soprattutto alla revisione assistita del revisore.
+- **2026-12-06** Invio in revisione solo da `submit_post` (trigger
+  `posts_submit_guard`): niente scorciatoie scrivendo sulla tabella.
+- **2026-12-06** Account **solo su invito** (48 ore, uso singolo, ruolo scelto
+  dall'admin, solo hash nel database). **Niente Resend né email**: l'SMTP
+  predefinito di Supabase non raggiunge persone esterne e un SMTP proprio
+  richiede un fornitore e un dominio verificato.
+- **2026-12-06** Archivio Hostinger rimandato: si va avanti con la nuova piattaforma.
+- **2026-12-06** Brain in `docs/brain/`: letto a inizio lavoro e aggiornato in
+  ogni PR, per non ristudiare il codice da zero a ogni thread.
