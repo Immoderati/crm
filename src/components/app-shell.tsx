@@ -10,6 +10,7 @@ import {
   LogOut,
   ScrollText,
   UserRound,
+  Gauge,
   UsersRound,
 } from "lucide-react";
 import { signOut } from "@/app/login/actions";
@@ -27,7 +28,7 @@ import { MobileNav } from "./mobile-nav";
 import { Toaster } from "./public/share";
 import { Alert, Avatar, EmptyState } from "./ui";
 
-export type NavKey = "articoli" | "revisione" | "linea" | "contatti" | "utenti" | "profilo" | "sito";
+export type NavKey = "articoli" | "revisione" | "linea" | "contatti" | "utenti" | "consumi" | "profilo" | "sito";
 
 type NavItem = {
   key: NavKey;
@@ -88,7 +89,10 @@ export async function AppShell({
   // Il sito pubblico (articoli pubblicati, per i lettori) è sulla pagina iniziale.
   work.push({ key: "sito", href: "/", label: "Sito pubblico", icon: <Globe /> });
   const admin: NavItem[] = isAdmin(user)
-    ? [{ key: "utenti", href: "/utenti", label: "Utenti", icon: <UsersRound /> }]
+    ? [
+        { key: "utenti", href: "/utenti", label: "Utenti", icon: <UsersRound /> },
+        { key: "consumi", href: "/consumi-ia", label: "Consumi IA", icon: <Gauge /> },
+      ]
     : [];
 
   const sidebar = (

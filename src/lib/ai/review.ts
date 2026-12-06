@@ -7,7 +7,7 @@ import {
   guidelinesPrompt,
   normalizeFindings,
 } from "./guidelines";
-import { MistralError, mistralConfigured, mistralJson, mistralModel } from "./mistral";
+import { MistralError, mistralConfigured, mistralJson, mistralReviewModel, type UsageMeter } from "./mistral";
 import { STANDARD } from "./standards";
 import type { AiField, AiReview, AiToVerify, AiWeakSource, Guidelines } from "./types";
 
@@ -111,9 +111,8 @@ const field = (v: unknown) => FIELDS.find((f) => f === v) as AiField | undefined
 
 export type NewReview = Omit<AiReview, "id" | "post_id" | "created_by" | "created_at" | "content_hash">;
 
-// Esegue la revisione assistita. Non lancia mai errori.
-export async function runAssistedReview(p: PostText, guidelines: Guidelines | null): Promise<NewReview> {
-  const base: NewReview = {
+function reviewBase(guidelines: Guidelines | null): NewReview {
+  return {
     guidelines_version_id: guidelines?.id ?? null,
     status: "ok",
     model: "",
@@ -123,6 +122,12 @@ export async function runAssistedReview(p: PostText, guidelines: Guidelines | nu
     weak_sources: [],
     error: "",
   };
+}
+
+// I casi in cui la revisione si decide senza chiamare l'IA. null = serve l'IA
+// (e solo allora si conta un consumo).
+export function reviewPrecheck(p: PostText, guidelines: Guidelines | null): NewReview | null {
+  const base = reviewBase(guidelines);
   if (!mistralConfigured()) {
     return { ...base, status: "unavailable", error: "MISTRAL_API_KEY mancante" };
   }
@@ -130,6 +135,18 @@ export async function runAssistedReview(p: PostText, guidelines: Guidelines | nu
   if (length > STANDARD.maxCaratteri) {
     return { ...base, status: "error", error: "L'articolo è troppo lungo per la revisione assistita." };
   }
+  return null;
+}
+
+// Esegue la revisione assistita. Non lancia mai errori.
+export async function runAssistedReview(
+  p: PostText,
+  guidelines: Guidelines | null,
+  meter?: UsageMeter,
+): Promise<NewReview> {
+  const early = reviewPrecheck(p, guidelines);
+  if (early) return early;
+  const base = reviewBase(guidelines);
 
   try {
     const raw = (await mistralJson(
@@ -139,6 +156,7 @@ export async function runAssistedReview(p: PostText, guidelines: Guidelines | nu
       ],
       "revisione_assistita",
       schema(Boolean(guidelines)) as unknown as Record<string, unknown>,
+      { onUsage: meter, model: mistralReviewModel() },
     )) as Record<string, unknown> | null;
 
     const to_verify: AiToVerify[] = [];
@@ -168,7 +186,7 @@ export async function runAssistedReview(p: PostText, guidelines: Guidelines | nu
 
     return {
       ...base,
-      model: mistralModel(),
+      model: mistralReviewModel(),
       summary: str(raw?.sintesi).slice(0, 800),
       violations: guidelines
         ? normalizeFindings(raw?.violazioni, (c) => fieldText(p, c), guidelines, STANDARD.maxRilievi)
@@ -179,6 +197,6 @@ export async function runAssistedReview(p: PostText, guidelines: Guidelines | nu
   } catch (e) {
     const err = e instanceof MistralError ? e : new MistralError("Errore imprevisto.", String(e));
     console.error("[revisione-assistita]", err.message, err.detail);
-    return { ...base, model: mistralModel(), status: "error", error: `${err.message} ${err.detail}`.slice(0, 1000) };
+    return { ...base, model: mistralReviewModel(), status: "error", error: `${err.message} ${err.detail}`.slice(0, 1000) };
   }
 }

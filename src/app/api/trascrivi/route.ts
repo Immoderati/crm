@@ -1,5 +1,6 @@
 import { MistralError, mistralConfigured, mistralTranscribe } from "@/lib/ai/mistral";
 import { createClient } from "@/lib/supabase/server";
+import { startUsage } from "@/lib/ai/usage";
 
 // Dettatura: riceve un pezzo di registrazione dal browser e restituisce il
 // testo. L'audio non viene salvato: va solo a Mistral e poi si butta.
@@ -56,12 +57,18 @@ export async function POST(request: Request) {
   const ext = TYPES[type];
   if (!ext) return fail(415, "Questo browser registra in un formato che non riusciamo a leggere. Prova con Chrome, Firefox o Safari aggiornati.");
 
+  // Limiti di consumo: minuti di dettatura al giorno e tetto mensile.
+  const gate = await startUsage(userId, "dettatura");
+  if (!gate.ok) return fail(429, gate.message);
+
   try {
-    const text = await mistralTranscribe(file, `dettatura.${ext}`);
+    const text = await mistralTranscribe(file, `dettatura.${ext}`, { onUsage: gate.ticket.meter });
+    await gate.ticket.finish(true);
     return Response.json({ text });
   } catch (e) {
     const err = e instanceof MistralError ? e : new MistralError("Errore imprevisto.", String(e));
     console.error("[dettatura]", err.message, err.detail);
+    await gate.ticket.finish(false, `${err.message} ${err.detail}`);
     return fail(502, `${err.message} Riprova tra un minuto.`);
   }
 }

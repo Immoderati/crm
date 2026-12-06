@@ -144,7 +144,17 @@ function Verdict({ check, author, stale }: { check: AiCheck | null; author: bool
           {staleNote}
         </>
       );
-    case "unavailable":
+    case "unavailable": {
+      const limit = check.blocking_reasons.find((r) => r.code === "limit")?.text;
+      if (limit) {
+        return (
+          <Alert tone="warning" title="Controllo IA non fatto: limite di consumo">
+            {author
+              ? `${limit} Puoi mandare l'articolo in revisione lo stesso: il revisore vedrà che non è stato controllato.`
+              : "L'articolo è stato mandato senza controllo automatico: era stato raggiunto un limite di consumo dell'IA."}
+          </Alert>
+        );
+      }
       return (
         <Alert tone="warning" title="Controllo IA non attivo">
           {author
@@ -154,6 +164,7 @@ function Verdict({ check, author, stale }: { check: AiCheck | null; author: bool
             : "L'articolo è stato mandato senza controllo automatico (il controllo non era attivo)."}
         </Alert>
       );
+    }
     default:
       return (
         <Alert tone="warning" title="Il controllo automatico non ha risposto">

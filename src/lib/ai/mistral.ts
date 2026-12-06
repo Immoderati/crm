@@ -10,6 +10,15 @@ export function mistralModel() {
   return process.env.MISTRAL_MODEL?.trim() || DEFAULT_MODEL;
 }
 
+// Modello della revisione assistita (revisore): più potente di quello del
+// primo filtro, perché deve ragionare su linea editoriale e fonti. Costa di
+// più: il registro dei consumi lo conta al suo prezzo (ai_model_prices).
+const DEFAULT_REVIEW_MODEL = "mistral-large-latest";
+
+export function mistralReviewModel() {
+  return process.env.MISTRAL_REVIEW_MODEL?.trim() || DEFAULT_REVIEW_MODEL;
+}
+
 export function mistralConfigured() {
   return Boolean(process.env.MISTRAL_API_KEY?.trim());
 }
@@ -24,12 +33,35 @@ export class MistralError extends Error {
 
 type Message = { role: "system" | "user"; content: string };
 
+// Consumo di una chiamata, letto dal campo "usage" della risposta di Mistral.
+// Serve al registro dei consumi (src/lib/ai/usage.ts).
+export type AiUsage = { model: string; inputTokens: number; outputTokens: number; audioSeconds: number };
+export type UsageMeter = (usage: AiUsage) => void;
+
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
+
+export function parseUsage(data: unknown, model: string, fallbackAudioSeconds = 0): AiUsage {
+  const u = (data as { usage?: Record<string, unknown> } | null)?.usage ?? {};
+  const audio = num(u.prompt_audio_seconds);
+  return {
+    model,
+    inputTokens: Math.round(num(u.prompt_tokens)),
+    outputTokens: Math.round(num(u.completion_tokens)),
+    audioSeconds: audio || fallbackAudioSeconds,
+  };
+}
+
 // Chiede a Mistral una risposta JSON che rispetta lo schema dato.
 export async function mistralJson(
   messages: Message[],
   schemaName: string,
   schema: Record<string, unknown>,
-  { timeoutMs = 50_000, maxTokens = 8_000 } = {},
+  {
+    timeoutMs = 50_000,
+    maxTokens = 8_000,
+    onUsage,
+    model = mistralModel(),
+  }: { timeoutMs?: number; maxTokens?: number; onUsage?: UsageMeter; model?: string } = {},
 ): Promise<unknown> {
   const key = process.env.MISTRAL_API_KEY?.trim();
   if (!key) throw new MistralError("Il controllo IA non è attivo.", "MISTRAL_API_KEY mancante");
@@ -44,7 +76,7 @@ export async function mistralJson(
         Authorization: `Bearer ${key}`,
       },
       body: JSON.stringify({
-        model: mistralModel(),
+        model,
         messages,
         temperature: 0.1,
         max_tokens: maxTokens,
@@ -78,6 +110,8 @@ export async function mistralJson(
   const data = (await res.json().catch(() => null)) as {
     choices?: { message?: { content?: unknown }; finish_reason?: string }[];
   } | null;
+  // I token sono spesi anche se poi la risposta non è valida: si contano subito.
+  onUsage?.(parseUsage(data, model));
   const choice = data?.choices?.[0];
   const content = choice?.message?.content;
   if (typeof content !== "string") {
@@ -108,7 +142,11 @@ export function mistralSttModel() {
 export async function mistralTranscribe(
   audio: Blob,
   fileName: string,
-  { language = "it", timeoutMs = 50_000 } = {},
+  {
+    language = "it",
+    timeoutMs = 50_000,
+    onUsage,
+  }: { language?: string; timeoutMs?: number; onUsage?: UsageMeter } = {},
 ): Promise<string> {
   const key = process.env.MISTRAL_API_KEY?.trim();
   if (!key) throw new MistralError("La dettatura non è attiva.", "MISTRAL_API_KEY mancante");
@@ -149,6 +187,9 @@ export async function mistralTranscribe(
   }
 
   const data = (await res.json().catch(() => null)) as { text?: unknown } | null;
+  // Se Mistral non dice quanti secondi di audio ha letto, si stima dalla
+  // dimensione (circa 4 KB al secondo, come una registrazione compressa del browser).
+  onUsage?.(parseUsage(data, mistralSttModel(), Math.ceil(audio.size / 4_000)));
   if (typeof data?.text !== "string") {
     throw new MistralError("Il servizio di trascrizione ha dato una risposta vuota.", JSON.stringify(data).slice(0, 300));
   }

@@ -24,6 +24,13 @@ Togli una riga quando è risolta (nella stessa PR).
 - **Tipi del database**: lo script `npm run db:types` scrive
   `src/lib/supabase/database.types.ts`, che non esiste ancora; il codice usa tipi scritti a mano.
 
+- **Modello del primo filtro**: `mistral-medium-latest` (Medium 3.5) risulta
+  deprecato da Mistral dal 31/10/2026 e costa più di Mistral Large. Verificare
+  su console Mistral a cosa punta oggi l'alias e valutare `MISTRAL_MODEL` =
+  Large anche per il primo filtro. Non verificato con una chiamata vera.
+- **Consumi IA, pezzi mancanti**: l'autore non vede quanto gli resta oggi
+  (lo scopre solo al limite); nessun avviso all'admin vicino al tetto (si vede
+  solo in "Consumi IA"); i prezzi vanno aggiornati a mano se Mistral li cambia.
 - **TypeScript 7**: passare quando `typescript-eslint` lo supporta (atteso
   con TypeScript 7.1 e la sua nuova API). Allora togliere la regola `ignore`
   di `typescript` in `.github/dependabot.yml` e la tilde `~6.0.3` in `package.json`.

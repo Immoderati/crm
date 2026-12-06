@@ -13,13 +13,16 @@ import {
   contentHash,
   evaluate,
   insertSourceLinks,
+  limitedCheck,
+  precheck,
   runCheck,
   type AddedSource,
   type PostText,
 } from "@/lib/ai/check";
 import { loadActiveGuidelines } from "@/lib/ai/guidelines";
 import { mistralConfigured } from "@/lib/ai/mistral";
-import { runAssistedReview } from "@/lib/ai/review";
+import { reviewPrecheck, runAssistedReview } from "@/lib/ai/review";
+import { startUsage } from "@/lib/ai/usage";
 import { STANDARD } from "@/lib/ai/standards";
 import {
   AI_CHECK_COLUMNS,
@@ -185,11 +188,25 @@ function addedSources(checks: AiCheck[]): AddedSource[] {
 
 async function newCheck(supabase: Db, writer: Writer, id: number, post: PostText, checks: AiCheck[]) {
   const guidelines = await loadActiveGuidelines(supabase);
-  const result = await runCheck(post, rejectedPairs(checks), addedSources(checks), guidelines);
   const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub ?? null;
+  // Prima di chiamare l'IA si controllano i limiti di consumo: se sono
+  // raggiunti il controllo vale come "IA non disponibile", con il motivo.
+  let result = precheck(post, guidelines);
+  if (!result) {
+    const gate = userId
+      ? await startUsage(userId, "controllo", id)
+      : ({ ok: false, message: "La sessione è scaduta: accedi di nuovo." } as const);
+    if (!gate.ok) {
+      result = limitedCheck(gate.message, guidelines);
+    } else {
+      result = await runCheck(post, rejectedPairs(checks), addedSources(checks), guidelines, gate.ticket.meter);
+      await gate.ticket.finish(result.verdict !== "error", result.verdict === "error" ? result.error : "");
+    }
+  }
   const { data, error } = await writer
     .from("post_ai_checks")
-    .insert({ post_id: id, created_by: claims?.claims?.sub ?? null, ...result })
+    .insert({ post_id: id, created_by: userId, ...result })
     .select(AI_CHECK_COLUMNS)
     .single();
   if (error) {
@@ -238,6 +255,11 @@ async function prepareCheck(formData: FormData, { forceNew }: { forceNew: boolea
   return { id, supabase, check: current };
 }
 
+// Il motivo, se il controllo non è partito per un limite di consumo.
+function limitReason(check: AiCheck) {
+  return check.blocking_reasons.find((r) => r.code === "limit")?.text ?? null;
+}
+
 async function submit(supabase: Db, id: number, message: string) {
   const { error } = await supabase.rpc("submit_post", { p_post_id: id });
   if (error) go(`/articoli/${id}`, { error: dbMessage(error, "Impossibile mandare in revisione.") });
@@ -250,7 +272,12 @@ export async function checkWithAi(formData: FormData) {
   if (check.verdict === "pass") go(`/articoli/${id}`, { message: "Controllo superato: puoi mandare l'articolo in revisione." });
   if (check.verdict === "fail") go(`/articoli/${id}`, { error: FAIL_MESSAGE });
   if (check.verdict === "unavailable") {
-    go(`/articoli/${id}`, { error: "Il controllo IA non è attivo. Puoi comunque mandare l'articolo in revisione." });
+    const limit = limitReason(check);
+    go(`/articoli/${id}`, {
+      error: limit
+        ? `${limit} Puoi comunque mandare l'articolo in revisione: il revisore vedrà che non è stato controllato.`
+        : "Il controllo IA non è attivo. Puoi comunque mandare l'articolo in revisione.",
+    });
   }
   go(`/articoli/${id}`, { error: ERROR_MESSAGE });
 }
@@ -266,7 +293,13 @@ export async function submitForReview(formData: FormData) {
       if (!STANDARD.inviaSeIaNonDisponibile) {
         go(`/articoli/${id}`, { error: "Il controllo IA non è attivo e senza controllo non si può mandare in revisione. Avvisa l'amministratore." });
       }
-      return submit(supabase, id, "Articolo mandato in revisione. Il controllo IA non è attivo: il revisore lo vedrà.");
+      return submit(
+        supabase,
+        id,
+        limitReason(check)
+          ? "Articolo mandato in revisione senza controllo IA (limite di consumo raggiunto): il revisore lo vedrà."
+          : "Articolo mandato in revisione. Il controllo IA non è attivo: il revisore lo vedrà.",
+      );
     default:
       go(`/articoli/${id}`, { error: ERROR_MESSAGE });
   }
@@ -476,7 +509,14 @@ export async function assistedReview(formData: FormData) {
   }
 
   const guidelines = await loadActiveGuidelines(supabase);
-  const result = await runAssistedReview(post as PostText, guidelines);
+  let result = reviewPrecheck(post as PostText, guidelines);
+  if (!result) {
+    // Limiti di consumo: se sono raggiunti la revisione non parte.
+    const gate = await startUsage(user.id, "revisione", id);
+    if (!gate.ok) go(back, { error: gate.message });
+    result = await runAssistedReview(post as PostText, guidelines, gate.ticket.meter);
+    await gate.ticket.finish(result.status !== "error", result.status === "error" ? result.error : "");
+  }
   const { data, error } = await supabase
     .from("post_ai_reviews")
     .insert({ post_id: id, ...result })

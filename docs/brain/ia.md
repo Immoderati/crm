@@ -11,7 +11,8 @@ sempre il revisore umano.
 | File | Cosa fa |
 | --- | --- |
 | `src/lib/ai/standards.ts` | **Le regole del gioco**: soglie (`STANDARD`) e regole del prompt (`REGOLE_ORTOGRAFIA`, `REGOLE_FONTI`). Per cambiare quando un articolo passa, si cambia qui |
-| `src/lib/ai/mistral.ts` | `mistralJson` (chat con `response_format` JSON schema rigido, temperature 0.1, timeout 50 s) e `mistralTranscribe` (audio) |
+| `src/lib/ai/mistral.ts` | `mistralJson` (chat con `response_format` JSON schema rigido, temperature 0.1, timeout 50 s, opzioni `model` e `onUsage`) e `mistralTranscribe` (audio); `parseUsage` legge il campo `usage` della risposta; `mistralModel` / `mistralReviewModel` / `mistralSttModel` |
+| `src/lib/ai/usage.ts` | Registro dei consumi e limiti: `startUsage` (chiede al database se si può, apre la riga) e il `ticket` con `meter` (somma i token) e `finish` |
 | `src/lib/ai/check.ts` | Primo filtro: prompt, `runCheck` (non lancia mai: in caso di problemi restituisce `unavailable` o `error`), `evaluate` (ricalcola il verdetto dalle scelte dell'autore), `applySuggestions`, `insertSourceLinks` |
 | `src/lib/ai/review.ts` | Revisione assistita del revisore: `runAssistedReview` |
 | `src/lib/ai/guidelines.ts` | Carica la linea editoriale attiva e la mette nel messaggio di sistema (prima parte stabile del prompt, utile per la cache) |
@@ -41,7 +42,9 @@ non risponde (il revisore lo vede), linea editoriale max 20.000 caratteri.
 
 ## Revisione assistita (revisore)
 
-Solo su articoli `pending` di altri. Salvata in `post_ai_reviews` con
+Usa un **modello più potente** del primo filtro (`MISTRAL_REVIEW_MODEL`,
+predefinito `mistral-large-latest`; richiesta di Saul): deve ragionare su linea
+editoriale e fonti. Solo su articoli `pending` di altri. Salvata in `post_ai_reviews` con
 `guidelines_version_id`: violazioni della linea editoriale con citazione esatta
 della regola, punti da verificare, fonti deboli. È solo un aiuto.
 
@@ -51,11 +54,50 @@ della regola, punti da verificare, fonti deboli. È solo un aiuto.
 Vercel 4,5 MB), max 3 minuti per registrazione, lingua `it`. L'audio non viene
 salvato. Modello `voxtral-mini-transcribe-3`.
 
+## Consumi e limiti
+
+Per evitare sorprese di spesa ogni chiamata a Mistral passa da
+`src/lib/ai/usage.ts` e dal database (migrazione `20261206220000_ai_usage_limits.sql`,
+tabelle in [dati.md](dati.md#consumi-ia)):
+
+1. **Prima** della chiamata `startUsage(utente, funzione, articolo)` chiama
+   `ai_usage_start` (solo `service_role`, quindi serve `SUPABASE_SECRET_KEY`).
+   Il database controlla, sotto un lock, il **tetto mensile** della redazione
+   (euro stimati, mese all'ora di Roma) e il **limite giornaliero della
+   persona** per quella funzione (controlli, revisioni assistite, minuti di
+   dettatura). Se un limite è raggiunto restituisce il messaggio in italiano e
+   registra la richiesta come `blocked`; altrimenti apre una riga `started`.
+2. La chiamata passa `onUsage: ticket.meter`; i token si contano appena arriva
+   la risposta, anche se poi non è valida.
+3. **Dopo**, `ticket.finish(ok)` chiama `ai_usage_finish`: il database calcola il
+   costo con il prezzo del **modello usato** (`ai_model_prices`, riga `*` per
+   gli altri, volutamente cara).
+
+I casi decisi senza IA (chiave mancante, testo troppo lungo: `precheck`,
+`reviewPrecheck`) non consumano niente e non passano dai limiti. Se il
+database non risponde o manca la chiave segreta l'IA **non parte** (meglio
+ferma che senza conto).
+
+Cosa vede chi ha raggiunto un limite:
+
+- **primo filtro**: il controllo si salva come `unavailable` con motivo
+  `code: "limit"` (`limitedCheck`); l'autore legge il motivo e **può mandare
+  lo stesso**, il revisore vede "Controllo IA non fatto: limite di consumo";
+- **revisione assistita**: non parte, il revisore legge il motivo;
+- **dettatura**: risposta 429 con il motivo, mostrato sotto "Detta".
+
+Limiti e prezzi li cambia l'admin in **Consumi IA** (`/consumi-ia`), che mostra
+anche spesa del mese, per persona e ultimi 50 usi (`admin_ai_usage_report`).
+Prezzi iniziali dal listino Mistral di dicembre 2026, dollari usati come euro.
+I costi sono **stime**: la fattura vera è nella console Mistral.
+
 ## Variabili
 
 `MISTRAL_API_KEY` (senza: filtro "non attivo", dettatura spenta, l'invio funziona
-lo stesso), `MISTRAL_MODEL` (predefinito `mistral-medium-latest`),
-`MISTRAL_STT_MODEL`. Vedi [deploy.md](deploy.md#variabili-dambiente).
+lo stesso), `MISTRAL_MODEL` (primo filtro, predefinito `mistral-medium-latest`),
+`MISTRAL_REVIEW_MODEL` (revisione assistita, predefinito `mistral-large-latest`),
+`MISTRAL_STT_MODEL`. Se cambi modello, aggiungi il suo prezzo in "Consumi IA",
+altrimenti vale quello di "Altri modelli". Vedi [deploy.md](deploy.md#variabili-dambiente).
 
 Se cambi cosa vede l'autore o il revisore, aggiorna anche la guida utenti
 (capitoli 6.4 e 6.7 di `docs/guida-autori-revisori.md`).

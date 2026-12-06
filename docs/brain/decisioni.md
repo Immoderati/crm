@@ -68,3 +68,19 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   Nessuna analisi del traffico per ora (bastano Search Console e Bing). Vecchi
   URL WordPress: regole fisse nel proxy + ricerca per slug, 404 veri invece di
   mandare al login. Scelte di Claude, non confermate da Saul.
+- **2026-12-06** Consumi e limiti dell'IA (chiesti da Saul tramite il
+  coordinatore): registro `ai_usage` scritto solo dal server, limiti
+  giornalieri **per numero** (controlli, revisioni) e **per minuti**
+  (dettatura), più un **tetto mensile in euro** per tutta la redazione. Valori
+  iniziali: 40 controlli, 20 revisioni, 30 minuti al giorno, 20 € al mese.
+  Primo filtro bloccato da un limite = "IA non disponibile": l'autore **può
+  mandare lo stesso** (il revisore lo vede), per non fermare la redazione;
+  revisione assistita e dettatura invece non partono. Se non si può contare il
+  consumo l'IA non parte. Prezzi per modello stimati per eccesso (dollari
+  usati come euro). Scelte di Claude, non confermate da Saul.
+- **2026-12-06** La revisione assistita usa un **modello più potente**
+  (richiesta di Saul): `mistral-large-latest` (Mistral Large, a dicembre 2026
+  Large 4 a 0,70/2,10 $ per milione di token secondo fonti terze). Mistral
+  Medium 3.5 (alias `mistral-medium-latest`, usato dal primo filtro) costa di
+  più (1,50/7,50 $) ed è indicato da Mistral come deprecato dal 31/10/2026 in
+  favore di Large 4: da rivalutare anche per il primo filtro (vedi [aperto](aperto.md)).
