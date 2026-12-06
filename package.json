@@ -7,7 +7,13 @@
     "build": "node scripts/migrate.mjs && next build",
     "start": "next start",
     "lint": "eslint",
-    "db:types": "supabase gen types typescript --project-id vgqjafwtuwfybpspwypw > src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --project-id vgqjafwtuwfybpspwypw > src/lib/supabase/database.types.ts",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "test:db:start": "docker run -d --rm --name immoderati-test-db -p 54329:5432 -e POSTGRES_PASSWORD=postgres postgres:17",
+    "test:db:stop": "docker stop immoderati-test-db"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -23,13 +29,15 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

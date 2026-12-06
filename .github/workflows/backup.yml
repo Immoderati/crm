@@ -1,0 +1,78 @@
+# Backup notturno del database live (Supabase, piano Free: Supabase non fa
+# backup per noi). Il backup è CIFRATO prima di lasciare la macchina, perché
+# il repository è pubblico e gli artifact di GitHub li può scaricare chiunque
+# abbia un account. Guida completa: docs/backup-e-ripristino.md
+#
+# Segreti richiesti (GitHub → Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL     stringa del Session pooler (Supabase → Connect), con password
+#   BACKUP_PASSPHRASE   frase lunga per cifrare i backup (conservala fuori da GitHub)
+# Senza i segreti il job finisce con un avviso e non fa niente.
+name: Backup database
+
+on:
+  schedule:
+    - cron: "23 2 * * *" # ogni notte alle 02:23 UTC (03:23 o 04:23 in Italia)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Controlla i segreti
+        id: cfg
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Backup non configurato: mancano SUPABASE_DB_URL e/o BACKUP_PASSPHRASE (vedi docs/backup-e-ripristino.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: supabase/setup-cli@v1
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          version: 3.5.0
+
+      - name: Esporta ruoli, schema e dati
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
+          # Controllo minimo: i file non sono vuoti e c'è la tabella degli articoli.
+          for f in roles schema data; do test -s "backup/$f.sql"; done
+          grep -q 'public.posts' backup/schema.sql
+          ls -la backup
+
+      - name: Comprimi e cifra
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          name="immoderati-db-$(date -u +%Y%m%d-%H%M)"
+          tar -czf "$name.tar.gz" -C backup .
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg" "$name.tar.gz"
+          rm -rf backup "$name.tar.gz"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
