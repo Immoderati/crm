@@ -21,6 +21,8 @@ Ultimo aggiornamento: 2026-12-06
 | Aggiungere una variabile d'ambiente o capire un deploy fallito | [deploy](deploy.md) |
 | Sapere dove stanno Supabase, Vercel, Mistral, il vecchio sito | [servizi](servizi.md) |
 | Capire perché si è scelto qualcosa | [decisioni](decisioni.md) |
+| Scrivere o lanciare test, capire la CI | [convenzioni](convenzioni.md#test), [deploy](deploy.md#ci-su-ogni-pr) |
+| Fare o ripristinare un backup | [deploy](deploy.md#backup-del-database), `docs/backup-e-ripristino.md` |
 | Sapere cosa manca o è in sospeso | [aperto](aperto.md) |
 | Importare l'archivio WordPress | [dati](dati.md#compatibilità-wordpress), [aperto](aperto.md) |
 

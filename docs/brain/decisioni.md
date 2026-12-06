@@ -34,3 +34,12 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
 - **2026-12-06** Archivio Hostinger rimandato: si va avanti con la nuova piattaforma.
 - **2026-12-06** Brain in `docs/brain/`: letto a inizio lavoro e aggiornato in
   ogni PR, per non ristudiare il codice da zero a ogni thread.
+- **2026-12-06** Test del database su **Postgres semplice con un finto
+  Supabase** (`tests/db/supabase-shim.sql`), non con `supabase start`: veloce,
+  gira in CI con un servizio `postgres:17` e in locale con un solo container.
+  Prova RLS, trigger e funzioni; non prova Auth/PostgREST veri.
+- **2026-12-06** Backup con GitHub Actions + `supabase db dump`, **cifrato**
+  (repo pubblico), 30 giorni: il piano Free di Supabase non ha backup e il
+  Pro (25 $/mese) non è stato chiesto.
+- **2026-12-06** Falla del verdetto IA scritto dall'autore: la chiude un'altra
+  PR (thread del brain); qui restano i test `it.fails` come promemoria.

@@ -20,7 +20,7 @@ tabelle nuove (`post_reviews`, `post_ai_checks`, `post_ai_reviews`, ...).
 
 | Tabella | Cosa contiene | Chi può |
 | --- | --- | --- |
-| `profiles` | Un account di login (id = `auth.users.id`), `role`, nome, `legacy_author_id`, `invited_by` | legge sé stesso o gli abilitati; cambia il nome con `update_my_profile`; ruoli solo admin |
+| `profiles` | Un account di login (id = `auth.users.id`), `role`, nome, `legacy_author_id`, `invited_by` | legge sé stesso o gli abilitati; cambia il nome con `update_my_profile`; ruolo, `legacy_author_id` e `invited_by` solo admin (trigger `profiles_guard_admin_fields`) |
 | `authors` | Autori in stile `wp_users`; `profile_id` collega un account (uno a uno) | lettura abilitati |
 | `posts` + `post_meta`, `terms`, `post_terms`, `term_meta`, `comments`, `comment_meta`, `author_meta`, `site_options` | Contenuti WP | vedi RLS sotto |
 | `post_reviews` | Storico: `submitted` / `approved` / `changes_requested` con nota | autore del post e revisori |

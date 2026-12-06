@@ -11,6 +11,26 @@
 - Dal container cloud `*.vercel.app` non è raggiungibile (proxy 403): per
   leggere il sito usa lo strumento Vercel `web_fetch_vercel_url`.
 
+## CI su ogni PR
+
+`.github/workflows/ci.yml` gira su ogni PR verso `main` e a ogni push su `main`.
+Controlli (da rendere obbligatori in branch protection): `Lint`, `Typecheck`
+(`next typegen && tsc --noEmit`), `Test` (`npm test` con un servizio
+`postgres:17` usa e getta), `Build` (`npm run build`: fuori da Vercel le
+migrazioni si saltano) e `Secrets` (gitleaks su tutta la storia git).
+Come lanciarli in locale: [convenzioni.md](convenzioni.md#test).
+
+Dependabot (`.github/dependabot.yml`): PR settimanali raggruppate per npm e
+GitHub Actions; i salti maggiori di Next.js e React si fanno a mano.
+
+## Backup del database
+
+Supabase Free non fa backup. `.github/workflows/backup.yml` ogni notte (02:23
+UTC) esegue `supabase db dump` (ruoli, schema, dati), cifra con GPG AES-256
+(il repo è pubblico: gli artifact li scarica chiunque abbia un account GitHub)
+e tiene l'artifact 30 giorni. Ripristino passo per passo:
+[`docs/backup-e-ripristino.md`](../backup-e-ripristino.md).
+
 ## Migrazioni automatiche
 
 `npm run build` = `node scripts/migrate.mjs && next build`.
@@ -43,6 +63,9 @@ Solo nomi, **mai valori** in questo repository (tranne la chiave pubblica in
 | `MISTRAL_API_KEY` | Vercel (Production + Preview), solo server | Filtro IA, revisione assistita, dettatura |
 | `MISTRAL_MODEL`, `MISTRAL_STT_MODEL` | facoltative | Cambiano i modelli Mistral |
 | `SUPABASE_SECRET_KEY` | Vercel, **solo Production**, solo server | Crea gli account invitati già confermati (`src/lib/supabase/admin.ts`). Richiesta, non confermata |
+| `SUPABASE_DB_URL` | **Secret GitHub** (Actions) | Session pooler, solo per il backup notturno. Richiesto, non confermato |
+| `BACKUP_PASSPHRASE` | **Secret GitHub** (Actions) + gestore password di Saul | Cifra i backup. Richiesto, non confermato |
+| `TEST_DATABASE_URL` | CI e locale | Postgres **locale** per i test del database (predefinito porta 54329) |
 | `VERCEL_ENV` | messa da Vercel | Decide se girano le migrazioni |
 
 Aggiungi una variabile? Aggiorna questa tabella, `.env.example` (senza valore se

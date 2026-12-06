@@ -56,6 +56,10 @@ vecchio archivio.
 | `supabase/migrations/` | Schema del database, un file per modifica ([dati.md](dati.md)) |
 | `docs/guida-autori-revisori.md` | Guida per gli utenti (regola fissa in `AGENTS.md`) |
 | `docs/brain/` | Questa base di conoscenza |
+| `docs/backup-e-ripristino.md` | Backup notturno cifrato e ripristino passo per passo |
+| `tests/unit/`, `tests/db/`, `vitest.config.mts` | Test automatici ([convenzioni.md](convenzioni.md#test)) |
+| `.github/workflows/` | `ci.yml` (controlli su ogni PR) e `backup.yml` (backup notturno) ([deploy.md](deploy.md)) |
+| `.github/dependabot.yml` | Aggiornamenti automatici delle dipendenze |
 
 ## Pagine e ruoli
 
