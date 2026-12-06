@@ -1,3 +1,25 @@
+# LEGGI PRIMA: il brain del progetto (regola fissa, nessuna eccezione)
+
+`docs/brain/` è la memoria tecnica del progetto: com'è fatto, perché, cosa manca.
+
+1. **All'inizio di ogni lavoro leggi `docs/brain/README.md`** e le pagine che la
+   sua tabella indica per il tuo compito. Non ristudiare tutto il codice da zero:
+   parti dal brain e apri solo i file che ti servono.
+2. **Ogni pull request aggiorna il brain nella stessa PR. Ogni PR, senza
+   eccezioni.** Se cambi architettura, cartelle, pagine, tabelle, ruoli,
+   permessi, stati, IA, variabili d'ambiente, deploy, servizi esterni o
+   convenzioni, aggiorna la pagina giusta di `docs/brain/`.
+3. **Se la PR non cambia nulla di tutto questo**, controlla comunque le pagine
+   che riguardano i file toccati e scrivi nella descrizione della PR:
+   "Brain controllato: nessun aggiornamento necessario (pagine controllate: ...)".
+   Una PR senza aggiornamento del brain e senza questa frase **non è finita**.
+4. Ogni decisione non ovvia (scelta tra alternative, cosa chiesta da Saul,
+   vincolo esterno) aggiunge una riga datata in `docs/brain/decisioni.md`.
+   Ogni lacuna scoperta o lavoro rimandato va in `docs/brain/aperto.md`.
+5. Se trovi nel brain qualcosa che non corrisponde al codice, correggilo nella
+   tua PR: il codice su `main` ha ragione, il brain deve seguirlo.
+6. Mai valori segreti nel brain: solo nomi delle variabili e dove sono impostate.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

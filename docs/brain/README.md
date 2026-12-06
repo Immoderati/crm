@@ -1,0 +1,46 @@
+# Brain di Immoderati CRM
+
+Base di conoscenza per chi lavora sul codice (persone e agenti). Serve a capire
+il progetto in pochi minuti senza rileggere tutto il codice.
+
+**Regole**: si legge **all'inizio di ogni lavoro** e si aggiorna **in ogni PR**
+(vedi `AGENTS.md`). Ogni pagina descrive il codice com'è oggi su `main`; se trovi
+una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
+quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
+
+Ultimo aggiornamento: 2026-12-06
+
+## Cosa leggere per cosa
+
+| Devo... | Leggi |
+| --- | --- |
+| Capire il progetto da zero | [architettura](architettura.md), poi [glossario](glossario.md) |
+| Aggiungere o cambiare una pagina | [architettura](architettura.md), [convenzioni](convenzioni.md) |
+| Toccare tabelle, ruoli, permessi, stati degli articoli | [dati](dati.md), [convenzioni](convenzioni.md#aggiungere-una-migrazione) |
+| Lavorare sul filtro IA, sulla revisione assistita o sulla dettatura | [ia](ia.md) |
+| Aggiungere una variabile d'ambiente o capire un deploy fallito | [deploy](deploy.md) |
+| Sapere dove stanno Supabase, Vercel, Mistral, il vecchio sito | [servizi](servizi.md) |
+| Capire perché si è scelto qualcosa | [decisioni](decisioni.md) |
+| Sapere cosa manca o è in sospeso | [aperto](aperto.md) |
+| Importare l'archivio WordPress | [dati](dati.md#compatibilità-wordpress), [aperto](aperto.md) |
+
+## Pagine
+
+- [architettura.md](architettura.md): stack, cartelle, pagine, flusso di una richiesta.
+- [dati.md](dati.md): tabelle, ruoli, RLS, stati degli articoli, invio in revisione, inviti, tabelle IA.
+- [ia.md](ia.md): primo filtro, revisione assistita, linea editoriale, dettatura (Mistral).
+- [deploy.md](deploy.md): Vercel, migrazioni automatiche, variabili d'ambiente.
+- [convenzioni.md](convenzioni.md): testi in italiano, design, come aggiungere pagine e migrazioni, guida utenti, PR.
+- [servizi.md](servizi.md): servizi esterni e identificativi (nessun segreto).
+- [decisioni.md](decisioni.md): registro datato delle decisioni.
+- [aperto.md](aperto.md): lacune note e lavori aperti.
+- [glossario.md](glossario.md): parole del dominio e del codice.
+
+## Come si aggiorna
+
+- Una pagina per argomento, corta (idealmente meno di 150 righe). Collega i file
+  per percorso invece di copiarne il contenuto.
+- Mai valori segreti: solo i **nomi** delle variabili e dove sono impostate.
+- Decisione non ovvia? Una riga datata in [decisioni.md](decisioni.md).
+- Lavoro rimandato o lacuna scoperta? Una riga in [aperto.md](aperto.md); toglila quando è risolta.
+- Aggiorna la data "Ultimo aggiornamento" qui sopra.
