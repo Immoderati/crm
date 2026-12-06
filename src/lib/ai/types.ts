@@ -32,7 +32,7 @@ export type AiDecision = "accepted" | "rejected" | "applied" | "not_found" | "so
 export type AiSourceLink = { url: string; label: string; added_at: string };
 
 export type AiReason = {
-  code: "long" | "short" | "errors" | "sources" | "guidelines" | "unavailable";
+  code: "long" | "short" | "errors" | "sources" | "guidelines" | "unavailable" | "limit";
   text: string;
 };
 

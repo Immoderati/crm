@@ -27,6 +27,9 @@ tabelle nuove (`post_reviews`, `post_ai_checks`, `post_ai_reviews`, ...).
 | `post_ai_checks` | Ogni esecuzione del primo filtro IA | leggono autore e revisori; **scrive solo il server** (`service_role`, chiave segreta), solo su bozze |
 | `post_ai_reviews` | Ogni revisione assistita | solo revisori, solo su post `pending` |
 | `editorial_guidelines` | Versioni della linea editoriale (solo aggiunte, l'ultima è attiva, testo vuoto = nessuna) | legge chi scrive, scrive solo admin |
+| `ai_usage` | Registro dei consumi IA: chi, funzione (`controllo`/`revisione`/`dettatura`), articolo, modello, token, secondi di audio, costo stimato, esito (`started`/`ok`/`error`/`blocked`) | legge sé stesso, l'admin tutto; **scrive solo il server** (`ai_usage_start`/`ai_usage_finish`, `service_role`) |
+| `ai_settings` | Una riga: limiti giornalieri per persona e tetto mensile in euro | solo admin (legge e cambia) |
+| `ai_model_prices` | Prezzo stimato per modello (euro per milione di token entrata/uscita, al minuto di audio); riga `*` = altri modelli, non si cancella | solo admin |
 | `invites` | Inviti: solo hash sha256 del codice, ruolo, scadenza 48 ore | admin |
 | `contacts` | Rubrica | abilitati; elimina solo admin |
 
@@ -95,3 +98,13 @@ dell'invito e lo consuma, rifiuta inviti scaduti/usati/per un'altra email;
 senza invito il profilo resta `pending`. `purge_expired_invites` cancella gli
 scaduti a ogni uso. Con `SUPABASE_SECRET_KEY` l'account viene creato già
 confermato (`src/app/invito/[token]/actions.ts`), senza email.
+
+## Consumi IA
+
+Migrazione `20261206220000_ai_usage_limits.sql`; flusso in [ia.md](ia.md#consumi-e-limiti).
+`ai_usage_start(utente, funzione, articolo)` restituisce `{ok, id}` o
+`{ok: false, message}` senza sollevare errori (così la richiesta bloccata resta
+nel registro); `ai_usage_finish` chiude una riga `started` una volta sola e
+calcola il costo. Giorno e mese all'ora di Roma (`private.rome_day_start`,
+`private.rome_month_start`). `admin_ai_usage_report()` (solo admin) dà
+totali, per persona e ultimi 50 usi. Test: `tests/db/ai-usage.test.ts`.

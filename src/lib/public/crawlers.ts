@@ -14,6 +14,7 @@ export const PRIVATE_PATHS = [
   "/revisione",
   "/contatti",
   "/utenti",
+  "/consumi-ia",
   "/profilo",
   "/linea-editoriale",
   "/invito",

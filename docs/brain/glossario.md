@@ -12,11 +12,13 @@
 | Manda in revisione | Pulsante che esegue filtro e `submit_post` |
 | Rimanda all'autore | `request_changes`: torna in bozza con nota obbligatoria |
 | Primo filtro / controllo automatico | Controllo IA dell'autore, tabella `post_ai_checks` |
-| Verdetto | `pass`, `fail`, `unavailable` (manca la chiave), `error` (Mistral non risponde) |
+| Verdetto | `pass`, `fail`, `unavailable` (manca la chiave o limite di consumo raggiunto), `error` (Mistral non risponde) |
 | Suggerimento | Correzione proposta; `errore` blocca finché l'autore non decide, `consiglio` no |
 | Fonte mancante | Affermazione senza fonte (`source_gaps`); `bloccante` o `consiglio` |
 | Aggiungi link | Casella sotto una fonte mancante dove l'autore incolla l'URL |
 | Impronta (`content_hash`) | md5 di titolo + sommario + testo: lega un controllo a una versione del testo |
+| Consumi IA | Pagina admin `/consumi-ia` e tabella `ai_usage`: ogni uso dell'IA con token e costo stimato |
+| Limite giornaliero / tetto mensile | Limiti per persona (controlli, revisioni, minuti di dettatura) e spesa massima del mese per tutta la redazione (`ai_settings`) |
 | Linea editoriale | Documento dell'admin con le regole della testata, tabella `editorial_guidelines` |
 | Revisione assistita | Report IA per il revisore, tabella `post_ai_reviews` |
 | Detta | Dettatura vocale nell'editor (Voxtral) |

@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 6 dicembre 2026 (sito pubblico per i lettori: articoli pubblicati, fonti e pulsanti "Condividi"; nuovo messaggio se il controllo automatico non è configurato sul sito)
+Ultimo aggiornamento: 6 dicembre 2026 (limiti di uso dell'IA e nuova pagina "Consumi IA" per l'amministratore; la revisione assistita usa un modello IA più potente)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -19,7 +19,7 @@ Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
 | --- | --- |
 | **Autore** | Scrive gli articoli e li manda in revisione. Usa anche i contatti. |
 | **Revisore** | Legge gli articoli degli altri, li approva (e così li pubblica) o li rimanda all'autore con una nota. Può anche scrivere articoli suoi. |
-| **Amministratore** | Abilita i nuovi account e decide chi è autore e chi è revisore. Scrive la linea editoriale. Può fare tutto. |
+| **Amministratore** | Abilita i nuovi account e decide chi è autore e chi è revisore. Scrive la linea editoriale. Sceglie i limiti di uso dell'IA. Può fare tutto. |
 
 Altri due stati che puoi vedere sotto il tuo nome, in basso a sinistra:
 
@@ -31,8 +31,8 @@ Altri due stati che puoi vedere sotto il tuo nome, in basso a sinistra:
 - **Su computer:** il menu è sempre a sinistra. Trovi i collegamenti che puoi
   usare: "I miei articoli", "Da revisionare" (solo revisori), "Linea
   editoriale" (autori, revisori, amministratore), "Contatti", "Sito pubblico"
-  (la pagina che vedono i lettori) e, sotto "Amministrazione", "Utenti" (solo
-  amministratore). La pagina in cui sei è evidenziata.
+  (la pagina che vedono i lettori) e, sotto "Amministrazione", "Utenti" e "Consumi
+  IA" (solo amministratore). La pagina in cui sei è evidenziata.
 - Il quadrato rosso con la "I", in alto, ti riporta a "I miei articoli".
 - **Su telefono:** in alto a destra tocca "Menu". Si apre lo stesso menu da
   sinistra. Tocca la pagina che vuoi. Per chiuderlo senza scegliere, tocca la
@@ -200,6 +200,11 @@ Se il pulsante "Detta" è grigio, sotto la casella leggi il motivo: "La
 dettatura non è attiva." (va accesa dall'amministratore) oppure "Questo
 browser non permette la dettatura." (prova con un altro browser aggiornato).
 
+La dettatura ha un limite di **minuti al giorno** per ogni persona (lo
+sceglie l'amministratore). Quando lo raggiungi, sotto "Detta" leggi "Hai usato
+tutti i minuti di dettatura di oggi (…)…": continua a scrivere a mano, domani
+la dettatura torna disponibile.
+
 ### 6.3 Autore: mandare in revisione
 
 1. Apri la bozza (capitolo 6.2).
@@ -330,6 +335,11 @@ della linea editoriale usata (es. "linea editoriale, versione n. 3").
   controllato.
 - Riquadro giallo "Controllo IA non attivo": il controllo non è ancora acceso.
   "Manda in revisione" funziona lo stesso, e il revisore lo vede.
+- Riquadro giallo "Controllo IA non fatto: limite di consumo": hai usato tutti
+  i controlli di oggi, oppure la redazione ha raggiunto la spesa massima del
+  mese. Il riquadro dice quale dei due. Puoi cliccare "Manda in revisione"
+  lo stesso: l'articolo parte e il revisore vede che non è stato controllato.
+  Il giorno dopo (o il mese dopo) il controllo torna da solo.
 
 ### 6.5 Autore: se il revisore chiede correzioni
 
@@ -408,6 +418,11 @@ contiene solo i punti da verificare e le fonti deboli.
 
 L'autore non vede la revisione assistita: vede solo la tua nota.
 
+La revisione assistita usa un modello IA più potente (e più caro) del primo
+filtro, per questo ha un limite al giorno per ogni revisore. Quando lo
+raggiungi leggi "Hai usato tutte le revisioni assistite di oggi (…)…":
+revisiona a mano, domani torna disponibile.
+
 ### 6.8 Amministratore: invitare una persona
 
 Chi vuoi in redazione lo inviti tu, e scegli **prima** il suo ruolo.
@@ -437,6 +452,46 @@ email (se c'è), quando scadono e chi li ha creati.
 5. Avvisa la persona: deve cliccare "Esci" e rientrare.
 
 Non puoi cambiare il tuo ruolo (per non chiuderti fuori per sbaglio).
+
+### 6.8b Amministratore: limiti e consumi dell'IA ("Consumi IA")
+
+Primo filtro, revisione assistita e dettatura usano un servizio IA a
+pagamento (Mistral). Qui vedi quanto costa e metti dei limiti, così non ci
+sono sorprese. I costi sono **stime**: la fattura vera è sul sito di Mistral.
+
+1. Clicca "Consumi IA" nel menu, sotto "Amministrazione".
+2. Nel riquadro "Questo mese" vedi la spesa del mese, il tetto e una barra
+   (gialla dal 70%, rossa dal 90%), la spesa di oggi e quanto è costata ogni
+   funzione. Se compare il riquadro rosso "IA in pausa", il tetto è raggiunto:
+   le funzioni IA sono ferme fino al primo del mese prossimo.
+3. "Chi usa l'IA questo mese": per ogni persona quanti controlli, revisioni e
+   minuti di dettatura (tra parentesi: oggi), i token, le richieste bloccate e
+   la spesa.
+4. "Ultimi 50 usi": ogni uso con data, persona, modello, consumo e costo.
+   "Bloccato" = fermato da un limite (sotto c'è il motivo); "Errore" = il
+   servizio IA non ha risposto.
+
+**Cambiare i limiti**
+
+1. Nel riquadro "Limiti" scrivi i numeri: "Controlli del primo filtro al
+   giorno, per persona", "Revisioni assistite al giorno, per persona",
+   "Minuti di dettatura al giorno, per persona", "Tetto di spesa al mese per
+   tutta la redazione (euro)".
+2. Clicca "Salva limiti". Compare "Limiti salvati: valgono da subito."
+
+Metti il tetto a 0 per spegnere tutte le funzioni IA. Il giorno e il mese si
+contano all'ora italiana.
+
+**Prezzi dei modelli**
+
+Servono solo per stimare la spesa. Cambiali se Mistral cambia i prezzi.
+
+1. Nel riquadro "Prezzi dei modelli" trova il modello. "Entrata" e "Uscita"
+   sono euro per milione di token; "Audio al minuto" vale per la dettatura.
+2. Scrivi il nuovo prezzo (es. "0,70") e clicca "Salva" sulla stessa riga.
+3. Per un modello nuovo usa l'ultima riga: scrivi il nome esatto, i prezzi e
+   clicca "Aggiungi". Il cestino elimina un prezzo; "Altri modelli" non si
+   elimina e vale per tutti i modelli non in elenco.
 
 ### 6.9 Tutti: leggere la linea editoriale
 
@@ -627,6 +682,12 @@ il dominio immoderati.it.
 | "Prima di mandarlo in revisione l'articolo deve passare il controllo automatico." o "Il controllo automatico ha trovato problemi da sistemare prima della revisione." | Clicca "Manda in revisione" dalla pagina dell'articolo (il controllo parte da solo) e sistema quello che il riquadro "Primo filtro" ti chiede. |
 | "Il controllo automatico non ha risposto…" | Aspetta un minuto e clicca di nuovo "Manda in revisione". Se non va ancora, clicca "Manda senza controllo". |
 | "Il controllo IA non è attivo. Puoi comunque mandare l'articolo in revisione." | Normale finché il controllo non viene acceso: clicca "Manda in revisione". |
+| "Hai usato tutti i controlli IA di oggi (…)…" | Puoi cliccare "Manda in revisione" lo stesso: il revisore vedrà che non è stato controllato. Domani il controllo torna. Se ti serve di più, chiedi all'amministratore. |
+| "Hai usato tutte le revisioni assistite di oggi (…)…" | Revisiona a mano. Domani torna disponibile, oppure chiedi all'amministratore di alzare il limite. |
+| "Hai usato tutti i minuti di dettatura di oggi (…)…" | Scrivi a mano. Domani la dettatura torna disponibile. |
+| "Le funzioni IA sono in pausa fino a fine mese…" o "Le funzioni IA sono in pausa: l'amministratore ha messo a zero il tetto…" | La redazione ha raggiunto la spesa massima del mese. Gli articoli si mandano lo stesso in revisione (senza controllo). Avvisa l'amministratore. |
+| "Le funzioni IA non sono configurate su questo sito…" o "Non riesco a controllare i limiti di consumo dell'IA…" | Aspetta un minuto e riprova. Se succede ancora, avvisa l'amministratore. |
+| "Controlla i limiti: servono numeri…", "Controlla i prezzi: servono numeri…", "Impossibile salvare i limiti." o "Impossibile salvare il prezzo." | (Amministratore) Scrivi solo numeri da 0 in su (con la virgola per i decimali) e clicca di nuovo "Salva". |
 | "Il controllo IA non è attivo e senza controllo non si può mandare in revisione. Avvisa l'amministratore." | Scrivi all'amministratore: il controllo automatico va riacceso. |
 | "Il controllo automatico non è configurato su questo sito (manca la chiave segreta del database). Avvisa l'amministratore." | Il tuo testo è salvato come bozza, ma per ora non puoi mandarlo in revisione. Scrivi all'amministratore: il sito va configurato. Succede anche nelle versioni di prova del sito: usa il sito principale. |
 | "Per mandare un articolo in revisione usa il pulsante "Manda in revisione"." | Apri l'articolo da "I miei articoli" e clicca "Manda in revisione": il primo filtro parte da solo. |

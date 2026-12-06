@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { MistralError, mistralConfigured, mistralJson, mistralModel } from "./mistral";
+import { MistralError, mistralConfigured, mistralJson, mistralModel, type UsageMeter } from "./mistral";
 import { REGOLE_FONTI, REGOLE_ORTOGRAFIA, STANDARD } from "./standards";
 import {
   GUIDELINE_FINDINGS_SCHEMA,
@@ -288,18 +288,30 @@ export function evaluate(
 
 export type NewCheck = Omit<AiCheck, "id" | "post_id" | "created_at" | "content_hash" | "decisions" | "source_links">;
 
-// Esegue il controllo. Non lancia mai errori: in caso di problemi restituisce
-// un controllo "unavailable" o "error", così l'articolo non resta bloccato.
-export async function runCheck(
-  p: PostText,
-  rejected: { originale: string; proposta: string }[],
-  added: AddedSource[] = [],
-  guidelines: Guidelines | null = null,
-): Promise<NewCheck> {
-  // Le colonne della linea editoriale si scrivono solo se c'è un documento:
-  // così, prima della migrazione, il salvataggio funziona come prima.
+// Le colonne della linea editoriale si scrivono solo se c'è un documento:
+// così, prima della migrazione, il salvataggio funziona come prima.
+function checkBase(guidelines: Guidelines | null) {
   const g = guidelines ? { guidelines_version_id: guidelines.id, guideline_findings: [] as AiGuidelineFinding[] } : {};
-  const base = { model: "", summary: "", suggestions: [], source_gaps: [], error: "", ...g };
+  return { g, base: { model: "", summary: "", suggestions: [], source_gaps: [], error: "", ...g } };
+}
+
+// Esito senza chiamare l'IA perché un limite di consumo è raggiunto
+// (src/lib/ai/usage.ts). Vale come "IA non disponibile": l'autore può
+// mandare lo stesso, il revisore lo vede.
+export function limitedCheck(message: string, guidelines: Guidelines | null = null): NewCheck {
+  return {
+    ...checkBase(guidelines).base,
+    verdict: "unavailable",
+    blocking_reasons: [{ code: "limit", text: message }],
+    error: `Limite di consumo: ${message}`.slice(0, 1000),
+  };
+}
+
+// I casi in cui il controllo si decide senza chiamare l'IA (testo troppo
+// lungo, IA spenta). Restituisce null se serve davvero l'IA: solo allora si
+// conta un consumo.
+export function precheck(p: PostText, guidelines: Guidelines | null = null): NewCheck | null {
+  const { base } = checkBase(guidelines);
   const length = p.title.length + p.excerpt.length + p.content.length;
   if (length > STANDARD.maxCaratteri) {
     return {
@@ -322,6 +334,22 @@ export async function runCheck(
       error: "MISTRAL_API_KEY mancante",
     };
   }
+  return null;
+}
+
+// Esegue il controllo. Non lancia mai errori: in caso di problemi restituisce
+// un controllo "unavailable" o "error", così l'articolo non resta bloccato.
+// "meter" riceve i token consumati (registro dei consumi).
+export async function runCheck(
+  p: PostText,
+  rejected: { originale: string; proposta: string }[],
+  added: AddedSource[] = [],
+  guidelines: Guidelines | null = null,
+  meter?: UsageMeter,
+): Promise<NewCheck> {
+  const early = precheck(p, guidelines);
+  if (early) return early;
+  const { g, base } = checkBase(guidelines);
 
   try {
     const raw = await mistralJson(
@@ -331,6 +359,7 @@ export async function runCheck(
       ],
       "primo_filtro",
       schema(Boolean(guidelines)) as unknown as Record<string, unknown>,
+      { onUsage: meter },
     );
     const { summary, suggestions, gaps } = normalize(raw, p, rejected);
     const findings = guidelines

@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-06 (SEO e motori IA; prima: TypeScript 6.0, Node 26 ovunque)
+Ultimo aggiornamento: 2026-12-06 (consumi e limiti dell'IA, modello più potente per la revisione assistita; prima: SEO e motori IA)
 
 ## Cosa leggere per cosa
 
@@ -18,6 +18,7 @@ Ultimo aggiornamento: 2026-12-06 (SEO e motori IA; prima: TypeScript 6.0, Node 2
 | Aggiungere o cambiare una pagina | [architettura](architettura.md), [convenzioni](convenzioni.md) |
 | Toccare tabelle, ruoli, permessi, stati degli articoli | [dati](dati.md), [convenzioni](convenzioni.md#aggiungere-una-migrazione) |
 | Lavorare sul filtro IA, sulla revisione assistita o sulla dettatura | [ia](ia.md) |
+| Consumi, costi e limiti dell'IA, pagina "Consumi IA" | [ia](ia.md#consumi-e-limiti), [dati](dati.md#consumi-ia) |
 | Aggiungere una variabile d'ambiente o capire un deploy fallito | [deploy](deploy.md) |
 | Sapere dove stanno Supabase, Vercel, Mistral, il vecchio sito | [servizi](servizi.md) |
 | Capire perché si è scelto qualcosa | [decisioni](decisioni.md) |
@@ -32,7 +33,7 @@ Ultimo aggiornamento: 2026-12-06 (SEO e motori IA; prima: TypeScript 6.0, Node 2
 
 - [architettura.md](architettura.md): stack, cartelle, pagine, flusso di una richiesta.
 - [dati.md](dati.md): tabelle, ruoli, RLS, stati degli articoli, invio in revisione, inviti, tabelle IA.
-- [ia.md](ia.md): primo filtro, revisione assistita, linea editoriale, dettatura (Mistral).
+- [ia.md](ia.md): primo filtro, revisione assistita, linea editoriale, dettatura (Mistral), consumi e limiti.
 - [seo.md](seo.md): canonici, sitemap, robots e crawler IA, JSON-LD, llms.txt, redirect dei vecchi URL.
 - [deploy.md](deploy.md): Vercel, migrazioni automatiche, variabili d'ambiente.
 - [convenzioni.md](convenzioni.md): testi in italiano, design, come aggiungere pagine e migrazioni, guida utenti, PR.
