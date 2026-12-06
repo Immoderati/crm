@@ -21,6 +21,12 @@ npm install
 npm run dev
 ```
 
+## Test e controlli
+
+Ogni PR passa da GitHub Actions: `Lint`, `Typecheck`, `Test`, `Build`, `Secrets`.
+Come lanciarli in locale e le regole: vedi `AGENTS.md` ("Test automatici e CI").
+Backup del database: `docs/backup-e-ripristino.md`.
+
 ## Struttura
 
 | Percorso | Contenuto |

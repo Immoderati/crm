@@ -1,0 +1,33 @@
+# Aggiornamenti automatici: Dependabot apre PR settimanali, raggruppate.
+# Ogni PR passa dalla CI (lint, typecheck, test, build) prima di unirla.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Rome
+    open-pull-requests-limit: 5
+    groups:
+      minor-e-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Next.js e React: i salti di versione maggiore si fanno a mano.
+      - dependency-name: next
+        update-types: [version-update:semver-major]
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Rome
+    groups:
+      actions:
+        patterns: ["*"]

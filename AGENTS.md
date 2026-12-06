@@ -55,3 +55,46 @@ e chi controlla (revisore). Deve sempre descrivere la piattaforma com'è oggi.
   tecnico. Se aggiungi un nuovo messaggio di errore, aggiungilo anche alla
   sezione "Se qualcosa non va".
 - Aggiorna la data "Ultimo aggiornamento" in cima alla guida.
+
+## Test automatici e CI (regola fissa)
+
+Ogni PR deve tenere **verdi** tutti i controlli della CI
+(`.github/workflows/ci.yml`): `Lint`, `Typecheck`, `Test`, `Build`, `Secrets`.
+Una PR con un controllo rosso non è finita. Non disattivare, saltare o
+indebolire un test per farlo passare: se un test fallisce, correggi il codice
+(o il test, se era sbagliato, spiegando perché nella PR).
+
+Come provare in locale:
+
+```bash
+npm run lint
+npm run typecheck              # next typegen + tsc
+npm run test:unit              # logica pura, Mistral finto (nessuna rete)
+npm run test:db:start          # Postgres 17 usa e getta in Docker, porta 54329
+npm run test:db                # permessi, RLS, flusso editoriale, inviti
+npm run test:db:stop
+```
+
+- I test del database (`tests/db/`) ricreano da zero il database
+  `immoderati_test` su un Postgres **locale** (`TEST_DATABASE_URL`, predefinito
+  `postgres://postgres:postgres@localhost:54329/postgres`), applicano una finta
+  base Supabase (`tests/db/supabase-shim.sql`) e poi tutte le migrazioni con
+  `scripts/migrate.mjs`. Rifiutano indirizzi non locali: **mai** il database live.
+- Ogni test gira in una transazione annullata alla fine (`withDb` in
+  `tests/db/helpers.ts`); per agire come un utente usa `db.as(utente)`.
+- Ogni nuova regola di permessi, nuovo ruolo, nuova tabella o nuova funzione
+  RPC arriva con i suoi test in `tests/db/` nella stessa PR.
+- Ogni chiamata a un servizio IA si prova con risposte finte
+  (`tests/unit/mistral-mock.ts`), mai con la chiave vera.
+- I test segnati `it.fails` con "FALLA NOTA" descrivono falle conosciute
+  ancora aperte: quando le chiudi, togli `.fails`.
+
+## Backup e segreti
+
+- Il backup notturno del database live e il ripristino sono descritti in
+  `docs/backup-e-ripristino.md`.
+- Nessuna chiave nel repository: solo i valori pubblici `NEXT_PUBLIC_*` in
+  `.env.example`. Le chiavi stanno su Vercel (app) e nei Secrets di GitHub
+  (backup). Il controllo `Secrets` (gitleaks) blocca le PR con chiavi.
+- Dependabot (`.github/dependabot.yml`) apre ogni lunedì PR di aggiornamento:
+  si uniscono solo con la CI verde.
