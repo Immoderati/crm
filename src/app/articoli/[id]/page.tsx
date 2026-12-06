@@ -19,6 +19,7 @@ import {
   ShellFallback,
 } from "@/components/app-shell";
 import { AiReport } from "@/components/ai-report";
+import { AiReviewReport } from "@/components/ai-review-report";
 import { FormPending } from "@/components/form-pending";
 import { Linkified } from "@/components/linkified";
 import { PostFields } from "@/components/post-form";
@@ -26,7 +27,8 @@ import { StatusBadge } from "@/components/status-badge";
 import { Alert, Avatar, Card, CardHeader, Field, Textarea, buttonClass } from "@/components/ui";
 import { canReview, getCurrentUser, isAdmin } from "@/lib/auth";
 import { contentHash } from "@/lib/ai/check";
-import { AI_CHECK_COLUMNS, type AiCheck } from "@/lib/ai/types";
+import { loadActiveGuidelines } from "@/lib/ai/guidelines";
+import { AI_CHECK_COLUMNS, type AiCheck, type AiReview } from "@/lib/ai/types";
 import { formatDate } from "@/lib/posts";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -117,6 +119,21 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
     post.status === "draft" && lastReview?.action === "changes_requested" ? lastReview.note : null;
   const editable = mine && post.status === "draft";
   const reviewable = post.status === "pending" && canReview(user) && (!mine || isAdmin(user));
+
+  // Revisione assistita: solo per i revisori, sugli articoli non in bozza.
+  let aiReview: AiReview | null = null;
+  let hasGuidelines = false;
+  if (canReview(user) && post.status !== "draft") {
+    const { data: reviewRows } = await supabase
+      .from("post_ai_reviews")
+      .select("*")
+      .eq("post_id", post.id)
+      .order("id", { ascending: false })
+      .limit(1);
+    aiReview = (reviewRows?.[0] ?? null) as AiReview | null;
+    if (reviewable) hasGuidelines = Boolean(await loadActiveGuidelines(supabase));
+  }
+  const aiReviewStale = aiReview ? aiReview.content_hash !== contentHash(post) : false;
   const active = mine ? ("articoli" as const) : canReview(user) ? ("revisione" as const) : undefined;
   const backHref = mine ? "/articoli" : "/revisione";
 
@@ -221,6 +238,16 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
 
           {canReview(user) && !mine && post.status !== "draft" && (
             <AiReport check={aiCheck} mode="reviewer" stale={false} />
+          )}
+
+          {(reviewable || (aiReview && canReview(user) && !mine)) && (
+            <AiReviewReport
+              postId={post.id}
+              review={aiReview}
+              stale={aiReviewStale}
+              canRun={reviewable}
+              hasGuidelines={hasGuidelines}
+            />
           )}
 
           {reviewable && (

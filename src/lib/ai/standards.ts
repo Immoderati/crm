@@ -32,6 +32,20 @@ export const STANDARD = {
 
   // Massimo di suggerimenti mostrati per controllo (i più importanti prima).
   maxSuggerimenti: 60,
+
+  // LINEA EDITORIALE (documento scritto dall'amministratore).
+  // Lunghezza massima del documento. 20.000 caratteri sono circa 5.000
+  // token: viene mandato all'IA a ogni controllo, quindi conviene breve.
+  lineaEditorialeMaxCaratteri: 20_000,
+
+  // Nel primo filtro dell'autore i rilievi sulla linea editoriale sono solo
+  // AVVISI: non fermano mai l'invio. Metti true per fermare l'articolo
+  // finché ci sono rilievi "importanti" (l'autore deve sistemare il testo e
+  // ricontrollare). Il revisore decide comunque sempre.
+  lineaEditorialeBloccante: false,
+
+  // Massimo di rilievi sulla linea editoriale per controllo.
+  maxRilievi: 30,
 } as const;
 
 // Regole che l'IA deve seguire, in italiano. Finiscono nel prompt.

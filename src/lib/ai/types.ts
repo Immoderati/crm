@@ -31,7 +31,53 @@ export type AiDecision = "accepted" | "rejected" | "applied" | "not_found" | "so
 // Link incollato dall'autore per una fonte mancante. L'IA non scrive mai fonti.
 export type AiSourceLink = { url: string; label: string; added_at: string };
 
-export type AiReason = { code: "long" | "short" | "errors" | "sources" | "unavailable"; text: string };
+export type AiReason = {
+  code: "long" | "short" | "errors" | "sources" | "guidelines" | "unavailable";
+  text: string;
+};
+
+// Rilievo sulla linea editoriale: una regola del documento che l'articolo
+// non rispetta. "regola" è la frase citata dal documento; regola_trovata dice
+// se la citazione si ritrova davvero nel documento (altrimenti va verificata).
+export type AiGuidelineFinding = {
+  id: string;
+  campo: AiField | "articolo"; // "articolo" = riguarda l'articolo intero
+  frase: string; // pezzo dell'articolo (può essere vuoto)
+  regola: string;
+  regola_trovata: boolean;
+  spiegazione: string;
+  proposta: string;
+  gravita: "importante" | "consiglio";
+  posizione: number;
+};
+
+// Punto da verificare (revisione assistita): un fatto che il revisore
+// dovrebbe controllare prima di pubblicare.
+export type AiToVerify = { id: string; campo: AiField; frase: string; motivo: string };
+
+// Fonte debole (revisione assistita): c'è una fonte, ma è poco solida.
+export type AiWeakSource = { id: string; campo: AiField; frase: string; fonte: string; motivo: string };
+
+export type AiReviewStatus = "ok" | "unavailable" | "error";
+
+export type AiReview = {
+  id: number;
+  post_id: number;
+  created_by: string | null;
+  created_at: string;
+  content_hash: string;
+  guidelines_version_id: number | null;
+  status: AiReviewStatus;
+  model: string;
+  summary: string;
+  violations: AiGuidelineFinding[];
+  to_verify: AiToVerify[];
+  weak_sources: AiWeakSource[];
+  error: string;
+};
+
+// Versione della linea editoriale.
+export type Guidelines = { id: number; content: string; created_at: string };
 
 export type AiVerdict = "pass" | "fail" | "unavailable" | "error";
 
@@ -49,6 +95,9 @@ export type AiCheck = {
   decisions: Record<string, AiDecision>;
   // { "f1": { url, label, added_at } } — manca finché la migrazione non è applicata.
   source_links?: Record<string, AiSourceLink>;
+  // Linea editoriale usata (mancano finché la migrazione non è applicata).
+  guidelines_version_id?: number | null;
+  guideline_findings?: AiGuidelineFinding[];
   error: string;
 };
 

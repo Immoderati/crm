@@ -1,5 +1,7 @@
 import { Bot, Check, CheckCircle2, FileSearch, RefreshCw, Send, Wand2, X } from "lucide-react";
 import { addSourceLinks, applyAccepted, checkWithAi, submitWithoutAi } from "@/app/articoli/actions";
+import Link from "next/link";
+import { GuidelineFindings, GuidelinesVersionLink } from "@/components/guideline-findings";
 import { SourceLinkInput } from "@/components/source-link-input";
 import { Alert, Card, CardHeader, Pill, buttonClass } from "@/components/ui";
 import { formatDate } from "@/lib/posts";
@@ -42,7 +44,15 @@ export function AiReport({
         title="Primo filtro"
         description={
           author
-            ? "Un controllo automatico di ortografia, sintassi e fonti. Propone, non decide: sei tu a scegliere cosa cambiare. L'ultima parola è sempre del revisore."
+            ? (
+                <>
+                  Un controllo automatico di ortografia, sintassi, fonti e{" "}
+                  <Link href="/linea-editoriale" className="underline underline-offset-2 hover:text-foreground">
+                    linea editoriale
+                  </Link>
+                  . Propone, non decide: sei tu a scegliere cosa cambiare. L&apos;ultima parola è sempre del revisore.
+                </>
+              )
             : "Il controllo automatico fatto prima dell'invio. Non decide niente: decidi tu."
         }
         actions={
@@ -61,6 +71,18 @@ export function AiReport({
           <>
             {check.summary && <p className="text-sm text-muted-foreground">{check.summary}</p>}
             <SourceGaps check={check} author={author} />
+            <GuidelineFindings
+              findings={check.guideline_findings ?? []}
+              title="Linea editoriale"
+              intro={
+                author
+                  ? STANDARD.lineaEditorialeBloccante
+                    ? "Le regole \"Importanti\" della linea editoriale vanno rispettate prima della revisione: sistema il testo e clicca \"Controlla ora\". I \"Consigli\" non fermano l'articolo."
+                    : "Sono avvisi: non fermano l'invio. Se sei d'accordo, sistema il testo; se no, lascia com'è. Il revisore li vede e decide."
+                  : "Avvisi mostrati all'autore prima dell'invio (non fermano l'articolo)."
+              }
+              versionId={check.guidelines_version_id}
+            />
             <Suggestions check={check} author={author && !stale} />
           </>
         )}
@@ -68,6 +90,12 @@ export function AiReport({
           <p className="text-xs text-muted-foreground">
             Ultimo controllo: {formatDate(check.created_at)}
             {check.model && ` · ${check.model}`}
+            {check.guidelines_version_id ? (
+              <>
+                {" · "}
+                <GuidelinesVersionLink id={check.guidelines_version_id} />
+              </>
+            ) : null}
           </p>
         )}
       </div>
