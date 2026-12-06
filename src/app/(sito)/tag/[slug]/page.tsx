@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import { PostGridSkeleton } from "@/components/public/post-card";
 import { TermListing, termMetadata } from "@/components/public/term-page";
 
-export async function generateMetadata({ params }: PageProps<"/tag/[slug]">) {
-  return termMetadata("post_tag", (await params).slug);
+export async function generateMetadata({ params, searchParams }: PageProps<"/tag/[slug]">) {
+  return termMetadata("post_tag", (await params).slug, await searchParams);
 }
 
 export default function Page({ params, searchParams }: PageProps<"/tag/[slug]">) {

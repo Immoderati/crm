@@ -3,13 +3,19 @@ import { Suspense } from "react";
 import { Listing, NothingYet, pageFrom } from "@/components/public/listing";
 import { PostGridSkeleton } from "@/components/public/post-card";
 import { getLatestPosts } from "@/lib/public/data";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/public/site";
+import { JsonLd } from "@/components/public/json-ld";
+import { SITE_TAGLINE } from "@/lib/public/site";
+import { canonicalPath, descriptions, organizationJsonLd, titles, websiteJsonLd } from "@/lib/public/seo";
 
-export const metadata: Metadata = {
-  title: { absolute: `${SITE_NAME} · ${SITE_TAGLINE}` },
-  description: SITE_TAGLINE,
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
+  const page = pageFrom(await searchParams);
+  return {
+    title: page > 1 ? titles.home(page) : { absolute: titles.home() },
+    description: descriptions.home(),
+    alternates: { canonical: canonicalPath("/", page) },
+    openGraph: { url: canonicalPath("/", page) },
+  };
+}
 
 async function Latest({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const page = pageFrom(await searchParams);
@@ -32,6 +38,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Suspense fallback={<PostGridSkeleton />}>
         <Latest searchParams={searchParams} />
       </Suspense>
+      <JsonLd nodes={[websiteJsonLd(), organizationJsonLd()]} />
     </div>
   );
 }

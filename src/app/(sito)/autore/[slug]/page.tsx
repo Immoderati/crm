@@ -7,16 +7,23 @@ import { ShareButton } from "@/components/public/share";
 import { getAuthor, getPostsByAuthor } from "@/lib/public/data";
 import { cleanSlug } from "@/lib/public/params";
 import { absolute, paths } from "@/lib/public/site";
+import { JsonLd } from "@/components/public/json-ld";
+import { breadcrumbJsonLd, canonicalPath, descriptions, profilePageJsonLd, titles } from "@/lib/public/seo";
 import { initials } from "@/lib/utils";
 
-export async function generateMetadata({ params }: PageProps<"/autore/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/autore/[slug]">): Promise<Metadata> {
   const author = await getAuthor(cleanSlug((await params).slug));
   if (!author) return { title: "Autore non trovato", robots: { index: false } };
+  const page = pageFrom(await searchParams);
+  const { total } = await getPostsByAuthor(author.id, 1);
+  const url = canonicalPath(paths.author(author.slug), page);
+  const title = titles.author(author.name, page);
+  const description = descriptions.author(author.name, total);
   return {
-    title: author.name,
-    description: `Gli articoli di ${author.name} su Immoderati`,
-    alternates: { canonical: paths.author(author.slug) },
-    openGraph: { type: "profile", title: author.name, url: paths.author(author.slug) },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "profile", title, description, url },
   };
 }
 
@@ -42,6 +49,15 @@ async function AuthorPage({ params, searchParams }: PageProps<"/autore/[slug]">)
         </div>
       </div>
       <Listing data={data} page={page} basePath={base} empty={<EmptyState title="Nessun articolo pubblicato, per ora." />} />
+      <JsonLd
+        nodes={[
+          profilePageJsonLd(author),
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: author.name, path: base },
+          ]),
+        ]}
+      />
     </>
   );
 }
