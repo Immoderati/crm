@@ -4,6 +4,7 @@ import {
   BookUser,
   ClipboardCheck,
   FileText,
+  Globe,
   Hourglass,
   Lock,
   LogOut,
@@ -23,9 +24,10 @@ import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
+import { Toaster } from "./public/share";
 import { Alert, Avatar, EmptyState } from "./ui";
 
-export type NavKey = "articoli" | "revisione" | "linea" | "contatti" | "utenti" | "profilo";
+export type NavKey = "articoli" | "revisione" | "linea" | "contatti" | "utenti" | "profilo" | "sito";
 
 type NavItem = {
   key: NavKey;
@@ -83,6 +85,8 @@ export async function AppShell({
   if (user.role !== "pending") {
     work.push({ key: "contatti", href: "/contatti", label: "Contatti", icon: <BookUser /> });
   }
+  // Il sito pubblico (articoli pubblicati, per i lettori) è sulla pagina iniziale.
+  work.push({ key: "sito", href: "/", label: "Sito pubblico", icon: <Globe /> });
   const admin: NavItem[] = isAdmin(user)
     ? [{ key: "utenti", href: "/utenti", label: "Utenti", icon: <UsersRound /> }]
     : [];
@@ -106,7 +110,7 @@ export async function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/85 px-4 backdrop-blur md:hidden">
-          <Link href="/" aria-label="Immoderati, pagina iniziale">
+          <Link href="/articoli" aria-label="Immoderati, area redazione">
             <Logo />
           </Link>
           <MobileNav>{sidebar}</MobileNav>
@@ -129,6 +133,7 @@ export async function AppShell({
           </div>
         </main>
       </div>
+      <Toaster />
     </div>
   );
 }
@@ -149,9 +154,9 @@ function SidebarContent({
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center px-5">
         <Link
-          href="/"
+          href="/articoli"
           className="rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-          aria-label="Immoderati, pagina iniziale"
+          aria-label="Immoderati, area redazione"
         >
           <Logo />
         </Link>

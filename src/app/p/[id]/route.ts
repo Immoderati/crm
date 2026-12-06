@@ -1,0 +1,10 @@
+import { redirect } from "next/navigation";
+import { getPostSlugById } from "@/lib/public/data";
+import { paths } from "@/lib/public/site";
+
+// Link breve per numero (come "?p=123" di WordPress): /p/123 porta all'articolo.
+export async function GET(_req: Request, ctx: RouteContext<"/p/[id]">) {
+  const { id } = await ctx.params;
+  const slug = /^\d+$/.test(id) ? await getPostSlugById(Number(id)) : null;
+  redirect(slug ? paths.post(slug) : "/");
+}
