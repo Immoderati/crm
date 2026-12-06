@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 6 dicembre 2026 (linea editoriale e "Revisione assistita" per il revisore)
+Ultimo aggiornamento: 6 dicembre 2026 (account solo su invito: link creato da un amministratore, con il ruolo già scelto)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -23,7 +23,7 @@ Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
 
 Altri due stati che puoi vedere sotto il tuo nome, in basso a sinistra:
 
-- **In attesa**: ti sei registrato, ma nessuno ti ha ancora abilitato. Non vedi niente.
+- **In attesa**: hai un account ma nessun ruolo, quindi non vedi niente. Con un invito non succede: il ruolo è già scelto.
 - **Solo contatti**: puoi usare la pagina "Contatti", ma non scrivere articoli.
 
 ### Come muoversi tra le pagine
@@ -45,18 +45,27 @@ Lo schermo è chiaro o scuro a seconda di come è impostato il tuo computer o te
 
 ## 2. Prima volta: creare il tuo account
 
-Ti serve: un indirizzo email che usi davvero e una password di almeno 8 caratteri.
+Un account si crea **solo con un invito**. L'invito è un link che ti manda un
+amministratore (per esempio su WhatsApp o per email). Il tuo ruolo (autore,
+revisore, …) l'ha già scelto lui.
 
-1. Apri il sito della piattaforma: <https://immoderati-crm-six.vercel.app> (se l'indirizzo cambia, te lo dice l'amministratore).
-2. Clicca "Accedi".
-3. Nella casella "Email" scrivi la tua email.
-4. Nella casella "Password" scegli una password di **almeno 8 caratteri**. Scrivila da qualche parte: ti servirà.
-5. Clicca "Registrati" (il secondo pulsante, sotto la scritta "Prima volta qui?"; **non** cliccare "Accedi").
-6. Compare un riquadro verde: "Registrazione ricevuta. Conferma l'email, poi un amministratore abiliterà il tuo accesso."
-7. Apri la tua casella di posta. Cerca l'email di conferma (guarda anche nello **spam**).
-8. Clicca il link dentro l'email.
-9. Avvisa l'amministratore che ti sei registrato, digli con quale email e se devi scrivere (autore) o revisionare (revisore).
-10. Aspetta che l'amministratore ti abiliti. Finché non lo fa, vedrai solo un messaggio giallo di attesa (vedi capitolo 4).
+Ti serve: il link d'invito, un indirizzo email che usi davvero e una password
+di almeno 8 caratteri.
+
+1. Apri il link d'invito. Vale **48 ore** e **una volta sola**.
+2. Compare la pagina "Sei stato invitato", con scritto chi ti ha invitato e con quale ruolo.
+3. Controlla "Nome" e "Cognome" (correggili se serve).
+4. Nella casella "Email" scrivi la tua email. Se è già scritta e grigia, l'invito vale solo per quella email.
+5. Nella casella "Password" scegli una password di **almeno 8 caratteri**. Scrivila da qualche parte: ti servirà.
+6. Clicca "Crea account".
+7. Entri subito nella piattaforma, con il tuo ruolo. Fatto.
+
+Se invece vedi "Account creato. Apri l'email di conferma che ti abbiamo mandato
+e clicca il link, poi entra.": apri la tua casella di posta (guarda anche nello
+**spam**), clicca il link dentro l'email, poi entra (capitolo 3).
+
+Non hai un link d'invito? Nella pagina di accesso non c'è più "Registrati":
+chiedi il link a un amministratore.
 
 ---
 
@@ -65,7 +74,7 @@ Ti serve: un indirizzo email che usi davvero e una password di almeno 8 caratter
 1. Apri il sito della piattaforma.
 2. Clicca "Accedi".
 3. Scrivi la tua email e la tua password.
-4. Clicca "Accedi" (il pulsante scuro, sopra "Registrati").
+4. Clicca "Accedi".
 5. Arrivi alla pagina "I miei articoli". Se il tuo ruolo è "Solo contatti", clicca "Contatti" in alto.
 
 **Per uscire:** nel menu, in basso sotto il tuo nome, clicca "Esci" (su telefono prima tocca "Menu"). Torni alla pagina di accesso.
@@ -80,8 +89,8 @@ Se dopo l'accesso vedi un riquadro giallo con questa frase, è tutto normale
 (nel menu leggi anche "Le pagine compariranno qui quando il tuo account sarà abilitato."):
 l'amministratore non ti ha ancora abilitato.
 
-1. Non registrarti di nuovo.
-2. Scrivi all'amministratore e digli la tua email.
+1. Non creare un altro account.
+2. Scrivi all'amministratore e digli la tua email: sceglierà il tuo ruolo.
 3. Quando ti conferma che sei abilitato, clicca "Esci" e poi rientra (capitolo 3).
 
 ---
@@ -398,7 +407,27 @@ contiene solo i punti da verificare e le fonti deboli.
 
 L'autore non vede la revisione assistita: vede solo la tua nota.
 
-### 6.8 Amministratore: abilitare un account e scegliere il ruolo
+### 6.8 Amministratore: invitare una persona
+
+Chi vuoi in redazione lo inviti tu, e scegli **prima** il suo ruolo.
+
+1. Clicca "Utenti" nel menu, sotto "Amministrazione".
+2. Nel riquadro "Invita una persona", in "Nome della persona" scrivi chi inviti (es. "Mario Rossi").
+3. Se vuoi, scrivi la sua email in "Email (facoltativa)". Così il link funziona **solo** per quell'email.
+4. In "Ruolo" scegli "Autore", "Revisore", "Solo contatti" o "Amministratore".
+5. Clicca "Crea link di invito".
+6. Compare un riquadro verde "Link per … (…)" con il link. Clicca "Copia link" (diventa "Copiato").
+7. Manda tu il link alla persona (WhatsApp, email, messaggio). La piattaforma non manda email.
+8. Il link vale **48 ore** e **una volta sola**. Lo vedi solo adesso: se lo perdi, elimina l'invito e creane uno nuovo.
+
+Sotto, in "Inviti in attesa", vedi gli inviti non ancora usati: nome, ruolo,
+email (se c'è), quando scadono e chi li ha creati.
+
+- Per annullare un invito clicca "Elimina" sulla sua riga. Compare "Invito eliminato: il link non funziona più."
+- Quando la persona crea l'account, l'invito sparisce e la persona compare nell'elenco degli utenti con il ruolo che hai scelto.
+- Gli inviti scaduti spariscono da soli e vengono cancellati.
+
+### 6.8.1 Amministratore: cambiare il ruolo di un account
 
 1. Clicca "Utenti" nel menu, sotto "Amministrazione".
 2. Trova la persona (nome, email, data di registrazione). Chi aspetta di essere abilitato ha la riga gialla e la scritta "Nuovo". In cima alla pagina c'è quante persone aspettano.
@@ -508,6 +537,14 @@ immagini è in arrivo: oggi il testo è semplice.
 | Ho dimenticato la password | 🚧 Il recupero password non c'è ancora. Scrivi all'amministratore. (Se la ricordi e vuoi solo cambiarla, vedi capitolo 7.) |
 | Non trovo l'email di conferma | Guarda nello spam. Aspetta 10 minuti. Se ancora non c'è, scrivi all'amministratore. |
 | Riquadro giallo "in attesa di abilitazione" | Normale: vedi capitolo 4. |
+| "Invito non valido" o "Questo invito non è più valido: è scaduto o è già stato usato…" | Il link vale 48 ore e una volta sola. Chiedi un link nuovo all'amministratore. Se l'hai già usato tu, clicca "Accedi". |
+| "Link d'invito non valido." | Il link è incompleto: copialo di nuovo per intero dal messaggio ricevuto. |
+| "Questo invito è per un'altra email…" | Scrivi l'email a cui l'amministratore ha mandato l'invito, oppure chiedigli un invito nuovo. |
+| "Questa email ha già un account…" | Hai già un account: clicca "Accedi" ed entra con la tua password. |
+| "Scrivi la tua email." o "La password deve avere almeno 8 caratteri." | Riempi la casella indicata e clicca di nuovo "Crea account". |
+| "Impossibile creare l'account…" | Aspetta un minuto e riprova. Se succede ancora, avvisa chi ti ha invitato. |
+| "Scrivi il nome della persona che inviti." o "Scegli il ruolo della persona invitata." | (Amministratore) Riempi "Nome della persona" e scegli il "Ruolo", poi clicca di nuovo "Crea link di invito". |
+| "Impossibile creare l'invito." o "Impossibile eliminare l'invito." | (Amministratore) Ricarica la pagina (F5) e riprova. |
 | "Inserisci almeno un nome o un'email." | Nel nuovo contatto hai lasciato vuoti sia Nome/Cognome sia Email. Riempi almeno uno dei due. |
 | "Esiste già un contatto con questa email." | Quel contatto c'è già: cercalo nella tabella. Non serve aggiungerlo. |
 | "Impossibile salvare il contatto." o "Impossibile caricare i contatti." | Ricarica la pagina (tasto F5). Se succede ancora, esci, rientra e riprova. Poi avvisa l'amministratore. |
@@ -563,7 +600,6 @@ immagini è in arrivo: oggi il testo è semplice.
 | "Impossibile salvare nome e cognome.", "Impossibile cambiare l'email." o "Impossibile cambiare la password." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
 | "Link di conferma non valido o scaduto." | Il link è già stato usato o è vecchio. Rientra e, se serve, rifai il cambio email da "Il mio profilo". |
 | Mi rimanda sempre alla pagina di accesso | La sessione è scaduta: rientra (capitolo 3). |
-| Errore in inglese durante la registrazione | Di solito la password è troppo corta o l'email è già registrata. Prova a entrare con "Accedi"; se non funziona, scrivi all'amministratore. |
 
 **Quando scrivi all'amministratore**, indica sempre: la tua email, la pagina in
 cui eri, cosa hai cliccato, e il messaggio esatto che hai visto (anche una foto

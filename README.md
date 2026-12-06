@@ -31,8 +31,15 @@ npm run dev
 
 ## Utenti e ruoli
 
-Chi si registra riceve il ruolo `pending` e non vede i dati. Un admin lo abilita
-dalla pagina `/utenti`. Il primo admin va impostato a mano:
+Gli account si creano **solo su invito**: in `/utenti` un admin crea un link
+`/invito/<codice>` con il ruolo già scelto (tabella `invites`, solo l'hash
+sha256 del codice, scadenza 48 ore verificata dal database, uso singolo). Il
+trigger `private.handle_new_user` assegna il ruolo e consuma l'invito; gli
+inviti scaduti vengono cancellati da `private.purge_expired_invites()` a ogni
+creazione/elenco/uso. Con `SUPABASE_SECRET_KEY` (solo su Vercel, solo lato
+server) l'account dell'invitato viene creato già confermato, senza email; senza
+la chiave si usa la registrazione normale di Supabase. Chi si registra senza
+invito (solo via API) resta `pending`. Il primo admin va impostato a mano:
 
 ```sql
 update public.profiles set role = 'admin' where id = (select id from auth.users where email = '...');

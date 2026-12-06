@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Save } from "lucide-react";
+import { Save, Trash2, UserPlus } from "lucide-react";
 import {
   AppShell,
   ErrorBox,
@@ -7,14 +7,28 @@ import {
   NotAllowed,
   ShellFallback,
 } from "@/components/app-shell";
-import { Alert, Avatar, Card, Pill, Select, buttonClass } from "@/components/ui";
+import { Alert, Avatar, Card, CardHeader, Pill, Select, buttonClass } from "@/components/ui";
+import { InviteForm } from "@/components/invite-form";
 import { getCurrentUser, isAdmin, ROLE_LABELS, type AppRole } from "@/lib/auth";
 import { formatDate } from "@/lib/posts";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
-import { setRole } from "./actions";
+import { createInvite, deleteInvite, setRole } from "./actions";
 
 type UserRow = { id: string; email: string; display_name: string | null; role: AppRole; created_at: string };
+
+type InviteRow = {
+  id: string;
+  role: AppRole;
+  invitee_name: string | null;
+  invitee_email: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  expires_at: string;
+};
+
+const formatExpiry = (iso: string) =>
+  new Intl.DateTimeFormat("it-IT", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Rome" }).format(new Date(iso));
 
 const ROLE_ORDER: AppRole[] = ["pending", "autore", "revisore", "staff", "admin"];
 
@@ -47,6 +61,8 @@ async function Utenti({ searchParams }: { searchParams: PageProps<"/utenti">["se
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_list_users");
   const users = (data ?? []) as UserRow[];
+  const { data: inviteData } = await supabase.rpc("admin_list_invites");
+  const invites = (inviteData ?? []) as InviteRow[];
   const waiting = users.filter((u) => u.role === "pending").length;
 
   return (
@@ -60,6 +76,44 @@ async function Utenti({ searchParams }: { searchParams: PageProps<"/utenti">["se
     >
       <NoticeBox message={pick("message")} />
       <ErrorBox message={pick("error")} />
+      <Card className="mb-6">
+        <CardHeader
+          icon={<UserPlus />}
+          title="Invita una persona"
+          description="Scegli il ruolo, crea il link e mandalo tu alla persona. Il link vale 48 ore e una volta sola."
+        />
+        <div className="px-5 py-4">
+          <InviteForm action={createInvite} />
+        </div>
+        {invites.length > 0 && (
+          <div className="border-t">
+            <p className="px-5 pt-3 text-xs font-medium text-muted-foreground">Inviti in attesa</p>
+            <ul className="divide-y">
+              {invites.map((i) => (
+                <li key={i.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-2 font-medium">
+                      {i.invitee_name ?? "—"}
+                      <Pill className={ROLE_STYLES[i.role]}>{ROLE_LABELS[i.role]}</Pill>
+                    </p>
+                    <p className="text-muted-foreground">
+                      {i.invitee_email ? `${i.invitee_email} · ` : ""}scade il {formatExpiry(i.expires_at)}
+                      {i.created_by_name ? ` · da ${i.created_by_name}` : ""}
+                    </p>
+                  </div>
+                  <form action={deleteInvite}>
+                    <input type="hidden" name="id" value={i.id} />
+                    <button className={buttonClass("ghost", "sm")}>
+                      <Trash2 aria-hidden />
+                      Elimina
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Card>
       {error ? (
         <Alert tone="error">Impossibile caricare gli utenti.</Alert>
       ) : (

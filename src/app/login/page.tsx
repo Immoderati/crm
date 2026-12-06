@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import { LogIn, UserPlus } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { AuthLayout } from "@/components/auth-layout";
 import { Logo } from "@/components/logo";
 import { Alert, Field, Input, buttonClass } from "@/components/ui";
-import { signIn, signUp } from "./actions";
+import { signIn } from "./actions";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
@@ -62,16 +62,10 @@ async function LoginForm({
           Accedi
         </button>
 
-        <div className="relative my-1 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          Prima volta qui?
-          <span className="h-px flex-1 bg-border" />
-        </div>
-
-        <button formAction={signUp} className={buttonClass("secondary", "md", "w-full")}>
-          <UserPlus aria-hidden />
-          Registrati
-        </button>
+        <p className="mt-1 border-t pt-4 text-center text-sm text-muted-foreground">
+          Prima volta qui? Per creare un account serve un link d&apos;invito: chiedilo a un
+          amministratore.
+        </p>
       </form>
     </div>
   );
