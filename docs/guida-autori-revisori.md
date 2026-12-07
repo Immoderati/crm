@@ -93,7 +93,7 @@ secondi, mostrato da un'app sul tuo telefono. Vale per tutti. La prima volta
 (anche se hai già un account) la pagina "Verifica in due passaggi" ti fa
 attivare l'app. Meglio farlo **dal telefono**.
 
-1. Se non ce l'hai, installa sul telefono un'app per i codici: Google Authenticator, Microsoft Authenticator o 1Password. Su iPhone va bene anche l'app "Password".
+1. Serve un'app per i codici. Su iPhone c'è già: l'app "Password". Su Android installa Google Authenticator (gratis): nella pagina tocca "Google Authenticator per Android" e poi "Installa".
 2. Entra nella piattaforma dal telefono (capitolo 3, passi 1-4).
 3. Tocca "Aggiungi all'app dei codici". Si apre l'app e Immoderati viene aggiunto da solo.
 4. Torna alla pagina e scrivi le 6 cifre che l'app mostra per Immoderati nella casella "Codice a 6 cifre".
@@ -828,7 +828,7 @@ cambia la fonte. Gli articoli già pubblicati non cambiano.
 | "La verifica in due passaggi non è attiva sul server. Avvisa un amministratore." | Avvisa l'amministratore: la verifica va accesa nelle impostazioni di Supabase. |
 | "Qualcosa non ha funzionato. Ricarica la pagina e riprova…" o "Sessione scaduta. Esci e accedi di nuovo." | Clicca "Esci", rientra con email e password e riprova. |
 | Ho perso il telefono con l'app dei codici | Scrivi a un amministratore: clicca "Azzera 2FA" (capitolo 6.8.2), poi rientri e attivi il telefono nuovo. |
-| "Aggiungi all'app dei codici" non apre niente | Installa prima l'app dei codici (capitolo 3.1), poi tocca di nuovo il pulsante. Al computer usa il codice QR. |
+| "Aggiungi all'app dei codici" non apre niente | Su Android installa prima Google Authenticator (link "Google Authenticator per Android" nella pagina), poi tocca di nuovo il pulsante. Al computer usa il codice QR. |
 | "Per sicurezza ogni 30 giorni bisogna rientrare…" o "Non usavi il CRM da più di 7 giorni…" | Normale: entra di nuovo con email, password e codice (capitolo 3.2). |
 | "Sei uscito da tutti i dispositivi. Accedi di nuovo." | Hai cliccato "Esci da tutti i dispositivi": entra di nuovo. |
 | "Impossibile uscire dagli altri dispositivi. Riprova." | Ricarica la pagina (F5) e clicca di nuovo "Esci da tutti i dispositivi". |
