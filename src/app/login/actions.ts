@@ -2,11 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-
-function safeNext(value: FormDataEntryValue | null) {
-  const next = typeof value === "string" ? value : "";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/articoli";
-}
+import { MFA_PATH, safeNext } from "@/lib/session-policy";
 
 function back(params: Record<string, string>): never {
   redirect(`/login?${new URLSearchParams(params).toString()}`);
@@ -21,7 +17,8 @@ export async function signIn(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) back({ error: "Email o password non corretti.", next });
 
-  redirect(next);
+  // Secondo passaggio: il codice dell'app sul telefono (o la sua registrazione).
+  redirect(`${MFA_PATH}?${new URLSearchParams({ next }).toString()}`);
 }
 
 export async function signOut() {

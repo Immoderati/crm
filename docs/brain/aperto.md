@@ -56,6 +56,9 @@ Togli una riga quando è risolta (nella stessa PR).
   verifica DNS, invio di `sitemap.xml` e `sitemap-news.xml`, Bing importando da
   Search Console. Le variabili `*_SITE_VERIFICATION` servono solo senza DNS.
 - Piano Free di Supabase: il progetto va in pausa dopo un periodo senza attività.
+- **2FA**: c'è un solo admin. Se perde il telefono, il fattore si cancella dal
+  pannello Supabase. Conviene un secondo admin. Codici di recupero quando
+  Supabase li rende disponibili ([accesso.md](accesso.md)).
 
 ## Limiti noti
 
@@ -65,3 +68,8 @@ Togli una riga quando è risolta (nella stessa PR).
   quindi lì il primo filtro non può salvare i controlli e non si manda in
   revisione. Scelta voluta: la chiave segreta del database live non va nelle anteprime.
 - Il primo admin si imposta a mano con SQL (`README.md`).
+- "Azzera 2FA" non chiude le sessioni già aperte della persona (l'API admin di
+  Supabase non lo permette senza il suo token): per un telefono rubato, la
+  persona usa anche "Esci da tutti i dispositivi" o le si cambia la password.
+- "Esci da tutti i dispositivi": gli altri dispositivi restano dentro fino a
+  1 ora (durata dell'access token).

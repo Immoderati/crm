@@ -33,9 +33,11 @@ export const APP_SEGMENTS = new Set([
   "vecchi-link",
   // redazione
   "api",
+  "accesso",
   "articoli",
   "auth",
   "contatti",
+  "esci",
   "invito",
   "linea-editoriale",
   "login",

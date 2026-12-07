@@ -1,8 +1,10 @@
 "use server";
 
+import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 const text = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
@@ -30,11 +32,15 @@ function authMessage(error: { code?: string; message: string }, fallback: string
   }
 }
 
-// Controlla la password attuale rientrando con email e password.
+// Controlla la password attuale con un client a parte, senza cookie: così la
+// sessione del browser resta quella verificata con il codice (2FA).
 async function checkPassword(email: string | null, password: string) {
   if (!email || !password) return false;
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const probe = createPlainClient(supabaseUrl, supabasePublishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error } = await probe.auth.signInWithPassword({ email, password });
+  if (!error) await probe.auth.signOut({ scope: "local" });
   return !error;
 }
 
@@ -88,4 +94,13 @@ export async function updatePassword(formData: FormData) {
   if (error) go({ error: authMessage(error, "Impossibile cambiare la password.") });
 
   go({ message: "Password cambiata. Usala dal prossimo accesso." });
+}
+
+// Chiude la sessione su tutti i dispositivi (anche questo).
+export async function signOutEverywhere() {
+  await getCurrentUser();
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signOut({ scope: "global" });
+  if (error) go({ error: "Impossibile uscire dagli altri dispositivi. Riprova." });
+  redirect("/esci?motivo=ovunque");
 }
