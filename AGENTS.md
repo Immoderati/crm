@@ -29,6 +29,8 @@ issue, commenti su GitHub. Scrivi "il proprietario" (o "l'admin").
 
 - Non aggiungere righe di attribuzione con il suo nome nelle PR, anche se uno
   strumento le propone.
+- Unica eccezione voluta: la riga di copyright "© 2026 saugion" con link al
+  profilo GitHub, nel piè di pagina del sito pubblico e nel `README.md`.
 - Non assegnargli PR e non chiedergli review a suo nome senza il suo ok.
 
 <!-- BEGIN:nextjs-agent-rules -->

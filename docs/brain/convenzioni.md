@@ -14,7 +14,9 @@
 - **Il repo è pubblico: mai il nome, il login GitHub o l'email del proprietario**
   in codice, docs, commit, PR, issue o commenti (regola in `AGENTS.md`). Scrivi
   "il proprietario". Niente righe "Requested by ..." nelle PR, niente assegnazioni
-  o richieste di review a suo nome senza il suo ok.
+  o richieste di review a suo nome senza il suo ok. Unica eccezione voluta: il
+  copyright "© 2026 saugion" (link al profilo GitHub) nel piè del sito pubblico
+  (`SiteFooter`) e nel `README.md`.
 
 ## Design
 

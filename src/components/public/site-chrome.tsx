@@ -56,7 +56,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="mt-16 border-t bg-sidebar">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-10 pb-28 sm:flex-row md:pb-10 sm:items-start sm:justify-between sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-10 pb-6 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div className="max-w-sm">
           <span className="flex items-center gap-2.5">
             <Logo compact />
@@ -82,6 +82,13 @@ export function SiteFooter() {
           </li>
         </ul>
       </div>
+      {/* Anno fisso: con cacheComponents un `new Date()` qui bloccherebbe il prerender. */}
+      <p className="mx-auto max-w-6xl px-4 pb-28 text-xs text-muted-foreground sm:px-6 md:pb-10">
+        © 2026{" "}
+        <a href="https://github.com/saugion" rel="author" className={`rounded underline underline-offset-2 hover:text-foreground ${focus}`}>
+          saugion
+        </a>
+      </p>
     </footer>
   );
 }
