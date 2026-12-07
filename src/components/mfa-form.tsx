@@ -11,6 +11,10 @@ type Phase =
   | { kind: "verify"; factorIds: string[] }
   | { kind: "blocked"; message: string };
 
+const AUTHENTICATOR_ANDROID =
+  "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2";
+const AUTHENTICATOR_IOS = "https://apps.apple.com/app/google-authenticator/id388497605";
+
 // Messaggi di Supabase Auth (MFA) in italiano semplice.
 function mfaMessage(error: { code?: string; message?: string } | null) {
   switch (error?.code) {
@@ -126,8 +130,16 @@ export function MfaForm({ next }: { next: string }) {
       {phase.kind === "enroll" && (
         <ol className="flex list-decimal flex-col gap-3 pl-5 text-sm">
           <li>
-            Installa sul telefono un&apos;app per i codici, se non ce l&apos;hai: Google Authenticator,
-            Microsoft Authenticator o 1Password vanno bene.
+            Serve un&apos;app per i codici. Su iPhone c&apos;è già (l&apos;app &quot;Password&quot;). Su Android
+            installa Google Authenticator, è gratis:{" "}
+            <a href={AUTHENTICATOR_ANDROID} target="_blank" rel="noopener noreferrer" className="font-medium underline">
+              Google Authenticator per Android
+            </a>{" "}
+            (o{" "}
+            <a href={AUTHENTICATOR_IOS} target="_blank" rel="noopener noreferrer" className="underline">
+              per iPhone
+            </a>
+            , se la preferisci).
           </li>
           <li>
             Tocca il pulsante: si apre l&apos;app e Immoderati viene aggiunto da solo.

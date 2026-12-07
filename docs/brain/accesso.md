@@ -15,7 +15,7 @@ scadenze. Le regole pure stanno in `src/lib/session-policy.ts` (test in
    fattore TOTP verificato chiede il codice (`challengeAndVerify`, prova tutti i
    fattori verificati); se no toglie i fattori `unverified` rimasti e fa
    `mfa.enroll` TOTP. Mostra prima il pulsante "Aggiungi all'app dei codici"
-   (link `otpauth://` = `totp.uri`, apre l'app sul telefono), il QR e la chiave
+   (link `otpauth://` = `totp.uri`, apre l'app sul telefono; su iPhone l'app "Password" di sistema, su Android serve un'app: link a Google Authenticator su Play Store e App Store), il QR e la chiave
    solo dentro un `<details>` per chi è al computer. Dopo la verifica il token è
    `aal2` e si va a `next` con un caricamento completo della pagina.
 3. Il **proxy** (`src/lib/supabase/proxy.ts`), per ogni pagina privata e
