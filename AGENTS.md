@@ -13,12 +13,23 @@
    che riguardano i file toccati e scrivi nella descrizione della PR:
    "Brain controllato: nessun aggiornamento necessario (pagine controllate: ...)".
    Una PR senza aggiornamento del brain e senza questa frase **non è finita**.
-4. Ogni decisione non ovvia (scelta tra alternative, cosa chiesta da Saul,
+4. Ogni decisione non ovvia (scelta tra alternative, cosa chiesta dal proprietario,
    vincolo esterno) aggiunge una riga datata in `docs/brain/decisioni.md`.
    Ogni lacuna scoperta o lavoro rimandato va in `docs/brain/aperto.md`.
 5. Se trovi nel brain qualcosa che non corrisponde al codice, correggilo nella
    tua PR: il codice su `main` ha ragione, il brain deve seguirlo.
 6. Mai valori segreti nel brain: solo nomi delle variabili e dove sono impostate.
+
+## Privacy del proprietario (regola fissa)
+
+Il repository è **pubblico**. Il nome, il login GitHub e l'email del
+proprietario del progetto non devono comparire **da nessuna parte** di pubblico:
+codice, commenti, docs, brain, messaggi di commit, titoli e descrizioni di PR,
+issue, commenti su GitHub. Scrivi "il proprietario" (o "l'admin").
+
+- Non aggiungere righe di attribuzione con il suo nome nelle PR, anche se uno
+  strumento le propone.
+- Non assegnargli PR e non chiedergli review a suo nome senza il suo ok.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

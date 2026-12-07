@@ -91,7 +91,7 @@ semplice (`not-found-html.ts`). `APP_SEGMENTS` deve contenere ogni cartella di
   usa la proprietà "prefisso URL"; con immoderati.it meglio la verifica DNS.
 - Nessuna analisi del traffico nel codice: Search Console e Bing Webmaster
   bastano per ora (Bing importa anche da Search Console). Opzione futura:
-  Vercel Web Analytics (senza cookie), da decidere con Saul.
+  Vercel Web Analytics (senza cookie), da decidere con il proprietario.
 
 ## Core Web Vitals
 

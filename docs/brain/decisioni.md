@@ -17,7 +17,7 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   e il deploy si ferma se la migrazione fallisce.
 - **2026-12-06** Merge con **"Rebase and merge"**, rami senza commit di merge. Non
   proporre mai "Squash and merge".
-- **2026-12-06** IA con **Mistral** (non Claude), scelta di Saul. L'IA non
+- **2026-12-06** IA con **Mistral** (non Claude), scelta del proprietario. L'IA non
   aggiunge mai fonti e non cambia il testo senza l'ok dell'autore; decide il revisore.
 - **2026-12-06** Se l'IA è spenta o non risponde l'articolo può partire lo stesso
   (`inviaSeIaNonDisponibile`): la redazione non si blocca per un servizio esterno.
@@ -46,20 +46,20 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   autore poteva scriversi un verdetto "pass" con chiamate dirette alle API.
   Scelta rispetto a "calcolare il verdetto nel database": il risultato
   dell'IA arriva comunque dal server, quindi senza un segreto lato server un
-  autore potrebbe sempre falsificarlo. Chiesto da Saul (PR separata).
+  autore potrebbe sempre falsificarlo. Chiesto dal proprietario (PR separata).
 - **2026-12-06** Sito pubblico "Social First" (PR #11): `/` diventa la prima
   pagina dei lettori, l'area redazione resta ai suoi percorsi. Articoli su
   `/a/<slug>` (corto da condividere, nessun conflitto con le pagine della
   redazione); categorie/tag/autori con i nomi italiani dei percorsi WordPress.
   Condivisione: foglio nativo sul telefono, pannello sul computer, niente
   script di terze parti né UTM. Fonti = i link nel testo dell'articolo.
-  Scelte di Claude, non confermate da Saul.
+  Scelte di Claude, non confermate dal proprietario.
 - **2026-12-06** TypeScript resta su **6.0.x** invece di 7.0 (PR Dependabot
   #16 rompeva Lint, Typecheck, Test e Build): TypeScript 7 (in Go) non ha
   ancora un'API stabile e `typescript-eslint` 8.74 accetta solo `<6.1.0`.
   6.0 è l'ultima versione compatibile con tutta la catena (Next.js,
   ESLint, vitest). Node unico **26.x LTS** per locale, CI e Vercel (prima la
-  CI usava 22 e Vercel 26); `@types/node` 26. Chiesto da Saul.
+  CI usava 22 e Vercel 26); `@types/node` 26. Chiesto dal proprietario.
 - **2026-12-06** SEO nell'era delle risposte IA (PR SEO): crawler IA **tutti
   ammessi** di predefinito, perché una testata piccola ha più da guadagnare a
   essere letta e citata che a proteggersi; l'addestramento si chiude con una
@@ -67,8 +67,8 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   effetto provato (costo zero). Le fonti vanno in `citation` del NewsArticle.
   Nessuna analisi del traffico per ora (bastano Search Console e Bing). Vecchi
   URL WordPress: regole fisse nel proxy + ricerca per slug, 404 veri invece di
-  mandare al login. Scelte di Claude, non confermate da Saul.
-- **2026-12-06** Consumi e limiti dell'IA (chiesti da Saul tramite il
+  mandare al login. Scelte di Claude, non confermate dal proprietario.
+- **2026-12-06** Consumi e limiti dell'IA (chiesti dal proprietario tramite il
   coordinatore): registro `ai_usage` scritto solo dal server, limiti
   giornalieri **per numero** (controlli, revisioni) e **per minuti**
   (dettatura), più un **tetto mensile in euro** per tutta la redazione. Valori
@@ -77,14 +77,14 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   mandare lo stesso** (il revisore lo vede), per non fermare la redazione;
   revisione assistita e dettatura invece non partono. Se non si può contare il
   consumo l'IA non parte. Prezzi per modello stimati per eccesso (dollari
-  usati come euro). Scelte di Claude, non confermate da Saul.
+  usati come euro). Scelte di Claude, non confermate dal proprietario.
 - **2026-12-06** La revisione assistita usa un **modello più potente**
-  (richiesta di Saul): `mistral-large-latest` (Mistral Large, a dicembre 2026
+  (richiesta del proprietario): `mistral-large-latest` (Mistral Large, a dicembre 2026
   Large 4 a 0,70/2,10 $ per milione di token secondo fonti terze). Mistral
   Medium 3.5 (alias `mistral-medium-latest`, usato dal primo filtro) costa di
   più (1,50/7,50 $) ed è indicato da Mistral come deprecato dal 31/10/2026 in
   favore di Large 4: da rivalutare anche per il primo filtro (vedi [aperto](aperto.md)).
-- **2026-12-06** Fonti più affidabili (chieste da Saul tramite il
+- **2026-12-06** Fonti più affidabili (chieste dal proprietario tramite il
   coordinatore). **Elenco fonti senza IA**: `blocca` ferma l'articolo nel
   database (`submit_post` **e** `approve_post`, perché un dominio può essere
   bloccato dopo l'invio), `segnala` è solo un avviso ben visibile; scelta di
@@ -97,12 +97,17 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   un controllo DNS separato. **Fonti deboli** anche nel primo filtro, nella
   stessa chiamata IA (nessun consumo in più), con motivo obbligatorio.
 - **2026-12-07** Verifica in due passaggi (TOTP) **obbligatoria per tutti**,
-  chiesta da Saul, e imposta anche nel database (policy restrittive su `aal2`),
+  chiesta dal proprietario, e imposta anche nel database (policy restrittive su `aal2`),
   non solo nel proxy: con la sola password non si usano nemmeno le API.
-  Niente QR come primo passo (Saul vuole "cliccare un link"): pulsante
+  Niente QR come primo passo (il proprietario vuole "cliccare un link"): pulsante
   `otpauth://` che apre l'app, QR solo per chi è al computer. Niente secondo
-  telefono di riserva (troppo complicato per Saul): recupero = "Azzera 2FA" da
+  telefono di riserva (troppo complicato per il proprietario): recupero = "Azzera 2FA" da
   un admin. Email come secondo fattore non esiste in Supabase MFA; SMS costa.
 - **2026-12-07** Scadenze di sessione fatte dall'app (Supabase Free non le ha):
   30 giorni dal login per tutti (claim `amr`), 7 giorni di inattività per gli
   admin (cookie di attività). Access token Supabase lasciato a 1 ora.
+- **2026-12-07** Il repo è pubblico: il proprietario non vuole il suo nome
+  visibile. Tolto da docs e brain (sostituito con "il proprietario"); regola
+  fissa in `AGENTS.md` e `convenzioni.md`. Lo storico git (nome del committer
+  nei commit uniti da GitHub) non è stato riscritto: richiederebbe un force-push
+  su `main`.

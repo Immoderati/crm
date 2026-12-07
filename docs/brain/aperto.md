@@ -39,7 +39,7 @@ Togli una riga quando è risolta (nella stessa PR).
   ripete da solo nel tempo (link che muoiono dopo la pubblicazione).
 - **Prossimo passo proposto**: agente che suggerisce **fonti candidate** per
   fonti mancanti o deboli (ricerca web, l'autore sceglie; mai inserite da
-  sole). Da decidere con Saul: motore di ricerca, costi, limiti in `ai_usage`.
+  sole). Da decidere con il proprietario: motore di ricerca, costi, limiti in `ai_usage`.
 - **TypeScript 7**: passare quando `typescript-eslint` lo supporta (atteso
   con TypeScript 7.1 e la sua nuova API). Allora togliere la regola `ignore`
   di `typescript` in `.github/dependabot.yml` e la tilde `~6.0.3` in `package.json`.
@@ -47,11 +47,11 @@ Togli una riga quando è risolta (nella stessa PR).
 ## Da verificare o configurare (fuori dal codice)
 
 - `MISTRAL_API_KEY` su Production e Preview: necessaria per filtro e dettatura.
-- Vecchio progetto Vercel `immoderati-crm-prova` da eliminare (lo fa Saul).
+- Vecchio progetto Vercel `immoderati-crm-prova` da eliminare (lo fa il proprietario).
 - SMTP proprio per Supabase Auth: non configurato (recupero password ed
   email di cambio indirizzo arrivano solo ai membri del team Supabase).
-- **SEO, passi di Saul** (vedi [seo.md](seo.md)): **in pausa** per scelta di
-  Saul finché `immoderati.it` (dominio su SiteGround) non punta a Vercel. Poi:
+- **SEO, passi del proprietario** (vedi [seo.md](seo.md)): **in pausa** per scelta del
+  proprietario finché `immoderati.it` (dominio su SiteGround) non punta a Vercel. Poi:
   `NEXT_PUBLIC_SITE_URL`, proprietà "Dominio" in Google Search Console con
   verifica DNS, invio di `sitemap.xml` e `sitemap-news.xml`, Bing importando da
   Search Console. Le variabili `*_SITE_VERIFICATION` servono solo senza DNS.
