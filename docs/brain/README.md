@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-06 (fonti più affidabili: elenco fonti bloccate o da segnalare, controllo dei link, motivo delle fonti deboli; prima: consumi e limiti dell'IA)
+Ultimo aggiornamento: 2026-12-07 (verifica in due passaggi obbligatoria, scadenza delle sessioni, "Esci da tutti i dispositivi"; prima: fonti più affidabili)
 
 ## Cosa leggere per cosa
 
@@ -20,6 +20,7 @@ Ultimo aggiornamento: 2026-12-06 (fonti più affidabili: elenco fonti bloccate o
 | Lavorare sul filtro IA, sulla revisione assistita o sulla dettatura | [ia](ia.md) |
 | Consumi, costi e limiti dell'IA, pagina "Consumi IA" | [ia](ia.md#consumi-e-limiti), [dati](dati.md#consumi-ia) |
 | Fonti bloccate o da segnalare, controllo dei link (SSRF), fonti deboli | [fonti](fonti.md), [dati](dati.md#fonti) |
+| Login, 2FA, durata delle sessioni, uscita forzata | [accesso](accesso.md) |
 | Aggiungere una variabile d'ambiente o capire un deploy fallito | [deploy](deploy.md) |
 | Sapere dove stanno Supabase, Vercel, Mistral, il vecchio sito | [servizi](servizi.md) |
 | Capire perché si è scelto qualcosa | [decisioni](decisioni.md) |
@@ -34,6 +35,7 @@ Ultimo aggiornamento: 2026-12-06 (fonti più affidabili: elenco fonti bloccate o
 
 - [architettura.md](architettura.md): stack, cartelle, pagine, flusso di una richiesta.
 - [dati.md](dati.md): tabelle, ruoli, RLS, stati degli articoli, invio in revisione, inviti, tabelle IA.
+- [accesso.md](accesso.md): login, verifica in due passaggi obbligatoria, durata delle sessioni, uscita.
 - [ia.md](ia.md): primo filtro, revisione assistita, linea editoriale, dettatura (Mistral), consumi e limiti.
 - [fonti.md](fonti.md): elenco fonti della redazione, controllo dei link (sicurezza SSRF), fonti deboli.
 - [seo.md](seo.md): canonici, sitemap, robots e crawler IA, JSON-LD, llms.txt, redirect dei vecchi URL.

@@ -20,7 +20,9 @@ vecchio archivio.
 ## Flusso di una richiesta
 
 1. `src/proxy.ts` → `src/lib/supabase/proxy.ts` aggiorna la sessione Supabase e
-   manda a `/login` chi non è autenticato. Percorsi pubblici: `/login`,
+   manda a `/login` chi non è autenticato; chi ha solo la password va a
+   `/accesso/verifica` (2FA), sessioni troppo vecchie a `/esci`: vedi
+   [accesso.md](accesso.md). Percorsi pubblici: `/login`, `/esci`,
    `/auth/*`, `/invito/*` e tutto il sito pubblico (`/`, `/a`, `/categoria`,
    `/tag`, `/autore`, `/cerca`, `/feed`, `/p`, sitemap, robots, `llms.txt`,
    immagini OG), per cui il proxy esce subito senza toccare la sessione. Prima
@@ -44,21 +46,24 @@ vecchio archivio.
 | `src/lib/public/` | `data.ts`: letture del sito pubblico, **sempre come `anon`** (client senza cookie), `use cache` + `cacheLife("minutes")` + `cacheTag("posts")`; `site.ts`: URL del sito, percorsi, fonti estratte dai link del testo, tempo di lettura, HTML WordPress → testo; `og.tsx`: immagine social 1200×630 e logo; `seo.ts` (titoli, descrizioni, canonici, JSON-LD), `sitemaps.ts`, `crawlers.ts` (robots), `legacy.ts` (vecchi URL), `llms.ts` |
 | `src/components/public/` | `post-card` (schede e griglia), `share` (`ShareBar`, `ShareButton`, `FloatingShare`, `Toaster`: Web Share API + WhatsApp, Telegram, X, Facebook, LinkedIn, Bluesky, email, copia link; pannello = `popover` nativo), `site-chrome` (testata, piè, paginazione), `listing`, `term-page`, `json-ld`, icone dei social inline |
 | `src/app/login/` | Accesso e uscita (niente registrazione pubblica) |
+| `src/app/accesso/verifica/`, `src/components/mfa-form.tsx` | Secondo passaggio: registrazione dell'app dei codici o codice a 6 cifre ([accesso.md](accesso.md)) |
+| `src/app/esci/route.ts` | Uscita (anche forzata: `?motivo=scaduta`, `inattivita`, `ovunque`) |
 | `src/app/invito/[token]/` | Creazione account da link di invito |
 | `src/app/auth/callback/route.ts` | Ritorno dai link email di Supabase |
 | `src/app/articoli/` | Elenco "I miei articoli", `nuovo/`, `[id]/` (editor, filtro IA, revisione). Quasi tutta la logica editoriale è in `articoli/actions.ts` |
 | `src/app/revisione/` | Coda "Da revisionare" (revisori) |
 | `src/app/linea-editoriale/` | Lettura (chi scrive) e `modifica/` (admin) |
-| `src/app/utenti/` | Utenti, ruoli e inviti (admin) |
+| `src/app/utenti/` | Utenti, ruoli, inviti e "Azzera 2FA" (admin) |
 | `src/app/fonti/` | Elenco fonti: lettura per chi scrive, aggiunta/modifica/rimozione per l'admin ([fonti.md](fonti.md)) |
 | `src/app/consumi-ia/` | Consumi IA (admin): spesa del mese, chi usa l'IA, ultimi usi, limiti e prezzi per modello ([ia.md](ia.md#consumi-e-limiti)) |
-| `src/app/profilo/` | Nome, email, password |
+| `src/app/profilo/` | Nome, email, password, "Esci da tutti i dispositivi" |
 | `src/app/contatti/` | Rubrica contatti (tutti gli abilitati) |
 | `src/app/api/trascrivi/route.ts` | Dettatura: audio → testo (Mistral Voxtral) |
 | `src/components/app-shell.tsx` | Menu laterale e struttura delle pagine di lavoro; le voci dipendono dal ruolo |
 | `src/components/ui/index.tsx` | Componenti base: `Button`, `Input`, `Textarea`, `Select`, `Field`, `Card`, `CardHeader`, `Alert`, `EmptyState`, `Avatar`, `Pill` |
 | `src/components/*.tsx` | Pezzi specifici: `post-form`, `ai-report`, `ai-review-report`, `source-check` (riquadro "Fonti" e avviso fonti in elenco), `weak-sources`, `dictation`, `source-link-input`, `guideline-findings`, `invite-form`, `status-badge`, `simple-markdown`, `linkified`, `mobile-nav`, `form-pending` |
-| `src/lib/auth.ts` | Utente corrente, ruoli ed etichette dei ruoli |
+| `src/lib/auth.ts` | Utente corrente, ruoli ed etichette dei ruoli; uscita forzata degli admin inattivi |
+| `src/lib/session-policy.ts` | Regole pure di 2FA, durata delle sessioni e inattività ([accesso.md](accesso.md)) |
 | `src/lib/posts.ts` | Etichette e colori degli stati, `slugify` (come WordPress), date in ora di Roma |
 | `src/lib/supabase/` | Client browser/server/proxy; `admin.ts` usa la chiave segreta (inviti, controlli IA, registro dei consumi IA) |
 | `src/lib/ai/` | Filtro IA, revisione assistita, standard, chiamate Mistral ([ia.md](ia.md)) |

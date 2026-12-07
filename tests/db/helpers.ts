@@ -20,14 +20,16 @@ export class Db {
   // Esegue come: un utente (ruolo authenticated + JWT), anon, "service"
   // (ruolo service_role: il server con la chiave segreta, come l'app salva i
   // controlli IA) o "system" (il superutente: come le migrazioni).
-  async as(who: Who) {
+  // Gli utenti hanno di default fatto la verifica in due passaggi (aal2);
+  // { aal: "aal1" } simula chi è entrato solo con la password.
+  async as(who: Who, opts: { aal?: "aal1" | "aal2" } = {}) {
     await this.client.query("reset role");
     if (who === "system" || who === "service") {
       await this.client.query("select set_config('request.jwt.claims', '', true)");
       if (who === "service") await this.client.query("set local role service_role");
       return;
     }
-    const claims = who === "anon" ? { role: "anon" } : { sub: who.id, role: "authenticated", email: who.email };
+    const claims = who === "anon" ? { role: "anon" } : { sub: who.id, role: "authenticated", email: who.email, aal: opts.aal ?? "aal2" };
     await this.client.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(claims)]);
     await this.client.query(who === "anon" ? "set local role anon" : "set local role authenticated");
   }

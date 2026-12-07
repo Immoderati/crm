@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Save, Trash2, UserPlus } from "lucide-react";
+import { RotateCcw, Save, Trash2, UserPlus } from "lucide-react";
 import {
   AppShell,
   ErrorBox,
@@ -11,9 +11,10 @@ import { Alert, Avatar, Card, CardHeader, Pill, Select, buttonClass } from "@/co
 import { InviteForm } from "@/components/invite-form";
 import { getCurrentUser, isAdmin, ROLE_LABELS, type AppRole } from "@/lib/auth";
 import { formatDate } from "@/lib/posts";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
-import { createInvite, deleteInvite, setRole } from "./actions";
+import { createInvite, deleteInvite, resetMfa, setRole } from "./actions";
 
 type UserRow = { id: string; email: string; display_name: string | null; role: AppRole; created_at: string };
 
@@ -64,6 +65,7 @@ async function Utenti({ searchParams }: { searchParams: PageProps<"/utenti">["se
   const { data: inviteData } = await supabase.rpc("admin_list_invites");
   const invites = (inviteData ?? []) as InviteRow[];
   const waiting = users.filter((u) => u.role === "pending").length;
+  const mfa = await mfaStatus();
 
   return (
     <AppShell
@@ -140,6 +142,24 @@ async function Utenti({ searchParams }: { searchParams: PageProps<"/utenti">["se
                       {u.role === "pending" && <Pill className={ROLE_STYLES.pending}>Nuovo</Pill>}
                     </p>
                     <p className="truncate text-sm text-muted-foreground">{u.email}</p>
+                    {mfa && (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                        {mfa.has(u.id) ? (
+                          <span className="text-muted-foreground">Verifica in due passaggi attiva</span>
+                        ) : (
+                          <span className="text-amber-700 dark:text-amber-300">Telefono non ancora registrato</span>
+                        )}
+                        {mfa.has(u.id) && u.id !== user.id && (
+                          <form action={resetMfa}>
+                            <input type="hidden" name="id" value={u.id} />
+                            <button className={buttonClass("ghost", "sm", "h-7 px-2 text-xs")}>
+                              <RotateCcw aria-hidden />
+                              Azzera 2FA
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -175,5 +195,18 @@ async function Utenti({ searchParams }: { searchParams: PageProps<"/utenti">["se
         </Card>
       )}
     </AppShell>
+  );
+}
+
+// Chi ha registrato almeno un telefono (serve la chiave segreta; senza, null).
+async function mfaStatus(): Promise<Set<string> | null> {
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  if (error) return null;
+  return new Set(
+    data.users
+      .filter((u) => (u.factors ?? []).some((f) => f.status === "verified"))
+      .map((u) => u.id),
   );
 }

@@ -42,7 +42,9 @@ Enum: `app_role` (`pending`, `staff`, `autore`, `revisore`, `admin`),
 
 Funzioni in `private`: `is_staff()` = qualsiasi ruolo tranne `pending`;
 `is_writer()` = autore, revisore, admin; `is_reviewer()` = revisore, admin;
-`is_admin()`. `staff` vuol dire "solo contatti". Il primo admin si imposta a mano
+`is_admin()`. `staff` vuol dire "solo contatti". Senza verifica in due passaggi
+(token `aal1`) `current_role()` è null e ogni tabella di `public` ha la policy
+restrittiva `"2FA richiesta"`: vedi [accesso.md](accesso.md#nel-database-la-regola-vera). Il primo admin si imposta a mano
 con SQL (vedi `README.md`).
 
 ## Stati degli articoli

@@ -96,3 +96,13 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   SSRF con controllo dell'indirizzo dentro la connessione (`lookup`) invece di
   un controllo DNS separato. **Fonti deboli** anche nel primo filtro, nella
   stessa chiamata IA (nessun consumo in più), con motivo obbligatorio.
+- **2026-12-07** Verifica in due passaggi (TOTP) **obbligatoria per tutti**,
+  chiesta da Saul, e imposta anche nel database (policy restrittive su `aal2`),
+  non solo nel proxy: con la sola password non si usano nemmeno le API.
+  Niente QR come primo passo (Saul vuole "cliccare un link"): pulsante
+  `otpauth://` che apre l'app, QR solo per chi è al computer. Niente secondo
+  telefono di riserva (troppo complicato per Saul): recupero = "Azzera 2FA" da
+  un admin. Email come secondo fattore non esiste in Supabase MFA; SMS costa.
+- **2026-12-07** Scadenze di sessione fatte dall'app (Supabase Free non le ha):
+  30 giorni dal login per tutti (claim `amr`), 7 giorni di inattività per gli
+  admin (cookie di attività). Access token Supabase lasciato a 1 ora.

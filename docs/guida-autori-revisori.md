@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 6 dicembre 2026 (fonti più affidabili: "Elenco fonti" con le fonti bloccate o da segnalare, controllo dei link delle fonti, il perché delle fonti deboli)
+Ultimo aggiornamento: 7 dicembre 2026 (verifica in due passaggi obbligatoria per tutti, rientro dopo 30 giorni, "Esci da tutti i dispositivi", "Azzera 2FA" per gli amministratori)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -59,7 +59,7 @@ di almeno 8 caratteri.
 4. Nella casella "Email" scrivi la tua email. Se è già scritta e grigia, l'invito vale solo per quella email.
 5. Nella casella "Password" scegli una password di **almeno 8 caratteri**. Scrivila da qualche parte: ti servirà.
 6. Clicca "Crea account".
-7. Entri subito nella piattaforma, con il tuo ruolo. Fatto.
+7. Compare la pagina "Verifica in due passaggi": attivala come spiegato nel capitolo 3.1. Dopo entri nella piattaforma, con il tuo ruolo.
 
 Se invece vedi "Account creato. Apri l'email di conferma che ti abbiamo mandato
 e clicca il link, poi entra.": apri la tua casella di posta (guarda anche nello
@@ -76,11 +76,41 @@ chiedi il link a un amministratore.
 2. Scorri fino in fondo alla pagina e clicca "Area redazione".
 3. Se non sei già dentro, compare la pagina di accesso. Scrivi la tua email e la tua password.
 4. Clicca "Accedi".
-5. Arrivi alla pagina "I miei articoli". Se il tuo ruolo è "Solo contatti", clicca "Contatti" in alto.
+5. Compare la pagina "Verifica in due passaggi". Apri sul telefono l'app dei codici e scrivi le 6 cifre di Immoderati nella casella "Codice a 6 cifre".
+6. Clicca "Verifica".
+7. Arrivi alla pagina "I miei articoli". Se il tuo ruolo è "Solo contatti", clicca "Contatti" in alto.
+
+La prima volta, al posto del passo 5, la pagina ti chiede di attivare la verifica: vedi il capitolo 3.1.
 
 **Per uscire:** nel menu, in basso sotto il tuo nome, clicca "Esci" (su telefono prima tocca "Menu"). Torni alla pagina di accesso.
 
 Usi un computer condiviso? Clicca sempre "Esci" quando hai finito.
+
+### 3.1 Prima volta: attivare la verifica in due passaggi
+
+Per entrare servono la password **e** un codice di 6 cifre che cambia ogni 30
+secondi, mostrato da un'app sul tuo telefono. Vale per tutti. La prima volta
+(anche se hai già un account) la pagina "Verifica in due passaggi" ti fa
+attivare l'app. Meglio farlo **dal telefono**.
+
+1. Se non ce l'hai, installa sul telefono un'app per i codici: Google Authenticator, Microsoft Authenticator o 1Password. Su iPhone va bene anche l'app "Password".
+2. Entra nella piattaforma dal telefono (capitolo 3, passi 1-4).
+3. Tocca "Aggiungi all'app dei codici". Si apre l'app e Immoderati viene aggiunto da solo.
+4. Torna alla pagina e scrivi le 6 cifre che l'app mostra per Immoderati nella casella "Codice a 6 cifre".
+5. Tocca "Attiva e entra". Fatto: dalla prossima volta l'app ti darà il codice.
+
+Sei al computer? Clicca "Sei al computer? Inquadra il codice QR con il
+telefono" e inquadra il quadrato con l'app (tasto "+"). Se non riesci,
+scrivi nell'app la chiave che compare sotto. Poi fai i passi 4 e 5.
+
+Hai perso o cambiato il telefono? Scrivi a un amministratore: azzera la tua
+verifica (capitolo 6.8.2) e al prossimo accesso la attivi di nuovo sul
+telefono nuovo.
+
+### 3.2 Quando bisogna rientrare
+
+- Ogni **30 giorni** bisogna rientrare con password e codice. Compare la pagina di accesso con "Per sicurezza ogni 30 giorni bisogna rientrare. Accedi di nuovo."
+- Gli **amministratori** devono rientrare anche se non usano la piattaforma per più di **7 giorni**.
 
 ---
 
@@ -530,6 +560,17 @@ email (se c'è), quando scadono e chi li ha creati.
 
 Non puoi cambiare il tuo ruolo (per non chiuderti fuori per sbaglio).
 
+### 6.8.2 Amministratore: azzerare la verifica in due passaggi (telefono perso)
+
+1. Clicca "Utenti" nel menu, sotto "Amministrazione".
+2. Sotto l'email di ogni persona leggi "Verifica in due passaggi attiva" oppure "Telefono non ancora registrato".
+3. Trova la persona che ha perso il telefono e clicca "Azzera 2FA".
+4. Compare "Verifica in due passaggi azzerata: al prossimo accesso la persona registrerà di nuovo il telefono."
+5. Avvisa la persona: entra con email e password e attiva la verifica sul telefono nuovo (capitolo 3.1).
+
+Non puoi azzerare la tua. Se l'unico amministratore perde il telefono, la
+verifica si azzera dal pannello di Supabase (chi gestisce il sito sa come fare).
+
 ### 6.8b Amministratore: limiti e consumi dell'IA ("Consumi IA")
 
 Primo filtro, revisione assistita e dettatura usano un servizio IA a
@@ -653,6 +694,14 @@ Ogni persona (anche chi è "In attesa") può cambiare i propri dati.
 4. Clicca "Cambia password".
 5. Compare "Password cambiata. Usala dal prossimo accesso."
 
+### Uscire da tutti i dispositivi
+
+Hai lasciato la piattaforma aperta su un altro computer o hai perso il telefono?
+
+1. Nel riquadro "Accesso e dispositivi" clicca "Esci da tutti i dispositivi".
+2. Compare la pagina di accesso con "Sei uscito da tutti i dispositivi. Accedi di nuovo."
+3. Su ogni altro computer o telefono l'accesso si chiude entro un'ora al massimo.
+
 ---
 
 🚧 **In arrivo**: avvisi via email quando un articolo viene mandato in
@@ -774,6 +823,17 @@ cambia la fonte. Gli articoli già pubblicati non cambiano.
 | Cosa vedi | Cosa fare |
 | --- | --- |
 | "Email o password non corretti." | Controlla che l'email sia scritta giusta e che il tasto Maiuscole (Caps Lock) sia spento. Riprova. |
+| "Codice sbagliato o scaduto…" | Scrivi le 6 cifre che vedi **adesso** nell'app (cambiano ogni 30 secondi). Se sbaglia ancora, nelle impostazioni del telefono metti data e ora automatiche. |
+| "Il codice ha 6 cifre." | Scrivi tutte e 6 le cifre, senza lettere. |
+| "La verifica in due passaggi non è attiva sul server. Avvisa un amministratore." | Avvisa l'amministratore: la verifica va accesa nelle impostazioni di Supabase. |
+| "Qualcosa non ha funzionato. Ricarica la pagina e riprova…" o "Sessione scaduta. Esci e accedi di nuovo." | Clicca "Esci", rientra con email e password e riprova. |
+| Ho perso il telefono con l'app dei codici | Scrivi a un amministratore: clicca "Azzera 2FA" (capitolo 6.8.2), poi rientri e attivi il telefono nuovo. |
+| "Aggiungi all'app dei codici" non apre niente | Installa prima l'app dei codici (capitolo 3.1), poi tocca di nuovo il pulsante. Al computer usa il codice QR. |
+| "Per sicurezza ogni 30 giorni bisogna rientrare…" o "Non usavi il CRM da più di 7 giorni…" | Normale: entra di nuovo con email, password e codice (capitolo 3.2). |
+| "Sei uscito da tutti i dispositivi. Accedi di nuovo." | Hai cliccato "Esci da tutti i dispositivi": entra di nuovo. |
+| "Impossibile uscire dagli altri dispositivi. Riprova." | Ricarica la pagina (F5) e clicca di nuovo "Esci da tutti i dispositivi". |
+| "Non puoi azzerare la tua verifica in due passaggi da qui." o "Solo un amministratore può azzerare la verifica in due passaggi." | L'azzeramento lo fa un altro amministratore. |
+| "Impossibile azzerare la verifica in due passaggi." o "Manca la chiave segreta di Supabase sul server…" | (Amministratore) Ricarica la pagina e riprova. Se succede ancora, la verifica si azzera dal pannello di Supabase. |
 | Ho dimenticato la password | 🚧 Il recupero password non c'è ancora. Scrivi all'amministratore. (Se la ricordi e vuoi solo cambiarla, vedi capitolo 7.) |
 | Non trovo l'email di conferma | Guarda nello spam. Aspetta 10 minuti. Se ancora non c'è, scrivi all'amministratore. |
 | Riquadro giallo "in attesa di abilitazione" | Normale: vedi capitolo 4. |

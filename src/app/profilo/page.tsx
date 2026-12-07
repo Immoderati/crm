@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { KeyRound, Mail, Save, UserRound } from "lucide-react";
+import { KeyRound, LogOut, Mail, Save, ShieldCheck, UserRound } from "lucide-react";
 import {
   AppShell,
   ErrorBox,
@@ -9,7 +9,7 @@ import {
 import { Avatar, Card, CardHeader, Field, Input, Pill, buttonClass } from "@/components/ui";
 import { ROLE_LABELS, getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { updateEmail, updateName, updatePassword } from "./actions";
+import { signOutEverywhere, updateEmail, updateName, updatePassword } from "./actions";
 
 export default function ProfiloPage({ searchParams }: PageProps<"/profilo">) {
   return (
@@ -122,6 +122,20 @@ async function Profilo({ searchParams }: { searchParams: PageProps<"/profilo">["
                 Cambia password
               </button>
             </div>
+          </form>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardHeader
+            icon={<ShieldCheck />}
+            title="Accesso e dispositivi"
+            description="Per entrare servono la password e il codice dell'app sul telefono. Hai perso il telefono? Chiedi a un amministratore di azzerare la verifica. Hai lasciato il CRM aperto su un altro computer? Esci da tutti i dispositivi."
+          />
+          <form action={signOutEverywhere} className="border-t p-5">
+            <button className={buttonClass("secondary")}>
+              <LogOut aria-hidden />
+              Esci da tutti i dispositivi
+            </button>
           </form>
         </Card>
       </div>

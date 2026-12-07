@@ -2,8 +2,19 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabasePublishableKey, supabaseUrl } from "./env";
 import { isUnknownPath, legacyRedirect } from "@/lib/public/legacy";
+import {
+  ACTIVITY_COOKIE,
+  ACTIVITY_HEADER,
+  MFA_PATH,
+  SIGN_OUT_PATH,
+  activityNeedsRefresh,
+  hasMfa,
+  parseActivity,
+  sessionTooOld,
+  type SessionClaims,
+} from "@/lib/session-policy";
 
-const PUBLIC_PATHS = ["/", "/login", "/auth", "/invito"];
+const PUBLIC_PATHS = ["/", "/login", "/auth", "/invito", SIGN_OUT_PATH];
 
 // Sito pubblico per i lettori: niente sessione da aggiornare, niente login.
 const PUBLIC_SITE = ["/a", "/categoria", "/tag", "/autore", "/cerca", "/feed", "/p", "/vecchi-link"];
@@ -42,6 +53,12 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
+  // Ultima attività: la pagina riceve il valore *precedente* (per l'inattività
+  // degli admin, controllata in getCurrentUser). L'header arriva solo dal proxy.
+  const lastActivity = parseActivity(request.cookies.get(ACTIVITY_COOKIE)?.value);
+  request.headers.delete(ACTIVITY_HEADER);
+  if (lastActivity !== null) request.headers.set(ACTIVITY_HEADER, String(lastActivity));
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
@@ -66,14 +83,46 @@ export async function updateSession(request: NextRequest) {
 
   // Non inserire codice tra createServerClient e getClaims.
   const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
+  const user = data?.claims as (SessionClaims & Record<string, unknown>) | undefined;
+  const { pathname } = request.nextUrl;
 
-  if (!user && !isPublic(request.nextUrl.pathname)) {
+  if (isPublic(pathname)) return response;
+
+  if (!user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", request.nextUrl.pathname);
+    url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
 
+  // Durata massima della sessione (per tutti).
+  if (sessionTooOld(user)) {
+    return redirectKeepingCookies(new URL(`${SIGN_OUT_PATH}?motivo=scaduta`, request.url), response);
+  }
+
+  // Verifica in due passaggi obbligatoria: senza, si vede solo la pagina del codice.
+  if (!hasMfa(user) && pathname !== MFA_PATH) {
+    const url = new URL(MFA_PATH, request.url);
+    url.searchParams.set("next", pathname + request.nextUrl.search);
+    return redirectKeepingCookies(url, response);
+  }
+
+  if (activityNeedsRefresh(lastActivity)) {
+    response.cookies.set(ACTIVITY_COOKIE, String(Date.now()), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      path: "/",
+      maxAge: 400 * 24 * 60 * 60,
+    });
+  }
+
   return response;
+}
+
+// Redirect che non perde i cookie della sessione appena rinnovata.
+function redirectKeepingCookies(url: URL, from: NextResponse) {
+  const redirect = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+  return redirect;
 }

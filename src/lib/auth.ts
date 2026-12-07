@@ -1,6 +1,15 @@
 import "server-only";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import {
+  ACTIVITY_HEADER,
+  MFA_PATH,
+  SIGN_OUT_PATH,
+  adminIdleTooLong,
+  hasMfa,
+  parseActivity,
+} from "@/lib/session-policy";
 
 export type AppRole = "pending" | "staff" | "autore" | "revisore" | "admin";
 
@@ -31,6 +40,8 @@ export async function getCurrentUser(): Promise<CurrentUser> {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (!claims) redirect("/login");
+  // Il proxy lo controlla già; qui è una seconda difesa.
+  if (!hasMfa(claims)) redirect(MFA_PATH);
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -38,10 +49,18 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     .eq("id", claims.sub)
     .single();
 
+  const role = (profile?.role as AppRole | undefined) ?? "pending";
+
+  // Amministratori: si rientra dopo troppi giorni senza usare il CRM.
+  // L'ultima attività la passa il proxy (valore precedente al suo aggiornamento).
+  if (role === "admin" && adminIdleTooLong(parseActivity((await headers()).get(ACTIVITY_HEADER)))) {
+    redirect(`${SIGN_OUT_PATH}?motivo=inattivita`);
+  }
+
   return {
     id: claims.sub,
     email: (claims.email as string | undefined) ?? null,
     displayName: profile?.display_name ?? null,
-    role: (profile?.role as AppRole | undefined) ?? "pending",
+    role,
   };
 }

@@ -51,6 +51,8 @@
    helper in `private`; `revoke ... from public, anon` e `grant` esplicito.
 4. Ogni tabella nuova: `enable row level security` + policy con nome leggibile
    (`"tabella: cosa chi"`). Usa `(select private.is_xxx())` nelle policy.
+   In più la policy restrittiva `"2FA richiesta"` (copia da
+   `20261207100000_mfa_required.sql`): senza, `tests/db/mfa.test.ts` fallisce.
 5. Un valore nuovo di un enum va in un file a parte (non si usa nella stessa transazione).
 6. Non toccare le tabelle compatibili WordPress: crea tabelle nuove.
 7. Va online da sola al merge ([deploy.md](deploy.md)). Aggiorna [dati.md](dati.md).
