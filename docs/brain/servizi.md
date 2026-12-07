@@ -5,11 +5,11 @@ Solo identificativi, nessun segreto. I valori delle chiavi stanno su Vercel.
 | Servizio | Cosa | Identificativi |
 | --- | --- | --- |
 | GitHub | Codice | `Immoderati/crm`, **pubblico**, ramo di produzione `main` |
-| Vercel | Hosting e deploy | team "Saul's projects", progetto `immoderati-crm`, regione `fra1`, URL https://immoderati-crm-six.vercel.app; anteprime dietro login Vercel. Piano Hobby |
+| Vercel | Hosting e deploy | team Vercel del proprietario, progetto `immoderati-crm`, regione `fra1`, URL https://immoderati-crm-six.vercel.app; anteprime dietro login Vercel. Piano Hobby |
 | Supabase | Database e login | progetto `immoderati-crm`, ref `vgqjafwtuwfybpspwypw`, eu-central-1, piano Free (secondo e ultimo progetto gratuito dell'organizzazione) |
 | Supabase Auth email | SMTP predefinito di Supabase | manda email solo ai membri del team Supabase, circa 2 all'ora: per questo gli account nascono da invito, senza email |
 | Mistral | IA testo e voce | API `api.mistral.ai`, modelli `mistral-medium-latest` e `voxtral-mini-transcribe-3` |
-| SiteGround | Dominio `immoderati.it` (registrazione e DNS) | da puntare a Vercel quando Saul trova il tempo; poi verifica DNS in Search Console |
+| SiteGround | Dominio `immoderati.it` (registrazione e DNS) | da puntare a Vercel quando il proprietario trova il tempo; poi verifica DNS in Search Console |
 | Hostinger | Vecchio sito WordPress `immoderati.it` (solo hosting) | hosting sospeso (pagato fino al 2029), database circa 2,6 GB; import rimandato |
 
 Strumenti disponibili agli agenti: connettori Supabase (SQL, log, advisor),

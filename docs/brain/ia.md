@@ -1,6 +1,6 @@
 # IA: primo filtro, revisione assistita, dettatura
 
-Fornitore: **Mistral** (scelta di Saul, non Claude). Tutte le chiamate sono lato
+Fornitore: **Mistral** (scelta del proprietario, non Claude). Tutte le chiamate sono lato
 server in `src/lib/ai/mistral.ts`; la chiave non arriva mai al browser.
 **Principio fisso**: l'IA segnala e propone, non decide e **non inventa mai
 fonti**; le correzioni entrano nel testo solo se l'autore le accetta; decide
@@ -45,7 +45,7 @@ non risponde (il revisore lo vede), linea editoriale max 20.000 caratteri.
 ## Revisione assistita (revisore)
 
 Usa un **modello più potente** del primo filtro (`MISTRAL_REVIEW_MODEL`,
-predefinito `mistral-large-latest`; richiesta di Saul): deve ragionare su linea
+predefinito `mistral-large-latest`; richiesta del proprietario): deve ragionare su linea
 editoriale e fonti. Solo su articoli `pending` di altri. Salvata in `post_ai_reviews` con
 `guidelines_version_id`: violazioni della linea editoriale con citazione esatta
 della regola, punti da verificare, fonti deboli (con tipo e motivo, schema in

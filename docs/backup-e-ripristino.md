@@ -21,7 +21,7 @@ workflow `.github/workflows/backup.yml`.
 
 Il backup non tocca il database: legge e basta.
 
-## Da fare una volta (Saul)
+## Da fare una volta (proprietario)
 
 1. Su Supabase apri il progetto `immoderati-crm` → **Connect** → scheda
    **Session pooler** e copia la stringa (inizia con `postgresql://postgres.`).

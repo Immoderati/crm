@@ -10,7 +10,11 @@
   funzioni in inglese (le costanti di dominio come `STANDARD` usano parole italiane).
 - Commit e titoli PR in italiano, al presente, che dicono cosa cambia per chi usa
   la piattaforma.
-- Saul scrive in italiano: rispondigli in italiano.
+- Il proprietario scrive in italiano: rispondi in italiano.
+- **Il repo è pubblico: mai il nome, il login GitHub o l'email del proprietario**
+  in codice, docs, commit, PR, issue o commenti (regola in `AGENTS.md`). Scrivi
+  "il proprietario". Niente righe "Requested by ..." nelle PR, niente assegnazioni
+  o richieste di review a suo nome senza il suo ok.
 
 ## Design
 
@@ -86,6 +90,6 @@ in cima).
 ## Pull request
 
 - Una PR per argomento, ramo `claude/...`, ribasato su `main`, **niente commit
-  di merge**: Saul unisce con "Rebase and merge" (mai proporre "Squash and merge").
+  di merge**: il proprietario unisce con "Rebase and merge" (mai proporre "Squash and merge").
 - Descrizione in italiano; spunta la lista del template (`.github/pull_request_template.md`):
   guida utenti e brain controllati.
