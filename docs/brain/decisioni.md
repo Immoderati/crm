@@ -110,4 +110,7 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   visibile. Tolto da docs e brain (sostituito con "il proprietario"); regola
   fissa in `AGENTS.md` e `convenzioni.md`. Lo storico git (nome del committer
   nei commit uniti da GitHub) non è stato riscritto: richiederebbe un force-push
-  su `main`.
+  su `main`. Eccezione chiesta dal proprietario: copyright "© 2026 saugion" con
+  link al profilo GitHub (solo il login, nessun nome) nel piè del sito pubblico e
+  nel README; anno fisso perché `cacheComponents` non permette `new Date()` nel
+  prerender.

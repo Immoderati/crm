@@ -129,3 +129,7 @@ Production) serve `DATABASE_URL`, la stringa di connessione al database
 (Supabase → Connect → Session pooler, con la password del database).
 
 Per provarle in locale: `DATABASE_URL=... MIGRATE_FORCE=1 node scripts/migrate.mjs`.
+
+## Copyright
+
+© 2026 [saugion](https://github.com/saugion)
