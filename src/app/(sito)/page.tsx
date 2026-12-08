@@ -17,23 +17,28 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
   };
 }
 
+const PROMISES = ["Fonti in ogni articolo", "Controllato da un revisore", "Senza account"];
+
 async function Latest({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const page = pageFrom(await searchParams);
   const data = await getLatestPosts(page);
-  return <Listing data={data} page={page} basePath="/" empty={<NothingYet />} featureFirst />;
+  return <Listing data={data} page={page} basePath="/" empty={<NothingYet />} lead />;
 }
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 pb-4 sm:px-6 sm:pt-12">
-      <section className="mb-8 flex flex-col gap-3 sm:mb-10">
-        <p className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Ultimi articoli</p>
-        <h1 className="max-w-3xl text-[28px] leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+    <div className="mx-auto max-w-6xl px-4 pt-6 pb-4 sm:px-6 sm:pt-10">
+      <section className="mb-8 flex flex-col gap-4 border-b pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <h1 className="font-display text-[28px] leading-[1.12] font-semibold tracking-[-0.02em] text-balance sm:text-[40px]">
           {SITE_TAGLINE}
         </h1>
-        <p className="max-w-2xl text-muted-foreground">
-          Ogni articolo mostra le sue fonti. Se ti è utile, condividilo: basta un tocco.
-        </p>
+        <ul className="flex flex-wrap gap-2" aria-label="Come lavoriamo">
+          {PROMISES.map((p) => (
+            <li key={p} className="rounded-full bg-foreground/[0.05] px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
+              {p}
+            </li>
+          ))}
+        </ul>
       </section>
       <Suspense fallback={<PostGridSkeleton />}>
         <Latest searchParams={searchParams} />

@@ -114,3 +114,13 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   link al profilo GitHub (solo il login, nessun nome) nel piè del sito pubblico e
   nel README; anno fisso perché `cacheComponents` non permette `new Date()` nel
   prerender.
+- **2026-12-08** Seconda passata al design del sito pubblico, chiesta dal
+  proprietario ("moderno, funzionale, serio ma attraente"), con riferimenti da
+  21st.dev (Article With Author Sidebar, Split Image Blog List, Minimal
+  Two-Column Footer: solo struttura, colori e caratteri nostri). Il proprietario
+  ha approvato prima una proposta grafica. Scelte: titoli serif (Newsreader) per
+  un tono da giornale; i link nel testo diventano etichette numerate "dominio ⁿ"
+  collegate all'elenco "Fonti" (fonti visibili senza URL lunghi nel testo);
+  colonna fonti fissa a lato su computer, "N fonti" nella barra in basso su
+  telefono; niente copertine finte quando manca l'immagine; cerchi dei social
+  neutri nell'articolo (colori ufficiali solo nel pannello "Condividi").
