@@ -148,6 +148,11 @@ export function buildDraft(p: PostText, raw: unknown, o: TransformOptions) {
   };
 }
 
+// Un modello grande su appunti lunghi può metterci più di un minuto. La
+// pagina /articoli/[id]/trasforma ha maxDuration = 300 (massimo di Vercel
+// Hobby con Fluid compute): si lascia margine per salvare il risultato.
+export const TRANSFORM_TIMEOUT_MS = 240_000;
+
 // Esegue la trasformazione. Non lancia mai errori.
 export async function runTransform(
   p: PostText,
@@ -166,7 +171,7 @@ export async function runTransform(
       ],
       "trasforma_in_articolo",
       SCHEMA as unknown as Record<string, unknown>,
-      { onUsage: meter, model, temperature: 0.3, maxTokens: 12_000 },
+      { onUsage: meter, model, temperature: 0.3, maxTokens: 12_000, timeoutMs: TRANSFORM_TIMEOUT_MS },
     );
     const built = buildDraft(p, raw, o);
     if (!built.draft.content) {

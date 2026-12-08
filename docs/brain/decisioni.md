@@ -139,3 +139,11 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   controllo senza IA segnala numeri e nomi nuovi. Limite iniziale: 10
   trasformazioni al giorno per persona (scelta di Claude, cambiabile in
   "Consumi IA").
+- **2026-12-08** "Trasforma in articolo" non rispondeva in produzione: timeout
+  a 50 s e risposta di `mistral-large-latest` con `content` a pezzi
+  (ragionamento + testo) che il codice scartava come "vuota". Scelto di
+  leggere i pezzi `text`, chiedere `reasoning_effort: "none"` (più veloce e
+  meno token; con ripiego senza il parametro se il modello non lo accetta) e
+  alzare i tempi (240 s trasforma, 150 s revisione assistita, `maxDuration`
+  300). Alternativa scartata: cambiare modello. Non provato con la chiave
+  vera da qui: va verificato con una trasformazione reale dopo il deploy.

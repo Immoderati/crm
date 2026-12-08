@@ -33,7 +33,7 @@ export function AiReviewReport({
         {!review ? (
           <Alert tone="info">
             {canRun
-              ? "Clicca \"Avvia revisione assistita\" per avere il report. Ci vuole fino a un minuto."
+              ? "Clicca \"Avvia revisione assistita\" per avere il report. Ci vogliono fino a due minuti."
               : "Nessuna revisione assistita per questo articolo."}
           </Alert>
         ) : review.status === "unavailable" ? (
@@ -64,7 +64,7 @@ export function AiReviewReport({
               {review ? <RefreshCw aria-hidden /> : <Sparkles aria-hidden />}
               {review ? "Rifai la revisione assistita" : "Avvia revisione assistita"}
             </button>
-            <FormPending text="L'IA sta rileggendo l'articolo… può volerci fino a un minuto." />
+            <FormPending text="L'IA sta rileggendo l'articolo… può volerci fino a due minuti." />
           </form>
         )}
 

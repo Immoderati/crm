@@ -60,6 +60,32 @@ export function parseUsage(data: unknown, model: string, fallbackAudioSeconds = 
   };
 }
 
+// Testo della risposta. I modelli che "ragionano" (per esempio
+// mistral-large-latest) non danno una stringa ma una lista di pezzi:
+// prima il ragionamento (type "thinking"), poi la risposta (type "text").
+// Si tiene solo il testo della risposta; null se non c'è.
+export function messageText(content: unknown): string | null {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return null;
+  const text = content
+    .filter(
+      (c): c is { type: string; text: string } =>
+        !!c && typeof c === "object" && (c as { type?: unknown }).type === "text" &&
+        typeof (c as { text?: unknown }).text === "string",
+    )
+    .map((c) => c.text)
+    .join("");
+  return text.trim() ? text : null;
+}
+
+// Quanto ragionamento chiedere al modello. "none" = risposta diretta: più
+// veloce e meno token. Se un modello non accetta il parametro, si riprova
+// una volta senza (vedi mistralJson).
+export type ReasoningEffort = "none" | "high";
+
+const rejectsReasoning = (status: number, body: string) =>
+  (status === 400 || status === 422) && /reasoning/i.test(body);
+
 // Chiede a Mistral una risposta JSON che rispetta lo schema dato.
 export async function mistralJson(
   messages: Message[],
@@ -71,43 +97,65 @@ export async function mistralJson(
     onUsage,
     model = mistralModel(),
     temperature = 0.1,
-  }: { timeoutMs?: number; maxTokens?: number; onUsage?: UsageMeter; model?: string; temperature?: number } = {},
+    reasoning = "none",
+  }: {
+    timeoutMs?: number;
+    maxTokens?: number;
+    onUsage?: UsageMeter;
+    model?: string;
+    temperature?: number;
+    reasoning?: ReasoningEffort | null;
+  } = {},
 ): Promise<unknown> {
   const key = process.env.MISTRAL_API_KEY?.trim();
   if (!key) throw new MistralError("Il controllo IA non è attivo.", "MISTRAL_API_KEY mancante");
 
-  let res: Response;
-  try {
-    res = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Authorization: `Bearer ${key}`,
-      },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature,
-        max_tokens: maxTokens,
-        response_format: {
-          type: "json_schema",
-          json_schema: { name: schemaName, strict: true, schema },
+  // Un solo limite di tempo per tutta la chiamata, anche se si riprova.
+  const signal = AbortSignal.timeout(timeoutMs);
+  const send = async (effort: ReasoningEffort | null) => {
+    try {
+      return await fetch(ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Authorization: `Bearer ${key}`,
         },
-      }),
-      signal: AbortSignal.timeout(timeoutMs),
-      cache: "no-store",
-    });
-  } catch (e) {
-    const timeout = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
-    throw new MistralError(
-      timeout ? "Il controllo IA ci ha messo troppo." : "Il servizio IA non è raggiungibile.",
-      String(e),
-    );
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature,
+          max_tokens: maxTokens,
+          ...(effort ? { reasoning_effort: effort } : {}),
+          response_format: {
+            type: "json_schema",
+            json_schema: { name: schemaName, strict: true, schema },
+          },
+        }),
+        signal,
+        cache: "no-store",
+      });
+    } catch (e) {
+      const timeout = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+      throw new MistralError(
+        timeout ? "Il controllo IA ci ha messo troppo." : "Il servizio IA non è raggiungibile.",
+        String(e),
+      );
+    }
+  };
+
+  let res = await send(reasoning);
+  let body = "";
+  if (!res.ok) {
+    body = (await res.text().catch(() => "")).slice(0, 500);
+    // Modello che non accetta reasoning_effort: si riprova senza.
+    if (reasoning && rejectsReasoning(res.status, body)) {
+      res = await send(null);
+      body = res.ok ? "" : (await res.text().catch(() => "")).slice(0, 500);
+    }
   }
 
   if (!res.ok) {
-    const body = (await res.text().catch(() => "")).slice(0, 500);
     const message =
       res.status === 401 || res.status === 403
         ? "La chiave del servizio IA non è valida."
@@ -123,8 +171,11 @@ export async function mistralJson(
   // I token sono spesi anche se poi la risposta non è valida: si contano subito.
   onUsage?.(parseUsage(data, model));
   const choice = data?.choices?.[0];
-  const content = choice?.message?.content;
-  if (typeof content !== "string") {
+  const content = messageText(choice?.message?.content);
+  if (content === null) {
+    if (choice?.finish_reason === "length") {
+      throw new MistralError("Il servizio IA ha dato una risposta incompleta.", "finish_reason=length, nessun testo");
+    }
     throw new MistralError("Il servizio IA ha dato una risposta vuota.", JSON.stringify(data).slice(0, 500));
   }
   try {

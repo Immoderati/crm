@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 8 dicembre 2026 (nuovo: "Trasforma in articolo", dai tuoi appunti a una prima bozza, capitolo 6.2.2)
+Ultimo aggiornamento: 8 dicembre 2026 ("Trasforma in articolo" e revisione assistita: attese più lunghe ma senza più risposte mancate; prima: nuovo "Trasforma in articolo", capitolo 6.2.2)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -259,7 +259,8 @@ testo da verificare.
    esempio "parti dai commercianti".
 6. In basso vedi quante trasformazioni ti restano oggi. Clicca "Prepara
    l'anteprima" e aspetta: leggi "L'IA sta scrivendo la bozza: può volerci
-   fino a un minuto." **Non chiudere la pagina.**
+   qualche minuto. Non chiudere la pagina." Con appunti lunghi l'attesa può
+   arrivare a 3–4 minuti.
 7. Si apre l'anteprima. **Il tuo testo non è ancora cambiato.** Vedi:
    - "I tuoi appunti (restano salvati)": quello che avevi scritto;
    - "Bozza proposta": l'articolo. Le parti evidenziate in giallo tra
@@ -571,7 +572,7 @@ cambia il testo, non cambia lo stato e non pubblica: decidi sempre tu.
 1. Apri un articolo **In revisione**. Sopra "La tua revisione" c'è il riquadro
    "Revisione assistita".
 2. Clicca "Avvia revisione assistita". Sotto il pulsante compare "L'IA sta
-   rileggendo l'articolo… può volerci fino a un minuto." Aspetta.
+   rileggendo l'articolo… può volerci fino a due minuti." Aspetta.
 3. Compare "Revisione assistita pronta: la trovi nel riquadro "Revisione
    assistita"." Nel riquadro trovi:
    - in alto un breve giudizio;
@@ -1006,7 +1007,7 @@ cambia la fonte. Gli articoli già pubblicati non cambiano.
 | "Impossibile salvare nome e cognome.", "Impossibile cambiare l'email." o "Impossibile cambiare la password." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
 | "Link di conferma non valido o scaduto." | Il link è già stato usato o è vecchio. Rientra e, se serve, rifai il cambio email da "Il mio profilo". |
 | "Gli appunti sono troppo corti per farne un articolo…" | Scrivi o detta altri appunti nel "Testo" (almeno 40 parole), poi clicca di nuovo "Trasforma in articolo". |
-| "Il servizio IA non ha risposto. Riprova tra un minuto: il tuo testo non è cambiato." | Aspetta un minuto e clicca di nuovo "Prepara l'anteprima". |
+| "Il servizio IA non ha risposto. Riprova tra un minuto: il tuo testo non è cambiato." | Aspetta un minuto e clicca di nuovo "Prepara l'anteprima". Se succede ancora con appunti molto lunghi, prova la lunghezza "Breve" o dividi gli appunti in due articoli; se non va comunque, avvisa l'amministratore. |
 | "Il testo è cambiato dopo l'anteprima, quindi non lo sostituisco…" | Hai modificato l'articolo mentre guardavi l'anteprima: torna all'articolo e clicca di nuovo "Trasforma in articolo". |
 | "Nel testo ci sono ancora punti da completare, come "[da verificare: ...]"…" | Cerca nel testo le parentesi quadre lasciate da "Trasforma in articolo" e sostituiscile con il dato o la fonte, oppure togli la frase (capitolo 6.2.2). |
 | "Hai usato tutte le trasformazioni in articolo di oggi (…)…" | Riprova domani, oppure chiedi all'amministratore di alzare il limite. |

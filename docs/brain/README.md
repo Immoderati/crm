@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-08 ("Trasforma in articolo": dagli appunti a una bozza, con anteprima e annulla; prima: nuovo design del sito pubblico)
+Ultimo aggiornamento: 2026-12-08 (correzione: risposte a pezzi dei modelli che ragionano e tempi più lunghi per trasforma e revisione assistita; prima: "Trasforma in articolo")
 
 ## Cosa leggere per cosa
 
