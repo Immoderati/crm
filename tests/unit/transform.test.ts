@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildDraft, runTransform, transformPrecheck, type TransformOptions } from "@/lib/ai/transform";
 import { findPlaceholders, hasPlaceholders, newFacts } from "@/lib/ai/transform-text";
-import { mockMistral, withKey } from "./mistral-mock";
+import { mockMistral, withKey, type FakeCall } from "./mistral-mock";
 
 const notes = {
   title: "",
@@ -133,5 +133,91 @@ describe("runTransform", () => {
     expect(r.error).toContain("HTTP 503");
     mockMistral({ ...reply, paragrafi: [] });
     expect((await runTransform(notes, opts, null)).status).toBe("error");
+  });
+});
+
+// Risposta di un modello che "ragiona" (mistral-large-latest): content non è
+// una stringa ma una lista di pezzi, prima il ragionamento e poi il testo.
+// È il caso visto in produzione l'8 dicembre 2026 ("risposta vuota").
+describe("modelli che ragionano", () => {
+  const chunked = (text: string | null, finish = "stop") =>
+    Response.json({
+      choices: [
+        {
+          message: {
+            content: [
+              { type: "thinking", thinking: [{ type: "text", text: "Prima ordino gli appunti..." }] },
+              ...(text === null ? [] : [{ type: "text", text }]),
+            ],
+          },
+          finish_reason: finish,
+        },
+      ],
+      usage: { prompt_tokens: 900, completion_tokens: 5554 },
+    });
+
+  it("legge il testo dai pezzi 'text' e ignora il ragionamento", async () => {
+    withKey();
+    const json = JSON.stringify(reply);
+    // Il testo può arrivare in più pezzi: si uniscono.
+    mockMistral(() =>
+      Response.json({
+        choices: [
+          {
+            message: {
+              content: [
+                { type: "thinking", thinking: [{ type: "text", text: "{\"non\": \"questo\"}" }] },
+                { type: "text", text: json.slice(0, 50) },
+                { type: "text", text: json.slice(50) },
+              ],
+            },
+            finish_reason: "stop",
+          },
+        ],
+      }),
+    );
+    const r = await runTransform(notes, opts, null);
+    expect(r.status).toBe("ok");
+    expect(r.draft.title).toBe(reply.titolo);
+  });
+
+  it("chiede di non ragionare (reasoning_effort none) e aspetta fino a 4 minuti", async () => {
+    withKey();
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const { calls } = mockMistral(reply);
+    await runTransform(notes, opts, null);
+    expect(calls[0].body.reasoning_effort).toBe("none");
+    expect(timeout).toHaveBeenCalledWith(240_000);
+  });
+
+  it("se il modello non accetta reasoning_effort, riprova una volta senza", async () => {
+    withKey();
+    const { calls } = mockMistral((call: FakeCall) =>
+      "reasoning_effort" in call.body
+        ? new Response('{"message":"reasoning_effort not supported for this model"}', { status: 400 })
+        : Response.json({ choices: [{ message: { content: JSON.stringify(reply) }, finish_reason: "stop" }] }),
+    );
+    const r = await runTransform(notes, opts, null);
+    expect(r.status).toBe("ok");
+    expect(calls).toHaveLength(2);
+    expect("reasoning_effort" in calls[1].body).toBe(false);
+  });
+
+  it("un altro errore 400 non fa riprovare", async () => {
+    withKey();
+    const { calls } = mockMistral(() => new Response('{"message":"bad schema"}', { status: 400 }));
+    const r = await runTransform(notes, opts, null);
+    expect(r.status).toBe("error");
+    expect(calls).toHaveLength(1);
+  });
+
+  it("solo ragionamento e niente testo: errore chiaro, mai un'eccezione", async () => {
+    withKey();
+    mockMistral(() => chunked(null, "length"));
+    const r = await runTransform(notes, opts, null);
+    expect(r.status).toBe("error");
+    expect(r.error).toContain("risposta incompleta");
+    mockMistral(() => chunked(null));
+    expect((await runTransform(notes, opts, null)).error).toContain("risposta vuota");
   });
 });

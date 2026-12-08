@@ -11,7 +11,7 @@ sempre il revisore umano.
 | File | Cosa fa |
 | --- | --- |
 | `src/lib/ai/standards.ts` | **Le regole del gioco**: soglie (`STANDARD`) e regole del prompt (`REGOLE_ORTOGRAFIA`, `REGOLE_FONTI`). Per cambiare quando un articolo passa, si cambia qui |
-| `src/lib/ai/mistral.ts` | `mistralJson` (chat con `response_format` JSON schema rigido, temperature 0.1, timeout 50 s, opzioni `model` e `onUsage`) e `mistralTranscribe` (audio); `parseUsage` legge il campo `usage` della risposta; `mistralModel` / `mistralReviewModel` / `mistralSttModel` |
+| `src/lib/ai/mistral.ts` | `mistralJson` (chat con `response_format` JSON schema rigido, temperature 0.1, timeout 50 s salvo `timeoutMs`, opzioni `model`, `onUsage`, `reasoning`: vedi [Modelli che ragionano](#modelli-che-ragionano)) e `mistralTranscribe` (audio); `parseUsage` legge il campo `usage` della risposta; `mistralModel` / `mistralReviewModel` / `mistralSttModel` |
 | `src/lib/ai/usage.ts` | Registro dei consumi e limiti: `startUsage` (chiede al database se si può, apre la riga) e il `ticket` con `meter` (somma i token) e `finish` |
 | `src/lib/ai/check.ts` | Primo filtro: prompt, `runCheck` (non lancia mai: in caso di problemi restituisce `unavailable` o `error`), `evaluate` (ricalcola il verdetto dalle scelte dell'autore), `applySuggestions`, `insertSourceLinks` |
 | `src/lib/ai/review.ts` | Revisione assistita del revisore: `runAssistedReview` |
@@ -79,6 +79,27 @@ articolo `createDraftAndTransform` crea prima la bozza).
 Minimo 40 parole di appunti (`STANDARD.trasformaMinParole`), massimo
 `maxCaratteri`. Test: `tests/unit/transform.test.ts`,
 `tests/db/notes-to-article.test.ts`.
+
+## Modelli che ragionano
+
+`mistral-large-latest` (trasforma, revisione assistita) è un modello che
+"ragiona": senza indicazioni spende migliaia di token di ragionamento prima di
+rispondere, e `message.content` arriva come **lista di pezzi** (`type:
+"thinking"` e poi `type: "text"`), non come stringa. Per questo:
+
+- `messageText` (in `mistral.ts`) unisce solo i pezzi `text` e ignora
+  `thinking`; una risposta con solo ragionamento dà "risposta incompleta"
+  (`finish_reason=length`) o "risposta vuota".
+- `mistralJson` manda `reasoning_effort: "none"` (opzione `reasoning`,
+  predefinito `"none"`; `null` per non mandarlo). Se Mistral risponde 400/422
+  con "reasoning" nel corpo, riprova una volta senza il parametro, entro lo
+  stesso limite di tempo.
+- Tempi: trasforma `TRANSFORM_TIMEOUT_MS` = 240 s, revisione assistita
+  `REVIEW_TIMEOUT_MS` = 150 s; le pagine `/articoli/[id]/trasforma` e
+  `/articoli/[id]` hanno `maxDuration = 300` (massimo di Vercel Hobby con
+  Fluid compute). Il primo filtro resta a 50 s.
+
+Test: `tests/unit/transform.test.ts` ("modelli che ragionano").
 
 ## Revisione assistita (revisore)
 

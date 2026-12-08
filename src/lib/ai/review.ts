@@ -125,6 +125,10 @@ export function reviewPrecheck(p: PostText, guidelines: Guidelines | null): NewR
   return null;
 }
 
+// La revisione assistita usa un modello grande e può superare il minuto.
+// La pagina /articoli/[id] ha maxDuration = 300 (massimo di Vercel Hobby).
+export const REVIEW_TIMEOUT_MS = 150_000;
+
 // Esegue la revisione assistita. Non lancia mai errori.
 export async function runAssistedReview(
   p: PostText,
@@ -143,7 +147,7 @@ export async function runAssistedReview(
       ],
       "revisione_assistita",
       schema(Boolean(guidelines)) as unknown as Record<string, unknown>,
-      { onUsage: meter, model: mistralReviewModel() },
+      { onUsage: meter, model: mistralReviewModel(), timeoutMs: REVIEW_TIMEOUT_MS },
     )) as Record<string, unknown> | null;
 
     const to_verify: AiToVerify[] = [];

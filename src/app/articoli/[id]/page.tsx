@@ -66,8 +66,10 @@ const ACTIONS: Record<string, { label: string; icon: LucideIcon; tone: string }>
   },
 };
 
-// Il controllo IA ("Manda in revisione", "Controlla ora") può durare fino a ~50 secondi.
-export const maxDuration = 60;
+// Il controllo IA ("Manda in revisione", "Controlla ora") può durare fino a
+// ~50 secondi, la revisione assistita (modello grande) fino a ~150.
+// 300 è il massimo di Vercel Hobby con Fluid compute.
+export const maxDuration = 300;
 
 export default function ArticoloPage(props: PageProps<"/articoli/[id]">) {
   return (

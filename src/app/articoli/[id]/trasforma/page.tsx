@@ -19,8 +19,10 @@ import { applyTransform, createTransform, discardTransform } from "../../actions
 // l'anteprima con appunti e bozza a confronto. Il testo dell'articolo cambia
 // solo con "Usa questa bozza".
 
-// La trasformazione con l'IA può durare fino a ~50 secondi.
-export const maxDuration = 60;
+// La trasformazione con un modello grande può durare qualche minuto
+// (TRANSFORM_TIMEOUT_MS = 240 secondi). 300 è il massimo di Vercel Hobby
+// con Fluid compute.
+export const maxDuration = 300;
 
 type Proposal = {
   id: number;
@@ -175,7 +177,7 @@ function Confirm({ postId, left, hasTitle }: { postId: number; left: number | nu
           I tuoi appunti restano salvati e puoi tornare indietro.
         </p>
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-          <FormPending text="L'IA sta scrivendo la bozza: può volerci fino a un minuto." />
+          <FormPending text="L'IA sta scrivendo la bozza: può volerci qualche minuto. Non chiudere la pagina." />
           <Link href={`/articoli/${postId}`} className={buttonClass("secondary")}>
             Annulla
           </Link>
