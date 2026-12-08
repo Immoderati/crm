@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Loader2, Mic, Square, Undo2, X } from "lucide-react";
 import { Alert, buttonClass } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -131,12 +131,18 @@ export function DictationField({
   enabled,
   className,
   rows,
+  extra,
+  hint,
 }: {
   name: string;
   defaultValue?: string;
   enabled: boolean;
   className?: string;
   rows?: number;
+  // Altri pulsanti accanto a "Detta" (es. "Trasforma in articolo").
+  extra?: ReactNode;
+  // Frase in più sotto il campo.
+  hint?: ReactNode;
 }) {
   const supported = useSyncExternalStore(noop, supportedNow, () => true);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -327,6 +333,7 @@ export function DictationField({
               Sto scrivendo quello che hai detto…
             </span>
           ) : (
+            <>
             <button
               type="button"
               onClick={start}
@@ -337,6 +344,8 @@ export function DictationField({
               {phase === "asking" ? <Loader2 className="animate-spin" aria-hidden /> : <Mic aria-hidden />}
               Detta
             </button>
+            {extra}
+            </>
           )}
         </div>
       </div>
@@ -360,6 +369,7 @@ export function DictationField({
           : !supported
             ? "Questo browser non permette la dettatura."
             : `Con "Detta" puoi parlare invece di scrivere (massimo ${MAX_SECONDS / 60} minuti per volta).`}
+        {hint && <> {hint}</>}
       </span>
       {notice && (
         <div aria-live="polite">

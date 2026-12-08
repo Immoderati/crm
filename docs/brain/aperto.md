@@ -24,10 +24,15 @@ Togli una riga quando è risolta (nella stessa PR).
 - **Tipi del database**: lo script `npm run db:types` scrive
   `src/lib/supabase/database.types.ts`, che non esiste ancora; il codice usa tipi scritti a mano.
 
-- **Modello del primo filtro**: `mistral-medium-latest` (Medium 3.5) risulta
-  deprecato da Mistral dal 31/10/2026 e costa più di Mistral Large. Verificare
-  su console Mistral a cosa punta oggi l'alias e valutare `MISTRAL_MODEL` =
-  Large anche per il primo filtro. Non verificato con una chiamata vera.
+- **Modello del primo filtro**: `mistral-medium-latest` (Medium 3.5) è
+  deprecato da Mistral dal 31/10/2026 (pagina ufficiale del modello) e costa
+  più di Large. Da cambiare con `MISTRAL_MODEL`: Large, oppure Small 4 / GLM
+  5.3 Flash (0,15 $ in entrata) dopo una prova su 5–6 articoli veri. Non
+  verificato con una chiamata vera.
+- **Trasforma in articolo, pezzi mancanti**: sul telefono l'anteprima è in
+  colonna (bozza, "Da completare", appunti) invece che a schede come nei
+  mockup; `newFacts` non vede i nomi a inizio frase; il prompt non è ancora
+  stato provato con la chiave vera su appunti dettati reali.
 - **Consumi IA, pezzi mancanti**: l'autore non vede quanto gli resta oggi
   (lo scopre solo al limite); nessun avviso all'admin vicino al tetto (si vede
   solo in "Consumi IA"); i prezzi vanno aggiornati a mano se Mistral li cambia.

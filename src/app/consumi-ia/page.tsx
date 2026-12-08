@@ -9,7 +9,7 @@ import {
 } from "@/components/app-shell";
 import { Alert, Card, CardHeader, Field, Input, Pill, buttonClass } from "@/components/ui";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
-import { mistralModel, mistralReviewModel, mistralSttModel } from "@/lib/ai/mistral";
+import { mistralModel, mistralReviewModel, mistralSttModel, mistralTransformModel } from "@/lib/ai/mistral";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { deletePrice, saveLimits, savePrice } from "./actions";
@@ -17,6 +17,7 @@ import { deletePrice, saveLimits, savePrice } from "./actions";
 type Settings = {
   daily_checks: number;
   daily_reviews: number;
+  daily_transforms: number;
   daily_dictation_minutes: number;
   monthly_cap_eur: number;
   updated_at: string;
@@ -38,7 +39,7 @@ type PerUser = {
 type Latest = {
   id: number;
   created_at: string;
-  feature: "controllo" | "revisione" | "dettatura";
+  feature: "controllo" | "revisione" | "dettatura" | "trasformazione";
   status: "started" | "ok" | "error" | "blocked";
   model: string;
   post_id: number | null;
@@ -64,6 +65,7 @@ const FEATURES: Record<Latest["feature"], string> = {
   controllo: "Primo filtro",
   revisione: "Revisione assistita",
   dettatura: "Dettatura",
+  trasformazione: "Trasforma in articolo",
 };
 const STATUS: Record<Latest["status"], { label: string; className: string }> = {
   ok: { label: "Fatto", className: "" },
@@ -108,7 +110,7 @@ async function Consumi({ searchParams }: { searchParams: PageProps<"/consumi-ia"
   const supabase = await createClient();
   const [{ data: reportData, error }, { data: settingsData }, { data: pricesData }] = await Promise.all([
     supabase.rpc("admin_ai_usage_report"),
-    supabase.from("ai_settings").select("daily_checks, daily_reviews, daily_dictation_minutes, monthly_cap_eur, updated_at").maybeSingle(),
+    supabase.from("ai_settings").select("daily_checks, daily_reviews, daily_transforms, daily_dictation_minutes, monthly_cap_eur, updated_at").maybeSingle(),
     supabase.from("ai_model_prices").select("model, input_eur, output_eur, audio_minute_eur").order("model"),
   ]);
   const report = reportData as Report | null;
@@ -162,11 +164,11 @@ async function Consumi({ searchParams }: { searchParams: PageProps<"/consumi-ia"
           </div>
           {paused && (
             <Alert tone="error" title="IA in pausa">
-              Il tetto del mese è raggiunto (o è a zero): primo filtro, revisione assistita e dettatura sono fermi fino al primo
+              Il tetto del mese è raggiunto (o è a zero): primo filtro, revisione assistita, trasforma in articolo e dettatura sono fermi fino al primo
               del mese prossimo. Per riaccenderli alza il tetto qui sotto.
             </Alert>
           )}
-          <dl className="grid gap-3 text-sm sm:grid-cols-3">
+          <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
             {(Object.keys(FEATURES) as Latest["feature"][]).map((f) => (
               <div key={f} className="rounded-md border px-3 py-2">
                 <dt className="text-muted-foreground">{FEATURES[f]}</dt>
@@ -179,7 +181,7 @@ async function Consumi({ searchParams }: { searchParams: PageProps<"/consumi-ia"
           <p className="text-sm text-muted-foreground">
             {int(report.month_blocked)} richieste bloccate dai limiti · {int(report.month_errors)} errori del servizio IA.
             Modelli in uso: primo filtro <code>{mistralModel()}</code>, revisione assistita <code>{mistralReviewModel()}</code>,
-            dettatura <code>{mistralSttModel()}</code>.
+            trasforma in articolo <code>{mistralTransformModel()}</code>, dettatura <code>{mistralSttModel()}</code>.
           </p>
         </div>
       </Card>
@@ -196,6 +198,9 @@ async function Consumi({ searchParams }: { searchParams: PageProps<"/consumi-ia"
           </Field>
           <Field label="Revisioni assistite al giorno, per persona" hint="Usano il modello più potente: costano di più.">
             <Input name="daily_reviews" type="number" min={0} step={1} required defaultValue={settings.daily_reviews} />
+          </Field>
+          <Field label="Trasformazioni in articolo al giorno, per persona" hint="Usano il modello più potente: costano di più.">
+            <Input name="daily_transforms" type="number" min={0} step={1} required defaultValue={settings.daily_transforms} />
           </Field>
           <Field label="Minuti di dettatura al giorno, per persona">
             <Input name="daily_dictation_minutes" type="number" min={0} step={1} required defaultValue={settings.daily_dictation_minutes} />

@@ -73,7 +73,7 @@ Solo nomi, **mai valori** in questo repository (tranne la chiave pubblica in
 | `DATABASE_SSL` | facoltativa | `off` per database locale senza SSL |
 | `MIGRATE_FORCE` | solo a mano in locale | `1` forza le migrazioni fuori da Vercel |
 | `MISTRAL_API_KEY` | Vercel (Production + Preview), solo server | Filtro IA, revisione assistita, dettatura |
-| `MISTRAL_MODEL`, `MISTRAL_REVIEW_MODEL`, `MISTRAL_STT_MODEL` | facoltative | Cambiano i modelli Mistral (primo filtro, revisione assistita, dettatura); il prezzo del nuovo modello va aggiunto in "Consumi IA" |
+| `MISTRAL_MODEL`, `MISTRAL_REVIEW_MODEL`, `MISTRAL_TRANSFORM_MODEL`, `MISTRAL_STT_MODEL` | facoltative | Cambiano i modelli Mistral (primo filtro, revisione assistita, trasforma in articolo, dettatura); il prezzo del nuovo modello va aggiunto in "Consumi IA" |
 | `SUPABASE_SECRET_KEY` | Vercel, **solo Production**, solo server | **Obbligatoria**: è l'unico modo in cui l'app salva i controlli del primo filtro (`post_ai_checks`) e crea gli account invitati già confermati (`src/lib/supabase/admin.ts`). Presente su Production (verificato 2026-12-06) |
 | `SUPABASE_DB_URL` | **Secret GitHub** (Actions) | Session pooler, solo per il backup notturno. Impostato (primo backup riuscito il 2026-12-06) |
 | `BACKUP_PASSPHRASE` | **Secret GitHub** (Actions) + gestore password del proprietario | Cifra i backup. Impostato |

@@ -11,7 +11,7 @@ import {
 import { PostFields } from "@/components/post-form";
 import { Card, buttonClass } from "@/components/ui";
 import { canWrite, getCurrentUser } from "@/lib/auth";
-import { createDraft } from "../actions";
+import { createDraft, createDraftAndTransform } from "../actions";
 
 export default function NuovoArticoloPage({ searchParams }: PageProps<"/articoli/nuovo">) {
   return (
@@ -54,7 +54,7 @@ async function Nuovo({ searchParams }: { searchParams: PageProps<"/articoli/nuov
       <ErrorBox message={error} />
       <form action={createDraft}>
         <Card className="p-5 sm:p-6">
-          <PostFields />
+          <PostFields transformAction={createDraftAndTransform} />
         </Card>
         <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex justify-end gap-3 border-t bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">
           <button className={buttonClass("primary")}>

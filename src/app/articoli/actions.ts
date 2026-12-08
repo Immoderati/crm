@@ -23,6 +23,15 @@ import { loadActiveGuidelines } from "@/lib/ai/guidelines";
 import { mistralConfigured } from "@/lib/ai/mistral";
 import { reviewPrecheck, runAssistedReview } from "@/lib/ai/review";
 import { startUsage } from "@/lib/ai/usage";
+import {
+  TRANSFORM_LENGTHS,
+  runTransform,
+  transformPrecheck,
+  type TransformLength,
+  type TransformOptions,
+  type TransformStatus,
+} from "@/lib/ai/transform";
+import { hasPlaceholders } from "@/lib/ai/transform-text";
 import { STANDARD } from "@/lib/ai/standards";
 import {
   AI_CHECK_COLUMNS,
@@ -223,6 +232,9 @@ async function newCheck(supabase: Db, writer: Writer, id: number, post: PostText
   return data as AiCheck;
 }
 
+const PLACEHOLDERS_MESSAGE =
+  "Nel testo ci sono ancora punti da completare, come \"[da verificare: ...]\": sostituiscili con il dato o la fonte, oppure togli la frase.";
+
 const BLOCKED_PREFIX = "L'articolo cita una fonte bloccata dalla redazione: ";
 const BLOCKED_SUFFIX = "Togli il link e usa un'altra fonte, poi manda di nuovo.";
 
@@ -257,6 +269,9 @@ async function prepareCheck(formData: FormData, { forceNew, stopIfBlocked }: { f
   // Fonti bloccate dalla redazione: l'articolo non parte (lo rifiuta anche il
   // database), quindi non serve spendere un controllo IA.
   if (stopIfBlocked) {
+    if (hasPlaceholders(`${post.title}\n${post.excerpt}\n${post.content}`)) {
+      go(`/articoli/${id}`, { error: PLACEHOLDERS_MESSAGE });
+    }
     const blocked = blockedText(await listedSources(supabase, post));
     if (blocked) go(`/articoli/${id}`, { error: `${BLOCKED_PREFIX}${blocked}. ${BLOCKED_SUFFIX}` });
   }
@@ -614,4 +629,213 @@ export async function checkSourceLinks(formData: FormData) {
       ? `Link controllati: ${broken === 1 ? "1 non funziona" : `${broken} non funzionano`}. Li trovi nel riquadro "Fonti".`
       : "Link controllati: tutti rispondono (quelli da aprire a mano sono segnati).",
   });
+}
+
+// ---------------------------------------------------------------------------
+// "Trasforma in articolo" (modalità appunti)
+// Separato dal primo filtro: parte solo se l'autore lo sceglie, prepara
+// un'anteprima e cambia il testo solo con "Usa questa bozza". Gli appunti
+// originali restano in post_transforms e si possono rimettere.
+// ---------------------------------------------------------------------------
+
+const transformPath = (id: number) => `/articoli/${id}/trasforma`;
+
+const TRANSFORM_MESSAGES: Record<Exclude<TransformStatus, "ok">, string> = {
+  unavailable: "Le funzioni IA non sono attive su questo sito, quindi non posso trasformare gli appunti.",
+  short: `Gli appunti sono troppo corti per farne un articolo: servono almeno ${STANDARD.trasformaMinParole} parole nel testo.`,
+  long: `Gli appunti sono troppo lunghi: massimo ${STANDARD.maxCaratteri.toLocaleString("it-IT")} caratteri. Dividili in due articoli.`,
+  error: "Il servizio IA non ha risposto. Riprova tra un minuto: il tuo testo non è cambiato.",
+};
+
+const TRANSFORM_COLUMNS =
+  "id, post_id, status, notes_title, notes_excerpt, notes_content, notes_hash, draft_title, draft_excerpt, draft_content";
+
+type TransformRow = {
+  id: number;
+  post_id: number;
+  status: string;
+  notes_title: string;
+  notes_excerpt: string;
+  notes_content: string;
+  notes_hash: string;
+  draft_title: string;
+  draft_excerpt: string;
+  draft_content: string;
+};
+
+function transformWriter(id: number): Writer {
+  const admin = createAdminClient();
+  if (!admin) {
+    console.error("[trasforma] SUPABASE_SECRET_KEY mancante");
+    go(`/articoli/${id}`, { error: NO_WRITER_MESSAGE.replace("Il controllo automatico", "\"Trasforma in articolo\"") });
+  }
+  return admin;
+}
+
+// Prova che l'articolo è una bozza dell'utente: un aggiornamento senza
+// cambiamenti passa solo se le regole del database glielo permettono.
+async function ownDraft(supabase: Db, id: number) {
+  const post = await loadPost(supabase, id);
+  if (!post) go("/articoli", { error: "Articolo non trovato." });
+  const { data } = await supabase.from("posts").update({ title: post.title }).eq("id", id).eq("status", "draft").select("id");
+  if (!data?.length) go(`/articoli/${id}`, { error: "Non puoi più modificare questo articolo." });
+  return post;
+}
+
+async function loadTransform(supabase: Db, id: number, formData: FormData) {
+  const t = Number(formData.get("transform_id"));
+  if (!Number.isSafeInteger(t) || t <= 0) go(`/articoli/${id}`, { error: "Trasformazione non trovata." });
+  const { data } = await supabase.from("post_transforms").select(TRANSFORM_COLUMNS).eq("id", t).eq("post_id", id).maybeSingle();
+  if (!data) go(`/articoli/${id}`, { error: "Trasformazione non trovata." });
+  return data as TransformRow;
+}
+
+// "Trasforma in articolo" nell'editor: salva quello che c'è scritto e apre
+// la pagina di conferma.
+export async function openTransform(formData: FormData) {
+  const id = postId(formData);
+  const err = await saveDraft(id, formData);
+  if (err) go(`/articoli/${id}`, { error: err });
+  redirect(transformPath(id));
+}
+
+// Dalla pagina nuovo articolo: prima crea la bozza, poi apre la conferma.
+export async function createDraftAndTransform(formData: FormData) {
+  const f = fields(formData);
+  if (!f.content) go("/articoli/nuovo", { error: "Scrivi o detta prima i tuoi appunti nel campo Testo." });
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_draft", {
+    p_title: f.title,
+    p_excerpt: f.excerpt,
+    p_content: f.content,
+    p_slug: f.slug,
+  });
+  if (error || data == null) {
+    go("/articoli/nuovo", { error: error ? dbMessage(error, "Impossibile salvare la bozza.") : "Impossibile salvare la bozza." });
+  }
+  redirect(transformPath(Number(data)));
+}
+
+// "Prepara l'anteprima" (e "Rifai la bozza"): chiama l'IA e salva la proposta.
+export async function createTransform(formData: FormData) {
+  const id = postId(formData);
+  const supabase = await createClient();
+  const post = await ownDraft(supabase, id);
+  const writer = transformWriter(id);
+  const userId = await currentUserId(supabase);
+  if (!userId) go("/login", {});
+
+  const lengthValue = text(formData.get("length"));
+  const options: TransformOptions = {
+    length: TRANSFORM_LENGTHS.includes(lengthValue as TransformLength) ? (lengthValue as TransformLength) : "normale",
+    headings: formData.get("headings") === "on",
+    note: text(formData.get("note")).slice(0, 1000),
+  };
+
+  const early = transformPrecheck(post);
+  if (early) go(transformPath(id), { error: TRANSFORM_MESSAGES[early.status as Exclude<TransformStatus, "ok">] });
+
+  const gate = await startUsage(userId, "trasformazione", id);
+  if (!gate.ok) go(transformPath(id), { error: gate.message });
+  const result = await runTransform(post, options, await loadActiveGuidelines(supabase), gate.ticket.meter);
+  await gate.ticket.finish(result.status === "ok", result.status === "ok" ? "" : result.error);
+  if (result.status !== "ok") go(transformPath(id), { error: TRANSFORM_MESSAGES[result.status] });
+
+  // "Rifai la bozza": la proposta precedente è scartata.
+  const previous = Number(formData.get("transform_id"));
+  if (Number.isSafeInteger(previous) && previous > 0) {
+    await writer.from("post_transforms").update({ status: "discarded" }).eq("id", previous).eq("post_id", id).eq("status", "proposed");
+  }
+
+  const { data, error } = await writer
+    .from("post_transforms")
+    .insert({
+      post_id: id,
+      created_by: userId,
+      model: result.model,
+      length: options.length,
+      author_note: options.note,
+      notes_title: post.title,
+      notes_excerpt: post.excerpt,
+      notes_content: post.content,
+      notes_hash: contentHash(post),
+      draft_title: result.draft.title,
+      draft_excerpt: result.draft.excerpt,
+      draft_content: result.draft.content,
+      placeholders: result.placeholders,
+      done: result.done,
+      unused: result.unused,
+      new_facts: result.new_facts,
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    console.error("[trasforma] salvataggio", error?.message);
+    go(transformPath(id), { error: "Impossibile salvare la bozza proposta. Riprova." });
+  }
+  go(transformPath(id), { t: String(data.id) });
+}
+
+// "Usa questa bozza": la bozza prende il posto del testo.
+export async function applyTransform(formData: FormData) {
+  const id = postId(formData);
+  const supabase = await createClient();
+  const post = await ownDraft(supabase, id);
+  const t = await loadTransform(supabase, id, formData);
+  const writer = transformWriter(id);
+  if (t.status !== "proposed") go(`/articoli/${id}`, { error: "Questa bozza è già stata usata o scartata." });
+  if (contentHash(post) !== t.notes_hash) {
+    go(transformPath(id), {
+      error: "Il testo è cambiato dopo l'anteprima, quindi non lo sostituisco. Prepara una nuova anteprima.",
+    });
+  }
+  const { data, error } = await supabase
+    .from("posts")
+    .update({ title: t.draft_title, excerpt: t.draft_excerpt, content: t.draft_content, slug: slugify(t.draft_title) })
+    .eq("id", id)
+    .eq("status", "draft")
+    .select("id");
+  if (error || !data?.length) go(transformPath(id), { error: "Impossibile usare la bozza. Riprova." });
+  await writer
+    .from("post_transforms")
+    .update({ status: "applied", applied_at: new Date().toISOString() })
+    .eq("id", t.id)
+    .eq("status", "proposed");
+  go(`/articoli/${id}`, {
+    message: "Hai usato la bozza proposta. Completa i punti segnati tra parentesi quadre, poi manda in revisione.",
+  });
+}
+
+// "Scarta": il testo resta com'era.
+export async function discardTransform(formData: FormData) {
+  const id = postId(formData);
+  const supabase = await createClient();
+  await ownDraft(supabase, id);
+  const t = await loadTransform(supabase, id, formData);
+  const writer = transformWriter(id);
+  await writer.from("post_transforms").update({ status: "discarded" }).eq("id", t.id).eq("status", "proposed");
+  go(`/articoli/${id}`, { message: "Bozza scartata: il tuo testo non è cambiato." });
+}
+
+// "Rimetti gli appunti": torna al testo di prima della trasformazione.
+export async function revertTransform(formData: FormData) {
+  const id = postId(formData);
+  const supabase = await createClient();
+  await ownDraft(supabase, id);
+  const t = await loadTransform(supabase, id, formData);
+  const writer = transformWriter(id);
+  if (t.status !== "applied") go(`/articoli/${id}`, { error: "Questi appunti sono già stati rimessi." });
+  const { data, error } = await supabase
+    .from("posts")
+    .update({ title: t.notes_title, excerpt: t.notes_excerpt, content: t.notes_content, slug: slugify(t.notes_title) })
+    .eq("id", id)
+    .eq("status", "draft")
+    .select("id");
+  if (error || !data?.length) go(`/articoli/${id}`, { error: "Impossibile rimettere gli appunti. Riprova." });
+  await writer
+    .from("post_transforms")
+    .update({ status: "reverted", reverted_at: new Date().toISOString() })
+    .eq("id", t.id)
+    .eq("status", "applied");
+  go(`/articoli/${id}`, { message: "Ho rimesso i tuoi appunti al posto della bozza." });
 }

@@ -1,4 +1,4 @@
-# IA: primo filtro, revisione assistita, dettatura
+# IA: primo filtro, revisione assistita, trasforma in articolo, dettatura
 
 Fornitore: **Mistral** (scelta del proprietario, non Claude). Tutte le chiamate sono lato
 server in `src/lib/ai/mistral.ts`; la chiave non arriva mai al browser.
@@ -20,6 +20,9 @@ sempre il revisore umano.
 | `src/lib/ai/types.ts` | Tipi dei risultati (suggerimenti, fonti mancanti, rilievi, decisioni) |
 | `src/app/articoli/actions.ts` | Orchestrazione: `checkWithAi`, `submitForReview`, `submitWithoutAi`, `applyAccepted`, `addSourceLinks`, `assistedReview` |
 | `src/app/api/trascrivi/route.ts` + `src/components/dictation.tsx` | Dettatura "Detta" |
+| `src/lib/ai/transform.ts` | "Trasforma in articolo": prompt, schema, `runTransform` (non lancia mai), `buildDraft`, `transformPrecheck` |
+| `src/lib/ai/transform-text.ts` | Controlli senza IA: segni da completare (`PLACEHOLDER_RE`, `findPlaceholders`) e numeri/nomi nuovi (`newFacts`) |
+| `src/app/articoli/[id]/trasforma/page.tsx` + `src/components/transform-notes.tsx` | Conferma, anteprima a confronto, riquadro appunti originali (autore e revisore) |
 
 ## Primo filtro (autore)
 
@@ -41,6 +44,41 @@ sempre il revisore umano.
 Valori attuali in `STANDARD`: max 30.000 caratteri, min 80 parole, 0 errori
 senza decisione, fonti mancanti bloccanti, invio consentito se l'IA è spenta o
 non risponde (il revisore lo vede), linea editoriale max 20.000 caratteri.
+
+## Trasforma in articolo (modalità appunti, autore)
+
+Separato dal primo filtro, che **non riscrive mai** (scelta del proprietario).
+Parte solo dal pulsante "Trasforma in articolo" accanto a "Detta"
+(`openTransform` salva e apre `/articoli/[id]/trasforma`; dalla pagina nuovo
+articolo `createDraftAndTransform` crea prima la bozza).
+
+1. Conferma: lunghezza (`breve`/`normale`/`completo`), titolo e sommario
+   (quelli dell'autore restano suoi), indicazione libera. `createTransform`
+   controlla che sia una bozza dell'utente (`ownDraft`), passa da
+   `startUsage(…, "trasformazione")`, chiama `runTransform` (modello
+   `MISTRAL_TRANSFORM_MODEL`, predefinito `mistral-large-latest`, temperatura
+   0.3) e salva la proposta in `post_transforms` con gli appunti e la loro
+   impronta.
+2. Regole del prompt in `REGOLE_TRASFORMA` (`standards.ts`): solo materiale
+   dell'autore; dubbi, dati e fonti mancanti diventano segni
+   `[da verificare: …]`, `[manca un dato: …]`, `[fonte da aggiungere: …]`;
+   idee non usate in `non_usato`.
+3. **Difesa contro le invenzioni fuori dall'IA**: `newFacts` confronta numeri
+   (anche scritti in lettere, 0–100) e parole con la maiuscola a metà frase
+   della bozza con gli appunti; quelli nuovi vanno in "Da completare".
+   Approssimato: un nome a inizio frase non viene visto.
+4. Anteprima: niente cambia finché l'autore non sceglie "Usa questa bozza"
+   (`applyTransform`, rifiuta se il testo è cambiato dopo l'anteprima:
+   `notes_hash`). "Scarta" e "Rifai la bozza" (nuova chiamata, la precedente
+   diventa `discarded`).
+5. Dopo: riquadro con gli appunti originali e "Rimetti gli appunti"
+   (`revertTransform`, stato `reverted`). Il revisore vede lo stesso
+   riquadro in sola lettura. I segni rimasti fermano "Manda in revisione"
+   (azione server e `submit_post`).
+
+Minimo 40 parole di appunti (`STANDARD.trasformaMinParole`), massimo
+`maxCaratteri`. Test: `tests/unit/transform.test.ts`,
+`tests/db/notes-to-article.test.ts`.
 
 ## Revisione assistita (revisore)
 
@@ -68,8 +106,8 @@ tabelle in [dati.md](dati.md#consumi-ia)):
    `ai_usage_start` (solo `service_role`, quindi serve `SUPABASE_SECRET_KEY`).
    Il database controlla, sotto un lock, il **tetto mensile** della redazione
    (euro stimati, mese all'ora di Roma) e il **limite giornaliero della
-   persona** per quella funzione (controlli, revisioni assistite, minuti di
-   dettatura). Se un limite è raggiunto restituisce il messaggio in italiano e
+   persona** per quella funzione (controlli, revisioni assistite,
+   trasformazioni in articolo, minuti di dettatura). Se un limite è raggiunto restituisce il messaggio in italiano e
    registra la richiesta come `blocked`; altrimenti apre una riga `started`.
 2. La chiamata passa `onUsage: ticket.meter`; i token si contano appena arriva
    la risposta, anche se poi non è valida.
@@ -100,8 +138,9 @@ I costi sono **stime**: la fattura vera è nella console Mistral.
 `MISTRAL_API_KEY` (senza: filtro "non attivo", dettatura spenta, l'invio funziona
 lo stesso), `MISTRAL_MODEL` (primo filtro, predefinito `mistral-medium-latest`),
 `MISTRAL_REVIEW_MODEL` (revisione assistita, predefinito `mistral-large-latest`),
+`MISTRAL_TRANSFORM_MODEL` ("Trasforma in articolo", predefinito `mistral-large-latest`),
 `MISTRAL_STT_MODEL`. Se cambi modello, aggiungi il suo prezzo in "Consumi IA",
 altrimenti vale quello di "Altri modelli". Vedi [deploy.md](deploy.md#variabili-dambiente).
 
 Se cambi cosa vede l'autore o il revisore, aggiorna anche la guida utenti
-(capitoli 6.4 e 6.7 di `docs/guida-autori-revisori.md`).
+(capitoli 6.2.2, 6.4 e 6.7 di `docs/guida-autori-revisori.md`).
