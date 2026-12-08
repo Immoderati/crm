@@ -26,9 +26,11 @@ import { FormPending } from "@/components/form-pending";
 import { Linkified } from "@/components/linkified";
 import { PostFields } from "@/components/post-form";
 import { StatusBadge } from "@/components/status-badge";
+import { TransformNotes, type AppliedTransform } from "@/components/transform-notes";
 import { Alert, Avatar, Card, CardHeader, Field, Textarea, buttonClass } from "@/components/ui";
 import { canReview, getCurrentUser, isAdmin } from "@/lib/auth";
 import { contentHash } from "@/lib/ai/check";
+import { findPlaceholders } from "@/lib/ai/transform-text";
 import { loadActiveGuidelines } from "@/lib/ai/guidelines";
 import { AI_CHECK_COLUMNS, type AiCheck, type AiReview } from "@/lib/ai/types";
 import { formatDate } from "@/lib/posts";
@@ -40,6 +42,7 @@ import { cn } from "@/lib/utils";
 import {
   approve,
   deleteDraft,
+  openTransform,
   sendBack,
   submitForReview,
   updateDraft,
@@ -118,6 +121,18 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
     .limit(1);
   const aiCheck = (checkRows?.[0] ?? null) as AiCheck | null;
   const aiStale = aiCheck ? aiCheck.content_hash !== contentHash(post) : false;
+
+  // "Trasforma in articolo": l'ultima bozza usata (non annullata) con gli
+  // appunti originali. La vedono l'autore e i revisori.
+  const { data: transformRows } = await supabase
+    .from("post_transforms")
+    .select("id, notes_title, notes_excerpt, notes_content, applied_at")
+    .eq("post_id", post.id)
+    .eq("status", "applied")
+    .order("id", { ascending: false })
+    .limit(1);
+  const applied = (transformRows?.[0] ?? null) as AppliedTransform | null;
+  const openMarks = findPlaceholders(`${post.title}\n${post.excerpt}\n${post.content}`).length;
 
   const lastReview = reviews?.[0];
   const correction =
@@ -198,12 +213,23 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex min-w-0 flex-col gap-6">
+          {editable && applied && <TransformNotes transform={applied} postId={post.id} mode="author" />}
+          {editable && openMarks > 0 && (
+            <Alert tone="warning" title={openMarks === 1 ? "C'è 1 punto da completare nel testo" : `Ci sono ${openMarks} punti da completare nel testo`}>
+              Cerca le parentesi quadre come &quot;[da verificare: ...]&quot;, &quot;[manca un dato: ...]&quot; o &quot;[fonte da aggiungere: ...]&quot;. Sostituiscile con il dato o la fonte, oppure togli la frase. Finché ci sono, l&apos;articolo non può andare in revisione.
+            </Alert>
+          )}
           {editable ? (
             <>
               <form action={updateDraft}>
                 <input type="hidden" name="id" value={post.id} />
                 <Card className="p-5 sm:p-6">
-                  <PostFields title={post.title} excerpt={post.excerpt} content={post.content} />
+                  <PostFields
+                    title={post.title}
+                    excerpt={post.excerpt}
+                    content={post.content}
+                    transformAction={openTransform}
+                  />
                 </Card>
                 <div className="mt-6">
                   <AiReport check={aiCheck} mode="author" stale={aiStale} />
@@ -275,6 +301,10 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
 
           {post.status === "pending" && canReview(user) && mine && !isAdmin(user) && (
             <Alert tone="info">Questo è un tuo articolo: deve approvarlo un altro revisore.</Alert>
+          )}
+
+          {canReview(user) && !mine && post.status !== "draft" && applied && (
+            <TransformNotes transform={applied} postId={post.id} mode="reviewer" />
           )}
 
           {canReview(user) && !mine && post.status !== "draft" && (

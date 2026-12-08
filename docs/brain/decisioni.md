@@ -124,3 +124,18 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   colonna fonti fissa a lato su computer, "N fonti" nella barra in basso su
   telefono; niente copertine finte quando manca l'immagine; cerchi dei social
   neutri nell'articolo (colori ufficiali solo nel pannello "Condividi").
+- **2026-12-08** "Trasforma in articolo" (modalità appunti), chiesto dal
+  proprietario: funzione **separata** dal primo filtro, che resta solo
+  correzioni piccole e non cambia mai la struttura. Parte solo su scelta
+  dell'autore, con anteprima a confronto; scelta del proprietario: "Usa questa
+  bozza" **sostituisce** il testo (non crea un articolo nuovo), gli appunti
+  restano in `post_transforms` e si rimettono con "Rimetti gli appunti".
+  Mockup approvati prima del codice. Modello: Mistral Large
+  (`mistral-large-latest`), scelto dopo il confronto con il listino ufficiale
+  dell'8 dicembre (Large 4 0,70/2,10 $ per milione di token; Medium 3.5
+  deprecato dal 31 ottobre; Small 4 e GLM 5.3 Flash più economici ma con più
+  rischio di invenzioni per un compito che riscrive). I dati mancanti
+  diventano segni nel testo che fermano l'invio (anche nel database), e un
+  controllo senza IA segnala numeri e nomi nuovi. Limite iniziale: 10
+  trasformazioni al giorno per persona (scelta di Claude, cambiabile in
+  "Consumi IA").

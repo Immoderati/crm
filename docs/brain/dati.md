@@ -26,9 +26,10 @@ tabelle nuove (`post_reviews`, `post_ai_checks`, `post_ai_reviews`, ...).
 | `post_reviews` | Storico: `submitted` / `approved` / `changes_requested` con nota | autore del post e revisori |
 | `post_ai_checks` | Ogni esecuzione del primo filtro IA | leggono autore e revisori; **scrive solo il server** (`service_role`, chiave segreta), solo su bozze |
 | `post_ai_reviews` | Ogni revisione assistita | solo revisori, solo su post `pending` |
+| `post_transforms` | "Trasforma in articolo": appunti originali (`notes_*`, `notes_hash`), bozza proposta (`draft_*`), segni da completare, fatti nuovi, `status` (`proposed`/`applied`/`discarded`/`reverted`) | leggono autore del post e revisori; **scrive solo il server** (`service_role`), solo su bozze (trigger) |
 | `editorial_guidelines` | Versioni della linea editoriale (solo aggiunte, l'ultima è attiva, testo vuoto = nessuna) | legge chi scrive, scrive solo admin |
-| `ai_usage` | Registro dei consumi IA: chi, funzione (`controllo`/`revisione`/`dettatura`), articolo, modello, token, secondi di audio, costo stimato, esito (`started`/`ok`/`error`/`blocked`) | legge sé stesso, l'admin tutto; **scrive solo il server** (`ai_usage_start`/`ai_usage_finish`, `service_role`) |
-| `ai_settings` | Una riga: limiti giornalieri per persona e tetto mensile in euro | solo admin (legge e cambia) |
+| `ai_usage` | Registro dei consumi IA: chi, funzione (`controllo`/`revisione`/`dettatura`/`trasformazione`), articolo, modello, token, secondi di audio, costo stimato, esito (`started`/`ok`/`error`/`blocked`) | legge sé stesso, l'admin tutto; **scrive solo il server** (`ai_usage_start`/`ai_usage_finish`, `service_role`) |
+| `ai_settings` | Una riga: limiti giornalieri per persona (anche `daily_transforms`) e tetto mensile in euro; `my_transforms_left()` dice a chi scrive quante trasformazioni gli restano oggi | solo admin (legge e cambia) |
 | `ai_model_prices` | Prezzo stimato per modello (euro per milione di token entrata/uscita, al minuto di audio); riga `*` = altri modelli, non si cancella | solo admin |
 | `source_domains` | Elenco fonti: dominio, `level` (`blocca`/`segnala`), motivo dell'admin | legge chi scrive; scrive solo admin ([fonti](#fonti)) |
 | `post_link_checks` | Esito del controllo dei link di un articolo (`results` jsonb, `content_hash`) | leggono autore e revisori; **scrive solo il server** (`service_role`) |
@@ -75,9 +76,12 @@ con SQL (vedi `README.md`).
 
 ## Invio in revisione (gate)
 
-`submit_post` (ultima versione in `20261206191000_submit_only_via_button.sql`):
+`submit_post` (ultima versione in `20261208180000_notes_to_article.sql`):
 
-0. nessun link a una fonte **bloccata** dell'elenco fonti (`private.blocked_source_message`, da `20261206230000_source_reliability.sql`; vale anche per `approve_post`);
+0. nessun segno da completare lasciato da "Trasforma in articolo"
+   (`private.has_transform_placeholders`: `[da verificare…]`, `[manca un dato…]`,
+   `[fonte da aggiungere…]`, stessa regola di `PLACEHOLDER_RE` in
+   `src/lib/ai/transform-text.ts`); poi nessun link a una fonte **bloccata** dell'elenco fonti (`private.blocked_source_message`, da `20261206230000_source_reliability.sql`; vale anche per `approve_post`);
 1. serve un `post_ai_checks` sul **testo attuale** (`content_hash` =
    md5 di titolo + sommario + testo, calcolato dal database) con verdetto
    diverso da `fail`; `unavailable`/`error` passano (scelta in

@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 8 dicembre 2026 (nuovo aspetto del sito pubblico: apertura in prima pagina, fonti numerate nel testo e sempre visibili a lato)
+Ultimo aggiornamento: 8 dicembre 2026 (nuovo: "Trasforma in articolo", dai tuoi appunti a una prima bozza, capitolo 6.2.2)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -235,6 +235,71 @@ sceglie l'amministratore). Quando lo raggiungi, sotto "Detta" leggi "Hai usato
 tutti i minuti di dettatura di oggi (…)…": continua a scrivere a mano, domani
 la dettatura torna disponibile.
 
+### 6.2.2 Autore: dai tuoi appunti a un articolo ("Trasforma in articolo")
+
+Hai dettato o scritto i tuoi ragionamenti così come ti venivano? "Trasforma in
+articolo" li rimette in ordine e ne fa una **prima bozza**: titolo, sommario e
+paragrafi. È diverso dal primo filtro (capitolo 6.4), che corregge solo
+errori piccoli e non cambia mai la struttura: questa funzione invece riscrive,
+e parte **solo se la scegli tu**.
+
+Cosa non fa mai: non aggiunge fatti, numeri, nomi o fonti. Quello che hai detto
+con dubbio ("mi pare", "devo controllare") resta un dubbio e viene segnato nel
+testo da verificare.
+
+1. Scrivi o detta i tuoi appunti nel "Testo" (servono almeno 40 parole).
+2. Clicca "Trasforma in articolo" (sopra la casella "Testo", accanto a "Detta").
+   Il pulsante salva il testo e apre la pagina "Trasforma in articolo". Lo
+   trovi anche nella pagina "Nuovo articolo": lì crea prima la bozza.
+3. Leggi cosa fa e cosa non fa. Scegli la "Lunghezza": "Breve", "Quanto il
+   materiale" o "Più completo".
+4. Lascia la spunta su "Proponi anche titolo e sommario" se vuoi che li
+   proponga. Se li hai già scritti, restano i tuoi.
+5. Se vuoi, scrivi un'indicazione in "Indicazione per l'IA (facoltativa)", per
+   esempio "parti dai commercianti".
+6. In basso vedi quante trasformazioni ti restano oggi. Clicca "Prepara
+   l'anteprima" e aspetta: leggi "L'IA sta scrivendo la bozza: può volerci
+   fino a un minuto." **Non chiudere la pagina.**
+7. Si apre l'anteprima. **Il tuo testo non è ancora cambiato.** Vedi:
+   - "I tuoi appunti (restano salvati)": quello che avevi scritto;
+   - "Bozza proposta": l'articolo. Le parti evidenziate in giallo tra
+     parentesi quadre sono i punti da completare;
+   - "Da completare": l'elenco di quei punti, più i numeri o i nomi che l'IA
+     ha scritto ma che non erano nei tuoi appunti ("Numero … : non l'ho
+     trovato nei tuoi appunti. Controlla che sia giusto.");
+   - "Cosa ho fatto" e "Idee dei tuoi appunti che non ho usato".
+8. Scegli:
+   - "Usa questa bozza": la bozza prende il posto del testo. Torni
+     all'articolo e leggi "Hai usato la bozza proposta. Completa i punti
+     segnati tra parentesi quadre, poi manda in revisione.";
+   - "Scarta": torni all'articolo, il testo resta com'era ("Bozza scartata:
+     il tuo testo non è cambiato.");
+   - "Rifai la bozza" (a destra, o in fondo sul telefono): scrivi cosa
+     cambiare e clicca "Rifai la bozza". Conta come una nuova trasformazione.
+9. Dopo "Usa questa bozza", completa i punti tra parentesi quadre:
+   - "[da verificare: …]": controlla il dato e togli il segno;
+   - "[manca un dato: …]": scrivi il dato che manca, oppure togli la frase;
+   - "[fonte da aggiungere: …]": scrivi chi lo dice o metti il link.
+   Finché c'è anche un solo segno, in cima all'articolo vedi il riquadro
+   giallo "Ci sono … punti da completare nel testo" e l'articolo **non può
+   andare in revisione**.
+10. Clicca "Salva bozza" e poi, quando è pronto, "Manda in revisione" come
+    sempre (capitolo 6.3): il primo filtro controlla anche questo testo.
+
+**Tornare agli appunti.** Dopo aver usato la bozza, in cima all'articolo c'è
+il riquadro "Hai usato "Trasforma in articolo"". Apri "Appunti originali" per
+rileggerli. Per tornare indietro clicca "Rimetti gli appunti": il testo torna
+com'era prima e leggi "Ho rimesso i tuoi appunti al posto della bozza.".
+Attenzione: le modifiche fatte dopo aver usato la bozza si perdono.
+
+Il revisore vede che l'articolo è nato da appunti trasformati dall'IA e può
+leggere gli appunti originali.
+
+Anche le trasformazioni hanno un **limite al giorno** per persona (lo sceglie
+l'amministratore). Quando lo raggiungi leggi "Hai usato tutte le
+trasformazioni in articolo di oggi (…)…" e il pulsante "Prepara l'anteprima"
+è grigio.
+
 ### 6.3 Autore: mandare in revisione
 
 1. Apri la bozza (capitolo 6.2).
@@ -253,6 +318,11 @@ Se l'articolo cita una **fonte bloccata** dalla redazione (vedi capitolo
 6.4.1), non parte: compare "L'articolo cita una fonte bloccata dalla
 redazione: … (motivo: …). Togli il link e usa un'altra fonte, poi manda di
 nuovo." Togli quel link dal testo e clicca di nuovo "Manda in revisione".
+
+Se nel testo ci sono ancora punti da completare lasciati da "Trasforma in
+articolo" (capitolo 6.2.2), compare "Nel testo ci sono ancora punti da
+completare, come "[da verificare: ...]": sostituiscili con il dato o la
+fonte, oppure togli la frase." e l'articolo resta **Bozza**.
 
 ### 6.4 Autore: il primo filtro automatico
 
@@ -471,6 +541,10 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
    nel testo dell'articolo sono cliccabili. Se l'autore ha ricevuto avvisi
    sulla linea editoriale li vedi sotto "Linea editoriale". Il filtro **non
    decide**: approvare o rimandare resta una tua scelta.
+   Se l'articolo è nato con "Trasforma in articolo" (capitolo 6.2.2), sopra il
+   "Primo filtro" c'è il riquadro "Articolo nato da appunti trasformati
+   dall'IA": apri "Appunti originali" per confrontare l'articolo con quello
+   che l'autore aveva detto o scritto.
    Se in cima alla pagina c'è un riquadro rosso "Fonte bloccata dalla
    redazione: l'articolo non può essere pubblicato" (o giallo "Fonte da
    segnalare…"), leggi il motivo: un articolo con una fonte bloccata **non si
@@ -573,7 +647,7 @@ verifica si azzera dal pannello di Supabase (chi gestisce il sito sa come fare).
 
 ### 6.8b Amministratore: limiti e consumi dell'IA ("Consumi IA")
 
-Primo filtro, revisione assistita e dettatura usano un servizio IA a
+Primo filtro, revisione assistita, "Trasforma in articolo" e dettatura usano un servizio IA a
 pagamento (Mistral). Qui vedi quanto costa e metti dei limiti, così non ci
 sono sorprese. I costi sono **stime**: la fattura vera è sul sito di Mistral.
 
@@ -593,7 +667,8 @@ sono sorprese. I costi sono **stime**: la fattura vera è sul sito di Mistral.
 
 1. Nel riquadro "Limiti" scrivi i numeri: "Controlli del primo filtro al
    giorno, per persona", "Revisioni assistite al giorno, per persona",
-   "Minuti di dettatura al giorno, per persona", "Tetto di spesa al mese per
+   "Trasformazioni in articolo al giorno, per persona", "Minuti di dettatura
+   al giorno, per persona", "Tetto di spesa al mese per
    tutta la redazione (euro)".
 2. Clicca "Salva limiti". Compare "Limiti salvati: valgono da subito."
 
@@ -930,6 +1005,12 @@ cambia la fonte. Gli articoli già pubblicati non cambiano.
 | "Troppi tentativi. Aspetta qualche minuto e riprova." | Aspetta 5–10 minuti, poi riprova una volta sola. |
 | "Impossibile salvare nome e cognome.", "Impossibile cambiare l'email." o "Impossibile cambiare la password." | Ricarica la pagina (F5) e riprova. Se succede ancora, avvisa l'amministratore. |
 | "Link di conferma non valido o scaduto." | Il link è già stato usato o è vecchio. Rientra e, se serve, rifai il cambio email da "Il mio profilo". |
+| "Gli appunti sono troppo corti per farne un articolo…" | Scrivi o detta altri appunti nel "Testo" (almeno 40 parole), poi clicca di nuovo "Trasforma in articolo". |
+| "Il servizio IA non ha risposto. Riprova tra un minuto: il tuo testo non è cambiato." | Aspetta un minuto e clicca di nuovo "Prepara l'anteprima". |
+| "Il testo è cambiato dopo l'anteprima, quindi non lo sostituisco…" | Hai modificato l'articolo mentre guardavi l'anteprima: torna all'articolo e clicca di nuovo "Trasforma in articolo". |
+| "Nel testo ci sono ancora punti da completare, come "[da verificare: ...]"…" | Cerca nel testo le parentesi quadre lasciate da "Trasforma in articolo" e sostituiscile con il dato o la fonte, oppure togli la frase (capitolo 6.2.2). |
+| "Hai usato tutte le trasformazioni in articolo di oggi (…)…" | Riprova domani, oppure chiedi all'amministratore di alzare il limite. |
+| "Le funzioni IA non sono attive su questo sito, quindi non posso trasformare gli appunti." o non vedi "Trasforma in articolo" | Avvisa l'amministratore: l'IA va accesa. |
 | Mi rimanda sempre alla pagina di accesso | La sessione è scaduta: rientra (capitolo 3). |
 
 **Quando scrivi all'amministratore**, indica sempre: la tua email, la pagina in

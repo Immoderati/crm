@@ -28,6 +28,7 @@ export async function saveLimits(formData: FormData) {
   const values = {
     daily_checks: readNumber(formData, "daily_checks", { decimals: false }),
     daily_reviews: readNumber(formData, "daily_reviews", { decimals: false }),
+    daily_transforms: readNumber(formData, "daily_transforms", { decimals: false }),
     daily_dictation_minutes: readNumber(formData, "daily_dictation_minutes", { decimals: false }),
     monthly_cap_eur: readNumber(formData, "monthly_cap_eur", { decimals: true }),
   };

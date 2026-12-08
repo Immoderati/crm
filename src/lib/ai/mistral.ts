@@ -19,6 +19,15 @@ export function mistralReviewModel() {
   return process.env.MISTRAL_REVIEW_MODEL?.trim() || DEFAULT_REVIEW_MODEL;
 }
 
+// Modello di "Trasforma in articolo": deve riscrivere appunti in un articolo
+// senza inventare niente, quindi uno dei più capaci (richiesta del
+// proprietario: Large). Si cambia con MISTRAL_TRANSFORM_MODEL.
+const DEFAULT_TRANSFORM_MODEL = "mistral-large-latest";
+
+export function mistralTransformModel() {
+  return process.env.MISTRAL_TRANSFORM_MODEL?.trim() || DEFAULT_TRANSFORM_MODEL;
+}
+
 export function mistralConfigured() {
   return Boolean(process.env.MISTRAL_API_KEY?.trim());
 }
@@ -61,7 +70,8 @@ export async function mistralJson(
     maxTokens = 8_000,
     onUsage,
     model = mistralModel(),
-  }: { timeoutMs?: number; maxTokens?: number; onUsage?: UsageMeter; model?: string } = {},
+    temperature = 0.1,
+  }: { timeoutMs?: number; maxTokens?: number; onUsage?: UsageMeter; model?: string; temperature?: number } = {},
 ): Promise<unknown> {
   const key = process.env.MISTRAL_API_KEY?.trim();
   if (!key) throw new MistralError("Il controllo IA non è attivo.", "MISTRAL_API_KEY mancante");
@@ -78,7 +88,7 @@ export async function mistralJson(
       body: JSON.stringify({
         model,
         messages,
-        temperature: 0.1,
+        temperature,
         max_tokens: maxTokens,
         response_format: {
           type: "json_schema",

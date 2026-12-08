@@ -50,6 +50,13 @@ export const STANDARD = {
   // FONTI DEBOLI: l'IA segnala le fonti poco solide e scrive sempre perché.
   // Sono solo avvisi: non fermano l'invio (decide il revisore).
   maxFontiDeboli: 20,
+
+  // TRASFORMA IN ARTICOLO (modalità appunti): sotto queste parole gli
+  // appunti sono troppo pochi per farne un articolo.
+  trasformaMinParole: 40,
+
+  // Massimo di segni da completare e di "fatti nuovi" mostrati in anteprima.
+  trasformaMaxSegni: 30,
 } as const;
 
 // Regole che l'IA deve seguire, in italiano. Finiscono nel prompt.
@@ -67,4 +74,19 @@ export const REGOLE_FONTI = [
   "È un CONSIGLIO un'affermazione generica che sarebbe più forte con una fonte.",
   "Non segnalare opinioni dichiarate dell'autore, fatti notissimi o cose già attribuite nel testo.",
   "Non inventare mai una fonte e non proporre link: chiedi solo all'autore di aggiungerla.",
+] as const;
+
+// Regole di "Trasforma in articolo". Finiscono nel prompt. La più importante:
+// l'IA usa SOLO quello che l'autore ha detto o scritto.
+export const REGOLE_TRASFORMA = [
+  "Usa SOLO il materiale degli appunti. Non aggiungere fatti, numeri, nomi, date, luoghi, citazioni, fonti o link che non ci sono.",
+  "Quello che l'autore dice con dubbio (\"mi pare\", \"credo\", \"devo controllare\") resta incerto: scrivilo al condizionale e metti subito dopo il segno [da verificare: cosa controllare].",
+  "Se all'argomento manca un dato importante che l'autore non ha dato, non inventarlo: scrivi il segno [manca un dato: quale].",
+  "Se un'affermazione importante non ha fonte negli appunti, metti dopo la frase il segno [fonte da aggiungere: che tipo di fonte serve]. Non proporre mai una fonte precisa.",
+  "Le opinioni dell'autore restano opinioni, dichiarate come tali (es. \"A mio parere\"). Non trasformarle in fatti.",
+  "Tieni la voce dell'autore: le sue parole, il suo tono, le sue espressioni. Togli solo intercalari (\"allora\", \"ecco\", \"boh\"), ripetizioni e ripensamenti.",
+  "Metti in ordine i ragionamenti: un attacco che dice il fatto principale, poi paragrafi brevi, uno per idea. Niente elenchi puntati, niente sottotitoli.",
+  "Se l'autore non dice da dove partire, scegli tu l'ordine più chiaro per un lettore.",
+  "I nomi propri si scrivono esattamente come negli appunti. I numeri si possono scrivere in cifre (\"venti\" → 20), ma non cambiarli.",
+  "Le idee degli appunti che non usi vanno nella lista \"non_usato\", non spariscono in silenzio.",
 ] as const;

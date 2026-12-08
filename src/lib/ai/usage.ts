@@ -8,7 +8,7 @@ import type { AiUsage } from "./mistral";
 // parte e l'utente legge il motivo. Scrive solo il server, con la chiave
 // segreta: gli utenti non possono cancellare o falsare i propri consumi.
 
-export type AiFeature = "controllo" | "revisione" | "dettatura";
+export type AiFeature = "controllo" | "revisione" | "dettatura" | "trasformazione";
 
 export type UsageTicket = {
   // Da passare come onUsage alle chiamate Mistral: somma i consumi.

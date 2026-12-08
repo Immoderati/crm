@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-08 (nuovo design del sito pubblico: serif da giornale, apertura in home, fonti numerate nel testo; prima: verifica in due passaggi obbligatoria)
+Ultimo aggiornamento: 2026-12-08 ("Trasforma in articolo": dagli appunti a una bozza, con anteprima e annulla; prima: nuovo design del sito pubblico)
 
 ## Cosa leggere per cosa
 
@@ -17,7 +17,7 @@ Ultimo aggiornamento: 2026-12-08 (nuovo design del sito pubblico: serif da giorn
 | Capire il progetto da zero | [architettura](architettura.md), poi [glossario](glossario.md) |
 | Aggiungere o cambiare una pagina | [architettura](architettura.md), [convenzioni](convenzioni.md) |
 | Toccare tabelle, ruoli, permessi, stati degli articoli | [dati](dati.md), [convenzioni](convenzioni.md#aggiungere-una-migrazione) |
-| Lavorare sul filtro IA, sulla revisione assistita o sulla dettatura | [ia](ia.md) |
+| Lavorare sul filtro IA, sulla revisione assistita, su "Trasforma in articolo" o sulla dettatura | [ia](ia.md) |
 | Consumi, costi e limiti dell'IA, pagina "Consumi IA" | [ia](ia.md#consumi-e-limiti), [dati](dati.md#consumi-ia) |
 | Fonti bloccate o da segnalare, controllo dei link (SSRF), fonti deboli | [fonti](fonti.md), [dati](dati.md#fonti) |
 | Login, 2FA, durata delle sessioni, uscita forzata | [accesso](accesso.md) |
@@ -36,7 +36,7 @@ Ultimo aggiornamento: 2026-12-08 (nuovo design del sito pubblico: serif da giorn
 - [architettura.md](architettura.md): stack, cartelle, pagine, flusso di una richiesta.
 - [dati.md](dati.md): tabelle, ruoli, RLS, stati degli articoli, invio in revisione, inviti, tabelle IA.
 - [accesso.md](accesso.md): login, verifica in due passaggi obbligatoria, durata delle sessioni, uscita.
-- [ia.md](ia.md): primo filtro, revisione assistita, linea editoriale, dettatura (Mistral), consumi e limiti.
+- [ia.md](ia.md): primo filtro, revisione assistita, trasforma in articolo, linea editoriale, dettatura (Mistral), consumi e limiti.
 - [fonti.md](fonti.md): elenco fonti della redazione, controllo dei link (sicurezza SSRF), fonti deboli.
 - [seo.md](seo.md): canonici, sitemap, robots e crawler IA, JSON-LD, llms.txt, redirect dei vecchi URL.
 - [deploy.md](deploy.md): Vercel, migrazioni automatiche, variabili d'ambiente.
