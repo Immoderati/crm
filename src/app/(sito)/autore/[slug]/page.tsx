@@ -35,13 +35,13 @@ async function AuthorPage({ params, searchParams }: PageProps<"/autore/[slug]">)
   const base = paths.author(author.slug);
   return (
     <>
-      <div className="mb-8 flex items-center gap-4">
+      <div className="mb-10 flex items-center gap-4 border-b pb-6">
         <span aria-hidden className="flex size-16 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-foreground">
           {initials(author.name)}
         </span>
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Autore</p>
-          <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight">
+          <p className="text-xs font-bold tracking-[0.14em] text-brand uppercase">Autore</p>
+          <h1 className="flex items-center gap-2 font-display text-4xl font-semibold tracking-[-0.02em]">
             {author.name}
             <ShareButton url={absolute(base)} title={`Gli articoli di ${author.name}`} />
           </h1>
@@ -64,7 +64,7 @@ async function AuthorPage({ params, searchParams }: PageProps<"/autore/[slug]">)
 
 export default function Page(props: PageProps<"/autore/[slug]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
+    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
       <Suspense fallback={<PostGridSkeleton />}>
         <AuthorPage {...props} />
       </Suspense>

@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 7 dicembre 2026 (verifica in due passaggi obbligatoria per tutti, rientro dopo 30 giorni, "Esci da tutti i dispositivi", "Azzera 2FA" per gli amministratori)
+Ultimo aggiornamento: 8 dicembre 2026 (nuovo aspetto del sito pubblico: apertura in prima pagina, fonti numerate nel testo e sempre visibili a lato)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -720,22 +720,34 @@ risultati dell'IA, contatti ed email restano nascosti.
 
 ### Cosa c'è sul sito
 
-- **Prima pagina:** gli ultimi articoli, il più recente in grande. Ogni scheda
-  ha categoria, titolo, sommario, autore, data, minuti di lettura e il
-  pulsante di condivisione (l'icona con tre puntini collegati). In fondo,
-  "Meno recenti →" porta agli articoli più vecchi.
-- **Pagina dell'articolo:** titolo, sommario, autore, data, testo e il
-  riquadro **"Fonti"**, con tutti i link che l'autore ha messo nel testo,
-  numerati. Per questo è importante mettere il link di ogni fonte nel testo.
+- **In alto:** il nome del sito, le sezioni ("Ultimi" e le categorie; la
+  sezione in cui sei è sottolineata in rosso) e "Cerca". Sul telefono le
+  sezioni sono in una riga sotto il nome: scorrila con il dito.
+- **Prima pagina:** l'articolo più recente in grande ("apertura"), accanto
+  "Le altre notizie" con i quattro articoli successivi numerati, sotto
+  "Altri articoli". Ogni articolo ha categoria (in rosso), titolo, sommario,
+  autore, data, minuti di lettura e il pulsante di condivisione (l'icona con
+  tre puntini collegati). In fondo, "Meno recenti →" porta agli articoli più
+  vecchi.
+- **Pagina dell'articolo:** in alto il percorso ("Home › Categoria"), poi
+  titolo, sommario, autore, data e il pulsante "3 fonti ↓" (il numero cambia)
+  che porta al riquadro **"Fonti"**.
+- **Le fonti nel testo:** ogni link che l'autore mette nel testo diventa
+  un'etichetta corta con il nome del sito e un numero, per esempio
+  "inps.it ¹". Lo stesso numero si ritrova nel riquadro "Fonti" in fondo,
+  con il link completo. Sul computer, a destra, il riquadro "Le fonti di
+  questo articolo" resta visibile mentre si legge; sul telefono il pulsante
+  "3 fonti" è nella barra in basso. Per questo è importante mettere il link
+  di ogni fonte nel testo, accanto alla frase che sostiene.
 - **Autore:** cliccando il nome dell'autore si vedono tutti i suoi articoli
   pubblicati. Si vede solo il nome (quello di "Il mio profilo"), mai l'email.
-- **Categorie e tag:** in alto, sotto il nome del sito, ci sono le categorie;
-  in fondo all'articolo i tag (es. "#bilancio"). Cliccandoli si vedono gli
-  articoli di quell'argomento.
-- **Cerca:** in alto a destra "Cerca articoli". Scrivi una parola e premi
-  Invio.
-- **Feed RSS:** in fondo alla pagina, per chi segue il sito con un lettore di
-  notizie.
+- **Categorie e tag:** le categorie sono in alto; i tag (es. "#bilancio") in
+  fondo all'articolo. Cliccandoli si vedono gli articoli di quell'argomento.
+- **Cerca:** in alto a destra "Cerca" (sul telefono la lente). Scrivi una
+  parola e premi Invio.
+- **In fondo alla pagina:** le promesse del sito, le sezioni, "Cerca",
+  "Feed RSS" (per chi segue il sito con un lettore di notizie) e "Area
+  redazione".
 
 Il sito si adatta al telefono e segue il tema chiaro o scuro del dispositivo.
 
@@ -749,12 +761,12 @@ Il sito si adatta al telefono e segue il tema chiaro o scuro del dispositivo.
 Sul telefono:
 
 1. Apri l'articolo.
-2. Tocca il pulsante rosso "Condividi" (in alto, oppure nella barra in basso
+2. Tocca il pulsante "Condividi" (in alto, oppure nella barra in basso
    che resta sempre visibile).
 3. Si apre il menu di condivisione del telefono: scegli l'app (WhatsApp,
    Telegram, Instagram, Messaggi…) e invia.
 4. Per WhatsApp c'è anche il pulsante verde, sempre in basso: un tocco e sei
-   già nella chat.
+   già nella chat. Nella stessa barra, "3 fonti" porta all'elenco delle fonti.
 
 Sul computer:
 
@@ -780,7 +792,7 @@ compare un'anteprima con il titolo grande, l'autore e la data.
 
 🚧 **In arrivo**: scegliere categorie, tag e immagine di copertina quando
 scrivi un articolo (oggi le hanno solo gli articoli che importeremo dal
-vecchio sito; gli altri mostrano un riquadro colorato al posto della foto);
+vecchio sito; gli altri compaiono senza foto, solo con il testo);
 il dominio immoderati.it.
 
 ### 6.11 Tutti: l'elenco delle fonti ("Elenco fonti")

@@ -8,7 +8,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/tag
 
 export default function Page({ params, searchParams }: PageProps<"/tag/[slug]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
+    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
       <Suspense fallback={<PostGridSkeleton />}>
         <TermListing taxonomy="post_tag" params={params} searchParams={searchParams} />
       </Suspense>

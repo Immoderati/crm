@@ -75,8 +75,8 @@ function SearchForm({ q = "" }: { q?: string }) {
 
 export default function CercaPage({ searchParams }: PageProps<"/cerca">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight sm:text-4xl">Cerca</h1>
+    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+      <h1 className="mb-6 font-display text-4xl font-semibold tracking-[-0.02em] sm:text-5xl">Cerca</h1>
       <Suspense fallback={<><SearchForm /><PostGridSkeleton count={3} /></>}>
         <Results searchParams={searchParams} />
       </Suspense>

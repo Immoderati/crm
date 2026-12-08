@@ -25,6 +25,13 @@
   scuro automatico (`prefers-color-scheme`). Usa le classi Tailwind sui token
   (`bg-card`, `text-muted-foreground`, `text-brand`), non colori fissi.
 - Componenti base in `src/components/ui/index.tsx`: riusali prima di scriverne di nuovi.
+- **Sito pubblico** (`src/app/(sito)/`, `src/components/public/`): stile da
+  giornale. Titoli e testo degli articoli in `font-display` (Newsreader, caricato
+  con `next/font` solo nel layout `(sito)`; fuori ricade sul serif di sistema),
+  interfaccia in Geist. Il rosso `brand` solo per categorie (maiuscoletto),
+  numeri delle fonti e dettagli; i pulsanti principali sono `bg-primary`
+  (inchiostro). Schede senza bordo: filetto `border-t-2 border-foreground` in
+  alto; senza copertina niente riquadro finto, solo testo.
 - Icone da `lucide-react`. Unione classi con `cn` (`src/lib/utils.ts`).
 - Ogni pagina di lavoro sta dentro `AppShell` (menu laterale; su telefono
   `mobile-nav.tsx` con `<dialog>`).

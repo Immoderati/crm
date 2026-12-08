@@ -70,7 +70,9 @@ function useCopy(url: string) {
   return { copied, copy };
 }
 
-function NetworkLink({ network, data, size = "md", showLabel = false }: { network: Network; data: ShareData; size?: "sm" | "md" | "lg"; showLabel?: boolean }) {
+// `quiet`: cerchio neutro (bordo e icona nel colore del testo), per le barre
+// dentro l'articolo; i colori dei social restano nel pannello "Condividi".
+function NetworkLink({ network, data, size = "md", showLabel = false, quiet = false }: { network: Network; data: ShareData; size?: "sm" | "md" | "lg"; showLabel?: boolean; quiet?: boolean }) {
   const style = NETWORK_STYLE[network];
   const dim = size === "lg" ? "size-12" : size === "md" ? "size-10" : "size-9";
   const icon = size === "lg" ? "size-5" : "size-[18px]";
@@ -87,7 +89,7 @@ function NetworkLink({ network, data, size = "md", showLabel = false }: { networ
         className={cn(
           "flex items-center justify-center rounded-full transition-transform group-hover:scale-105 group-active:scale-95",
           dim,
-          style.circle,
+          quiet ? "border bg-card text-foreground/80 group-hover:bg-accent group-hover:text-foreground" : style.circle,
         )}
       >
         {network === "email" ? <Mail className={icon} aria-hidden /> : <BrandIcon network={network} className={icon} />}
@@ -222,7 +224,7 @@ export function ShareBar({ url, title, text, className }: ShareData & { classNam
           panelRef.current?.showPopover();
         }}
         aria-haspopup="dialog"
-        className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-brand-foreground shadow-sm outline-none transition-colors hover:bg-brand/90 focus-visible:ring-[3px] focus-visible:ring-ring"
+        className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <Share2 className="size-4" aria-hidden />
         Condividi
@@ -231,7 +233,7 @@ export function ShareBar({ url, title, text, className }: ShareData & { classNam
         {(["whatsapp", "telegram", "x", "facebook", "linkedin"] as Network[]).map((n) => (
           // Sul telefono restano i tre più usati; gli altri sono in "Condividi".
           <li key={n} className={n === "facebook" || n === "linkedin" ? "hidden sm:block" : undefined}>
-            <NetworkLink network={n} data={data} size="md" />
+            <NetworkLink network={n} data={data} size="md" quiet />
           </li>
         ))}
       </ul>
@@ -249,7 +251,7 @@ export function ShareBar({ url, title, text, className }: ShareData & { classNam
 }
 
 // Barra fissa in basso sul telefono: condividere è sempre a un tocco.
-export function FloatingShare({ url, title, text }: ShareData) {
+export function FloatingShare({ url, title, text, sources = 0 }: ShareData & { sources?: number }) {
   const { copied, copy } = useCopy(url);
   const { available } = useNativeShare();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -265,11 +267,20 @@ export function FloatingShare({ url, title, text }: ShareData) {
             if (available && (await nativeShare(data))) return;
             panelRef.current?.showPopover();
           }}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand text-sm font-semibold text-brand-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           <Share2 className="size-4" aria-hidden />
           Condividi
         </button>
+        {sources > 0 && (
+          // Le fonti a un tocco anche sul telefono.
+          <a
+            href="#fonti"
+            className="inline-flex h-11 items-center rounded-full border bg-card px-3.5 text-sm font-semibold text-brand outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          >
+            {sources === 1 ? "1 fonte" : `${sources} fonti`}
+          </a>
+        )}
         <NetworkLink network="whatsapp" data={data} size="md" />
         <button
           type="button"

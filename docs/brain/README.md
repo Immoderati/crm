@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-07 (verifica in due passaggi obbligatoria, scadenza delle sessioni, "Esci da tutti i dispositivi"; prima: fonti più affidabili)
+Ultimo aggiornamento: 2026-12-08 (nuovo design del sito pubblico: serif da giornale, apertura in home, fonti numerate nel testo; prima: verifica in due passaggi obbligatoria)
 
 ## Cosa leggere per cosa
 
