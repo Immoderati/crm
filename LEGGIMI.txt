@@ -1,0 +1,1 @@
+Dati temporanei per l importazione, cifrati (AES-256). Branch da cancellare dopo l import.
