@@ -8,7 +8,6 @@ import { runDailyArticle } from "@/lib/daily/run";
 
 // Massimo di Vercel Hobby con Fluid compute: scelta del tema + scrittura.
 export const maxDuration = 300;
-export const dynamic = "force-dynamic";
 
 function authorized(request: Request) {
   const secret = process.env.CRON_SECRET?.trim();
