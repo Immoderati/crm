@@ -10,7 +10,7 @@ Solo identificativi, nessun segreto. I valori delle chiavi stanno su Vercel.
 | Supabase Auth email | SMTP predefinito di Supabase | manda email solo ai membri del team Supabase, circa 2 all'ora: per questo gli account nascono da invito, senza email |
 | Mistral | IA testo e voce | API `api.mistral.ai`, modelli `mistral-medium-latest` e `voxtral-mini-transcribe-3` |
 | SiteGround | Dominio `immoderati.it` (registrazione e DNS) | da puntare a Vercel quando il proprietario trova il tempo; poi verifica DNS in Search Console |
-| Hostinger | Vecchio sito WordPress `immoderati.it` (solo hosting) | hosting sospeso (pagato fino al 2029), database circa 2,6 GB; import rimandato |
+| Hostinger | Vecchio sito WordPress `immoderati.it` (solo hosting) | pagato fino al 2029; export per l'import già estratto, importer in [importazione](importazione.md) |
 
 Strumenti disponibili agli agenti: connettori Supabase (SQL, log, advisor),
 Vercel (deploy, log, variabili), Hostinger. Le modifiche allo schema passano

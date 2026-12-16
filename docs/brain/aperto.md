@@ -4,9 +4,15 @@ Togli una riga quando è risolta (nella stessa PR).
 
 ## Da fare
 
-- **Import WordPress** dal vecchio sito Hostinger: rimandato finché non c'è il
-  dump. Media da caricare in Supabase Storage (`posts.storage_path`), poi
-  `private.sync_wp_sequences()`.
+- **Import WordPress**: l'importer c'è ([importazione](importazione.md)) ed è
+  provato in locale sull'export vero, ma **non è ancora stato lanciato sul
+  database live** (serve l'export a un indirizzo https e il segreto
+  `SUPABASE_SECRET_KEY` su GitHub per le immagini). Dopo il lancio: controllare
+  il sito, poi il punto "SEO, dopo l'import". Mancano ancora: immagini dentro il
+  testo degli articoli (non sono nell'export), commenti (non esportati), pagine,
+  `_wp_old_slug`, e il sito non legge `_yoast_wpseo_metadesc`/`_yoast_wpseo_title`
+  (salvati in `post_meta`) per descrizione e titolo SEO. Gli articoli importati
+  non hanno `ai_check`: un vecchio `pending` o `draft` da rimandare in revisione passa dal filtro IA come gli altri.
 - **Sito pubblico, pezzi mancanti**: autori e revisori non possono ancora
   scegliere categorie, tag o copertina (ci sono solo per gli articoli importati);
   l'app non aggiorna `terms.count` (il menu categorie e la sitemap usano

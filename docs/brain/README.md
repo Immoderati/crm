@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-08 (correzione: risposte a pezzi dei modelli che ragionano e tempi più lunghi per trasforma e revisione assistita; prima: "Trasforma in articolo")
+Ultimo aggiornamento: 2026-12-16 (importer dell'archivio WordPress; prima: correzione risposte a pezzi dei modelli che ragionano)
 
 ## Cosa leggere per cosa
 
@@ -29,7 +29,7 @@ Ultimo aggiornamento: 2026-12-08 (correzione: risposte a pezzi dei modelli che r
 | Sapere cosa manca o è in sospeso | [aperto](aperto.md) |
 | Lavorare sul sito pubblico (lettori, condivisione) | [architettura](architettura.md), [dati](dati.md) (lettori anonimi) |
 | SEO, sitemap, robots, JSON-LD, crawler IA, vecchi URL WordPress | [seo](seo.md) |
-| Importare l'archivio WordPress | [dati](dati.md#compatibilità-wordpress), [aperto](aperto.md) |
+| Importare l'archivio WordPress (script, immagini, cosa entra) | [importazione](importazione.md), [dati](dati.md#compatibilità-wordpress), [aperto](aperto.md) |
 
 ## Pagine
 
@@ -39,6 +39,7 @@ Ultimo aggiornamento: 2026-12-08 (correzione: risposte a pezzi dei modelli che r
 - [ia.md](ia.md): primo filtro, revisione assistita, trasforma in articolo, linea editoriale, dettatura (Mistral), consumi e limiti.
 - [fonti.md](fonti.md): elenco fonti della redazione, controllo dei link (sicurezza SSRF), fonti deboli.
 - [seo.md](seo.md): canonici, sitemap, robots e crawler IA, JSON-LD, llms.txt, redirect dei vecchi URL.
+- [importazione.md](importazione.md): importer del vecchio archivio WordPress (articoli, termini, autori, copertine in Storage).
 - [deploy.md](deploy.md): Vercel, migrazioni automatiche, variabili d'ambiente.
 - [convenzioni.md](convenzioni.md): testi in italiano, design, come aggiungere pagine e migrazioni, guida utenti, PR.
 - [servizi.md](servizi.md): servizi esterni e identificativi (nessun segreto).
