@@ -21,6 +21,13 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   aggiunge mai fonti e non cambia il testo senza l'ok dell'autore; decide il revisore.
 - **2026-12-06** Se l'IA è spenta o non risponde l'articolo può partire lo stesso
   (`inviaSeIaNonDisponibile`): la redazione non si blocca per un servizio esterno.
+- **2026-12-16** Import WordPress: le copertine si **copiano** nello Storage Supabase
+  (bucket `media`) invece di restare collegate al vecchio sito, che è compromesso e
+  sarà spento. Il vecchio sito è non fidato: solo `immoderati.it/wp-content/uploads`,
+  nessun redirect, tipo deciso dai byte (JPEG/PNG/GIF/WebP), massimo 10 MB.
+- **2026-12-16** Import WordPress ripetibile e non distruttivo (`on conflict do nothing`):
+  rilanciarlo non cancella le correzioni fatte nel CRM. Stato Edit Flow `pitch` → `draft`
+  (vecchio stato in `post_meta`); tassonomia `author` (Co-Authors Plus) non importata.
 - **2026-12-06** "Aggiungi link" sotto ogni fonte mancante: l'autore incolla il
   link lì, senza cercare il punto nel testo.
 - **2026-12-06** Linea editoriale a versioni solo aggiunte; per l'autore solo

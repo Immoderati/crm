@@ -1,0 +1,55 @@
+# Importa nel CRM live l'archivio del vecchio sito WordPress (solo a mano).
+# Guida: docs/brain/importazione.md
+#
+# Segreti (GitHub → Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL       già usato dal backup (Session pooler, con password)
+#   SUPABASE_SECRET_KEY   solo per copiare le immagini (la stessa chiave di Vercel)
+# Si può rilanciare: non sovrascrive nulla di ciò che esiste già.
+name: Importa archivio WordPress
+
+on:
+  workflow_dispatch:
+    inputs:
+      export_url:
+        description: "Indirizzo https del file immoderati-export.jsonl.gz"
+        required: true
+        type: string
+      images:
+        description: "Copia anche le copertine in Supabase Storage"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-wordpress
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Importa
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: https://vgqjafwtuwfybpspwypw.supabase.co
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Controllo dei segreti
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::error::Manca il segreto SUPABASE_DB_URL"; exit 1; fi
+          if [ "${{ inputs.images }}" = "true" ] && [ -z "$SUPABASE_SECRET_KEY" ]; then echo "::error::Manca il segreto SUPABASE_SECRET_KEY (serve per le immagini)"; exit 1; fi
+      - name: Importa
+        env:
+          EXPORT_URL: ${{ inputs.export_url }}
+        run: |
+          if [ "${{ inputs.images }}" = "true" ]; then FLAGS="--images"; else FLAGS=""; fi
+          node scripts/import-wordpress.mjs "$EXPORT_URL" $FLAGS
