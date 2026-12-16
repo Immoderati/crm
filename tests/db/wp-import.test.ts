@@ -18,9 +18,11 @@ const plan = () =>
         line("user", { ID: "1", user_login: "redaz", user_nicename: "redaz", display_name: "Redazione", user_registered: "2014-12-10 16:29:03" }),
         line("user", { ID: "2", user_login: "solobozze", user_nicename: "solobozze", display_name: "Solo Bozze", user_registered: "2015-01-01 00:00:00" }),
         line("post", post({})),
-        line("post", post({ ID: "11", post_status: "private", post_name: "privato" })),
+        line("post", post({ ID: "11", post_status: "publish", post_name: "secondo" })),
         line("post", post({ ID: "12", post_status: "pitch", post_name: "idea", post_author: "2", post_date_gmt: "0000-00-00 00:00:00" })),
         line("post", post({ ID: "13", post_status: "draft", post_name: "", post_author: "2" })),
+        line("post", post({ ID: "14", post_status: "pending", post_name: "in-revisione" })),
+        line("post", post({ ID: "15", post_status: "private", post_name: "privato" })),
         line("term", { term_id: "4", name: "Sezioni", slug: "sezioni", taxonomy: "category", parent: "0" }),
         line("term", { term_id: "5", name: "Terza pagina", slug: "terza-pagina", taxonomy: "category", parent: "4" }),
         line("term", { term_id: "7", name: "Marx", slug: "marx", taxonomy: "post_tag", parent: "0" }),
@@ -41,9 +43,9 @@ describe("import WordPress", () => {
     withDb(async (db) => {
       await db.as("system");
       const out = await run(db);
-      expect(out).toMatchObject({ authors: 2, terms: 3, posts: 4, attachments: 1, postTerms: 3 });
+      expect(out).toMatchObject({ authors: 2, terms: 3, posts: 2, attachments: 1, postTerms: 3 });
       const ids = (await db.q<{ id: string }>("select id from public.posts order by id")).map((r) => Number(r.id));
-      expect(ids).toEqual([10, 11, 12, 13, 500]);
+      expect(ids).toEqual([10, 11, 500]);
       // un articolo nuovo riceve un ID oltre quelli importati
       const next = await db.one<{ id: string }>("insert into public.posts (title) values ('nuovo') returning id");
       expect(Number(next.id)).toBeGreaterThan(500);
@@ -55,14 +57,13 @@ describe("import WordPress", () => {
       await run(db);
       const p = await db.one<{ published_at: Date; status: string }>("select published_at, status from public.posts where id = 10");
       expect(p.published_at.toISOString()).toBe("2020-01-02T09:00:00.000Z");
-      // pitch con data GMT zero: bozza, senza data inventata
-      const idea = await db.one<{ status: string; published_at: Date }>("select status, published_at from public.posts where id = 12");
-      expect(idea.status).toBe("draft");
+      // bozze, pitch, in revisione e privati non entrano
+      expect(Number((await db.one<{ n: string }>("select count(*) n from public.posts where id in (12, 13, 14, 15)")).n)).toBe(0);
       const t = await db.one<{ parent: string; count: string }>(
         "select (select slug from public.terms where id = t.parent_id) as parent, count from public.terms t where slug = 'terza-pagina'",
       );
       expect(t.parent).toBe("sezioni");
-      expect(Number(t.count)).toBe(1); // l'articolo privato non conta
+      expect(Number(t.count)).toBe(2);
     }));
 
   it("si può rilanciare senza duplicare né sovrascrivere le modifiche fatte nel CRM", () =>
@@ -82,7 +83,7 @@ describe("import WordPress", () => {
       await run(db);
       await db.as("anon");
       const ids = (await db.q<{ id: string }>("select id from public.posts")).map((r) => Number(r.id));
-      expect(ids).toEqual([10]);
+      expect(ids).toEqual([10, 11]);
       const authors = await db.q<{ id: string }>("select id from public.authors");
       expect(authors.map((a) => Number(a.id))).toEqual([1]); // chi ha solo bozze non si vede
       const covers = await db.q<{ post_id: string; url: string }>("select * from public.public_post_covers(array[10, 11])");

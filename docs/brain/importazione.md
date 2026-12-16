@@ -4,9 +4,9 @@ Ultimo aggiornamento: 2026-12-16 (primo importer).
 
 Il vecchio sito (WordPress su Hostinger) è stato esportato in un file
 `immoderati-export.jsonl.gz` (JSON Lines, una riga `{"t": tipo, "row": {...}}`):
-1.609 articoli, 1.329 allegati, 4.160 termini usati, 178 autori **senza email né
+1.609 articoli (1.361 pubblicati; l'importer salta gli altri 248), 1.329 allegati, 4.160 termini usati, 178 autori **senza email né
 password**, meta SEO (Yoast) e copertine. Il file contiene anche bozze e articoli
-privati: **non va mai nel repository** (pubblico).
+privati (l'importer li ignora): **non va mai nel repository** (pubblico).
 
 ## Pezzi
 
@@ -24,10 +24,10 @@ del backup); con `--images` anche `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SECRET_
 
 ## Cosa viene importato, e come
 
-- **Articoli**: tutti i `post` con id originale e slug originale. Stati: `publish`,
-  `private`, `draft`, `pending` restano; `pitch` (stato di Edit Flow) diventa `draft`
-  e il vecchio stato resta in `post_meta` `_wp_original_status`. Date da `*_gmt`; se
-  la data GMT è `0000-00-00` si usa la data locale come ora di Roma (le bozze senza
+- **Articoli**: tutti i `post` con id originale e slug originale. **Solo
+  gli articoli pubblicati** (`publish`): bozze, `pitch` (Edit Flow), privati, in
+  revisione e cestino non si importano (scelta del proprietario, 2026-12-16). Date da `*_gmt`; se
+  la data GMT è `0000-00-00` si usa la data locale come ora di Roma (gli articoli senza
   data restano senza). Gli articoli *non* passano dal flusso editoriale: l'importer
   gira come superutente (`auth.uid()` nullo), che i trigger lasciano libero.
 - **Autori**: tutti i 178, con `login`, nome e data; email vuota. Non sono account di
