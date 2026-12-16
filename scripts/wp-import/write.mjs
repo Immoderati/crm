@@ -110,7 +110,7 @@ export async function writePlan(client, plan, { transaction = true } = {}) {
 /**
  * Copia le copertine dal vecchio sito nello Storage di Supabase (bucket pubblico "media").
  * Il vecchio sito è considerato non fidato: indirizzi solo https://immoderati.it/wp-content/uploads,
- * nessun redirect, massimo 10 MB, e il file deve essere davvero JPEG/PNG/GIF/WebP (si guardano i
+ * nessun redirect, massimo 10 MB, e il file deve essere davvero JPEG/PNG (si guardano i
  * byte, non il Content-Type). Il tipo registrato nello Storage è quello verificato.
  * `fetchImpl` è sostituibile nei test.
  */
@@ -126,7 +126,7 @@ export async function copyImages(client, { supabaseUrl, secretKey, fetchImpl = f
       name: "media",
       public: true,
       file_size_limit: MAX_IMAGE_BYTES,
-      allowed_mime_types: ["image/jpeg", "image/png", "image/gif", "image/webp"],
+      allowed_mime_types: ["image/jpeg", "image/png"],
     }),
   });
   // Esiste già: Supabase risponde 400/409 con "already exists".

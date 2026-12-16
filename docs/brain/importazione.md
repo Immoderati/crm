@@ -55,10 +55,10 @@ Il vecchio sito si tratta come non fidato:
 
 - solo `https://immoderati.it/wp-content/uploads/...`, niente porte né credenziali;
 - **nessun redirect** seguito, massimo 10 MB, timeout 30 s;
-- il tipo si decide dai **primi byte** (JPEG, PNG, GIF, WebP): SVG, HTML, PHP e il resto
+- il tipo si decide dai **primi byte** (solo JPEG e PNG): GIF, WebP, SVG, HTML, PHP e il resto
   sono rifiutati anche se il nome finisce in `.jpg`;
 - il file si salva con ID e estensione verificata (i nomi originali hanno accenti e
-  spazi), con il tipo verificato; il bucket accetta solo quei quattro tipi.
+  spazi), con il tipo verificato; il bucket accetta solo JPEG e PNG.
 
 Finché una copertina non è copiata, il sito usa ancora l'indirizzo vecchio (`guid`).
 Si può fare l'import del testo prima e lanciare le immagini dopo (il secondo giro

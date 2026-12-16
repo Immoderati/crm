@@ -188,16 +188,14 @@ export function buildPlan(data) {
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 /**
- * Riconosce un'immagine dai primi byte, ignorando ciò che dice il vecchio sito
+ * Riconosce un'immagine JPEG o PNG dai primi byte (GIF e WebP non si accettano), ignorando ciò che dice il vecchio sito
  * (nome, Content-Type): restituisce { mime, ext } o null. SVG, HTML, PHP e
- * qualunque altra cosa sono rifiutati.
+ * GIF, WebP e qualunque altra cosa sono rifiutati.
  */
 export function sniffImage(buf) {
   const b = Buffer.from(buf.subarray(0, 16));
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { mime: "image/jpeg", ext: "jpg" };
   if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { mime: "image/png", ext: "png" };
-  if (b.length >= 6 && /^GIF8[79]a$/.test(b.subarray(0, 6).toString("latin1"))) return { mime: "image/gif", ext: "gif" };
-  if (b.length >= 12 && b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return { mime: "image/webp", ext: "webp" };
   return null;
 }
 

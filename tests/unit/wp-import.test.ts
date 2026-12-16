@@ -114,8 +114,11 @@ describe("importer WordPress: immagini dal vecchio sito", () => {
   it("riconosce le immagini dai byte, non dal nome", () => {
     expect(sniffImage(jpeg)).toEqual({ mime: "image/jpeg", ext: "jpg" });
     expect(sniffImage(png)?.ext).toBe("png");
-    expect(sniffImage(Buffer.from("GIF89a" + "x".repeat(20)))?.ext).toBe("gif");
-    expect(sniffImage(Buffer.from("RIFF0000WEBPVP8 "))?.ext).toBe("webp");
+  });
+
+  it("rifiuta GIF e WebP", () => {
+    expect(sniffImage(Buffer.from("GIF89a" + "x".repeat(20)))).toBeNull();
+    expect(sniffImage(Buffer.from("RIFF0000WEBPVP8 "))).toBeNull();
   });
 
   it("rifiuta SVG, HTML e PHP anche se il nome finisce in .jpg", () => {
