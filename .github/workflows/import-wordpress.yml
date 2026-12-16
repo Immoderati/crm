@@ -4,6 +4,7 @@
 # Segreti (GitHub → Settings → Secrets and variables → Actions):
 #   SUPABASE_DB_URL       già usato dal backup (Session pooler, con password)
 #   SUPABASE_SECRET_KEY   solo per copiare le immagini (la stessa chiave di Vercel)
+#   EXPORT_PASSPHRASE     frase che apre l'export cifrato (solo se il file è .gpg)
 # Si può rilanciare: non sovrascrive nulla di ciò che esiste già.
 name: Importa archivio WordPress
 
@@ -11,9 +12,10 @@ on:
   workflow_dispatch:
     inputs:
       export_url:
-        description: "Indirizzo https del file immoderati-export.jsonl.gz"
+        description: "Indirizzo https dell'export (.jsonl.gz, oppure .gpg cifrato con EXPORT_PASSPHRASE)"
         required: true
         type: string
+        default: "https://raw.githubusercontent.com/Immoderati/crm/dati-import/export-pubblicati.jsonl.gz.gpg"
       images:
         description: "Copia anche le copertine in Supabase Storage"
         required: true
@@ -47,9 +49,20 @@ jobs:
         run: |
           if [ -z "$DATABASE_URL" ]; then echo "::error::Manca il segreto SUPABASE_DB_URL"; exit 1; fi
           if [ "${{ inputs.images }}" = "true" ] && [ -z "$SUPABASE_SECRET_KEY" ]; then echo "::error::Manca il segreto SUPABASE_SECRET_KEY (serve per le immagini)"; exit 1; fi
-      - name: Importa
+      - name: Scarica l'export
         env:
           EXPORT_URL: ${{ inputs.export_url }}
+          EXPORT_PASSPHRASE: ${{ secrets.EXPORT_PASSPHRASE }}
+        run: |
+          curl -fsSL "$EXPORT_URL" -o "$RUNNER_TEMP/export.bin"
+          case "$EXPORT_URL" in
+            *.gpg)
+              if [ -z "$EXPORT_PASSPHRASE" ]; then echo "::error::Manca il segreto EXPORT_PASSPHRASE"; exit 1; fi
+              printf '%s' "$EXPORT_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+                -o "$RUNNER_TEMP/export.jsonl.gz" -d "$RUNNER_TEMP/export.bin" ;;
+            *) mv "$RUNNER_TEMP/export.bin" "$RUNNER_TEMP/export.jsonl.gz" ;;
+          esac
+      - name: Importa
         run: |
           if [ "${{ inputs.images }}" = "true" ]; then FLAGS="--images"; else FLAGS=""; fi
-          node scripts/import-wordpress.mjs "$EXPORT_URL" $FLAGS
+          node scripts/import-wordpress.mjs "$RUNNER_TEMP/export.jsonl.gz" $FLAGS

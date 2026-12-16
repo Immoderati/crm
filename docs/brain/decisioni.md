@@ -28,6 +28,9 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
 - **2026-12-16** Import WordPress ripetibile e non distruttivo (`on conflict do nothing`):
   rilanciarlo non cancella le correzioni fatte nel CRM. **Solo gli articoli pubblicati**: bozze, `pitch` (Edit Flow), privati e in revisione
   non si importano (il proprietario non li vuole); tassonomia `author` (Co-Authors Plus) non importata.
+- **2026-12-16** L'export per l'import resta fuori da `main`: solo i pubblicati, cifrato,
+  su un ramo temporaneo `dati-import` da cancellare. In chiaro conterrebbe il nome del
+  proprietario (regola di privacy) in un repository pubblico.
 - **2026-12-06** "Aggiungi link" sotto ogni fonte mancante: l'autore incolla il
   link lì, senza cercare il punto nel testo.
 - **2026-12-06** Linea editoriale a versioni solo aggiunte; per l'autore solo

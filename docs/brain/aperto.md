@@ -6,8 +6,8 @@ Togli una riga quando è risolta (nella stessa PR).
 
 - **Import WordPress**: l'importer c'è ([importazione](importazione.md)) ed è
   provato in locale sull'export vero, ma **non è ancora stato lanciato sul
-  database live** (serve l'export a un indirizzo https e il segreto
-  `SUPABASE_SECRET_KEY` su GitHub per le immagini). Dopo il lancio: controllare
+  database live** (servono i segreti GitHub `SUPABASE_SECRET_KEY` (immagini) e
+  `EXPORT_PASSPHRASE` (export cifrato sul ramo `dati-import`, da cancellare dopo)). Dopo il lancio: controllare
   il sito, poi il punto "SEO, dopo l'import". Mancano ancora: immagini dentro il
   testo degli articoli (non sono nell'export), commenti (non esportati), pagine,
   `_wp_old_slug`, e il sito non legge `_yoast_wpseo_metadesc`/`_yoast_wpseo_title`

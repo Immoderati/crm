@@ -68,9 +68,14 @@ nell'export e non sono copiate.
 
 ## Lancio sul database vero
 
-1. Mettere l'export a un indirizzo https raggiungibile da GitHub (temporaneo, da
-   togliere dopo: contiene bozze).
-2. Segreti GitHub: `SUPABASE_DB_URL` (c'è già per il backup) e `SUPABASE_SECRET_KEY`.
+1. L'export **non va mai in chiaro nel repository** (pubblico; contiene il nome del
+   proprietario). Si usa una copia **solo dei pubblicati**, con l'autore `login` =
+   `nicename`, **cifrata** (GPG AES-256): sta sul ramo temporaneo `dati-import`, non su
+   `main`, in `export-pubblicati.jsonl.gz.gpg`, ed è il valore predefinito del
+   workflow. La frase è nel segreto `EXPORT_PASSPHRASE`. Finito l'import: cancellare il
+   ramo `dati-import` e il segreto.
+2. Segreti GitHub: `SUPABASE_DB_URL` (c'è già per il backup), `SUPABASE_SECRET_KEY`
+   (immagini) e `EXPORT_PASSPHRASE`.
 3. Actions → "Importa archivio WordPress" → Run workflow.
 4. Controllare: pagina Articoli, home pubblica, `/categoria/...`, una copertina.
 Provato in locale sull'export vero (Postgres 16): 5 secondi, secondo giro senza righe nuove.
