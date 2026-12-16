@@ -39,7 +39,7 @@ type PerUser = {
 type Latest = {
   id: number;
   created_at: string;
-  feature: "controllo" | "revisione" | "dettatura" | "trasformazione";
+  feature: "controllo" | "revisione" | "dettatura" | "trasformazione" | "articolo_giornaliero";
   status: "started" | "ok" | "error" | "blocked";
   model: string;
   post_id: number | null;
@@ -66,6 +66,7 @@ const FEATURES: Record<Latest["feature"], string> = {
   revisione: "Revisione assistita",
   dettatura: "Dettatura",
   trasformazione: "Trasforma in articolo",
+  articolo_giornaliero: "Articolo del giorno",
 };
 const STATUS: Record<Latest["status"], { label: string; className: string }> = {
   ok: { label: "Fatto", className: "" },

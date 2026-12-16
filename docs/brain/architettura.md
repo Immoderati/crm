@@ -60,6 +60,7 @@ vecchio archivio.
 | `src/app/profilo/` | Nome, email, password, "Esci da tutti i dispositivi" |
 | `src/app/contatti/` | Rubrica contatti (tutti gli abilitati) |
 | `src/app/api/trascrivi/route.ts` | Dettatura: audio → testo (Mistral Voxtral) |
+| `src/app/api/cron/articolo-del-giorno/route.ts` + `src/lib/daily/` | Articolo del giorno scritto dall'IA, chiamato dal cron di `vercel.json` ([articolo-del-giorno.md](articolo-del-giorno.md)) |
 | `src/components/app-shell.tsx` | Menu laterale e struttura delle pagine di lavoro; le voci dipendono dal ruolo |
 | `src/components/ui/index.tsx` | Componenti base: `Button`, `Input`, `Textarea`, `Select`, `Field`, `Card`, `CardHeader`, `Alert`, `EmptyState`, `Avatar`, `Pill` |
 | `src/components/*.tsx` | Pezzi specifici: `post-form`, `ai-report`, `ai-review-report`, `source-check` (riquadro "Fonti" e avviso fonti in elenco), `weak-sources`, `dictation`, `source-link-input`, `guideline-findings`, `invite-form`, `status-badge`, `simple-markdown` (titoli, elenchi, grassetto, citazioni `>`, `---`, immagini del bucket `media`; `variant="article"` e `sources` per il sito pubblico e per l'articolo nel CRM), `linkified` (con `sources`: link → etichetta "dominio ⁿ"), `mobile-nav`, `form-pending` |

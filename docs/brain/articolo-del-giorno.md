@@ -1,0 +1,60 @@
+# Articolo del giorno (scritto dall'IA)
+
+Ogni mattina un lavoro programmato sceglie il tema del giorno dalle notizie,
+scrive **un** articolo con fonti vere e lo mette **in revisione** come bozza
+della "Redazione IA". Lo pubblica solo un revisore umano (scelta del
+proprietario, 2026-12-16). Codice in `src/lib/daily/`, route in
+`src/app/api/cron/articolo-del-giorno/route.ts`.
+
+## Come parte
+
+`vercel.json` ha un cron (`30 5 * * *`, cioè le 6:30 o 7:30 in Italia; su
+Hobby Vercel può ritardare fino a un'ora) che chiama
+`GET /api/cron/articolo-del-giorno` con `Authorization: Bearer <CRON_SECRET>`.
+Senza `CRON_SECRET` (variabile Vercel, solo Production) la route risponde 401 e
+non parte niente. `/api/cron` è tra i percorsi senza sessione in
+`src/lib/supabase/proxy.ts`: si autentica da sola. Per lanciarlo a mano:
+`curl -H "Authorization: Bearer $CRON_SECRET" https://<sito>/api/cron/articolo-del-giorno`.
+`runDailyArticle` (`run.ts`) non lancia mai errori e restituisce `ok`,
+`skipped` (c'è già l'articolo di oggi, manca una chiave, tetto di spesa) o `failed`.
+
+## I passi
+
+| Passo | File | Note |
+| --- | --- | --- |
+| Testate e regole | `config.ts` | `FEEDS` (testate, domini ammessi, a pagamento), `TRENDS_URL`, `DAILY` (lunghezza, finestre), `REGOLE_SCELTA`, `REGOLE_SCRITTURA`. **Si cambia tutto qui** |
+| Lettura | `feeds.ts`, `run.ts` | RSS/Atom e feed dei trend di Google Italia, senza librerie. Un feed che non risponde si salta |
+| Notizie utili | `select.ts` | solo ultime 36 ore, solo domini della testata, niente fonti "bloccate" dell'[elenco fonti](fonti.md), senza doppioni; numerate per l'IA |
+| Tema | `run.ts` `pickTopic` | Mistral Large (`MISTRAL_TRANSFORM_MODEL`), schema JSON: tema, motivo, angolo, 2-8 notizie di almeno 2 testate; evita i temi degli ultimi 10 giorni. I trend di Google sono **solo un indizio**, non una fonte |
+| Fonti lette | `run.ts` `sourcePack` | testo dei paragrafi dalla pagina (max 5.000 caratteri) per le testate aperte; NYT e Haaretz (a pagamento): solo titolo e sommario del feed |
+| Scrittura | `run.ts` `writeArticle` | 700-900 parole, fatti prima e "## La nostra opinione" alla fine, citazioni `(fonte: Testata, indirizzo)`. Riceve la linea editoriale attiva |
+| Controlli del codice | `validate.ts` | **errori** (si riprova una volta con l'elenco dei problemi, poi si rinuncia): indirizzi non tra le fonti fornite, meno di 2 testate citate, 550-1100 parole, parentesi quadre, manca l'opinione. **Avvisi** per il revisore: numeri e nomi che non stanno nelle fonti (`newFacts`) |
+| Consegna | `run.ts` | `posts` con `status = pending`, autore `redazione-ia`, `post_meta._ai_generated = daily`, riga in `daily_articles` |
+
+L'articolo arriva con `status = pending` inserito dal server (`auth.uid()`
+nullo: il trigger lascia fare). **Non passa da `submit_post`**: il primo
+filtro (ortografia) non gira da solo, il revisore usa "Revisione assistita"
+come per gli altri.
+
+## Dati
+
+Migrazione `20261217100000_daily_article.sql`: autore "Redazione IA" (id fisso
+900000000, senza account, così l'import WordPress con ID 1, 2, … non si scontra),
+tabella `daily_articles` ([dati.md](dati.md)), funzione `articolo_giornaliero`
+in `ai_usage` (senza persona: conta il tetto mensile e **al massimo 3 tentativi
+al giorno**), lettura di `editorial_guidelines` per `service_role`.
+
+## Cosa vede il revisore
+
+Nella coda ([architettura.md](architettura.md)) l'etichetta "Scritto dall'IA";
+nella pagina dell'articolo il riquadro `daily-article-box.tsx` con tema,
+motivo, trend collegati, **avvisi da controllare** e fonti lette (testo o solo
+titolo e sommario, e se sono citate). Se il revisore chiede correzioni
+l'articolo torna bozza **senza un autore umano**: oggi si può solo correggere
+da admin o scartare (vedi [aperto.md](aperto.md)).
+
+## Test
+
+`tests/unit/daily-article.test.ts` (feed, scelta, controlli),
+`tests/unit/daily-run.test.ts` (giro intero con database, feed e Mistral finti),
+`tests/db/daily-article.test.ts` (permessi, un articolo al giorno, consumi).

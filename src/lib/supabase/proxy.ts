@@ -14,7 +14,8 @@ import {
   type SessionClaims,
 } from "@/lib/session-policy";
 
-const PUBLIC_PATHS = ["/", "/login", "/auth", "/invito", SIGN_OUT_PATH];
+// /api/cron/* si autentica da solo (CRON_SECRET), non ha sessione utente.
+const PUBLIC_PATHS = ["/", "/login", "/auth", "/invito", "/api/cron", SIGN_OUT_PATH];
 
 // Sito pubblico per i lettori: niente sessione da aggiornare, niente login.
 const PUBLIC_SITE = ["/a", "/categoria", "/tag", "/autore", "/cerca", "/feed", "/p", "/vecchi-link"];

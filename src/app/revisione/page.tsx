@@ -78,6 +78,16 @@ async function Revisione({ searchParams }: { searchParams: PageProps<"/revisione
     }
   }
 
+  // Articoli scritti dall'IA (articolo del giorno).
+  const dailyIds = new Set<number>();
+  if (posts?.length) {
+    const { data: daily } = await supabase
+      .from("daily_articles")
+      .select("post_id")
+      .in("post_id", posts.map((p) => p.id));
+    for (const d of daily ?? []) if (d.post_id) dailyIds.add(d.post_id);
+  }
+
   // Fonti bloccate o da segnalare (elenco della redazione) in ogni articolo.
   const sourceList = posts?.length ? await loadSourceList(supabase) : [];
 
@@ -126,6 +136,12 @@ async function Revisione({ searchParams }: { searchParams: PageProps<"/revisione
                           <Clock className="size-3" aria-hidden />
                           Mandato il {formatDate(p.modified_at)}
                         </span>
+                        {dailyIds.has(p.id) && (
+                          <Pill className="border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200">
+                            <Bot className="size-3" aria-hidden />
+                            Scritto dall&apos;IA
+                          </Pill>
+                        )}
                         {(() => {
                           const b = AI_BADGES[verdicts.get(p.id) ?? "none"];
                           return (

@@ -111,6 +111,10 @@ della regola, punti da verificare, fonti deboli (con tipo e motivo, schema in
 `src/lib/ai/sources.ts`). È solo un aiuto. Il controllo dei link e l'elenco
 fonti sono fuori dall'IA: [fonti.md](fonti.md).
 
+## Articolo del giorno
+
+Un terzo uso dell'IA, senza persona: il cron giornaliero sceglie il tema e scrive l'articolo (stesso modello di "Trasforma", `MISTRAL_TRANSFORM_MODEL`; funzione `articolo_giornaliero` nei consumi). Il principio resta: solo fatti delle fonti fornite, indirizzi controllati dal codice, decide il revisore. Dettagli in [articolo-del-giorno.md](articolo-del-giorno.md).
+
 ## Dettatura
 
 `POST /api/trascrivi`: solo chi scrive, pezzi di audio fino a 4 MB (limite

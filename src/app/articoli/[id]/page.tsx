@@ -26,6 +26,7 @@ import { FormPending } from "@/components/form-pending";
 import { SimpleMarkdown } from "@/components/simple-markdown";
 import { PostFields } from "@/components/post-form";
 import { StatusBadge } from "@/components/status-badge";
+import { DailyArticleBox, type DailyInfo } from "@/components/daily-article-box";
 import { TransformNotes, type AppliedTransform } from "@/components/transform-notes";
 import { Alert, Avatar, Card, CardHeader, Field, Textarea, buttonClass } from "@/components/ui";
 import { canReview, getCurrentUser, isAdmin } from "@/lib/auth";
@@ -134,6 +135,17 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
     .order("id", { ascending: false })
     .limit(1);
   const applied = (transformRows?.[0] ?? null) as AppliedTransform | null;
+  // Articolo del giorno scritto dall'IA: lo vedono solo i revisori.
+  let daily: DailyInfo | null = null;
+  if (canReview(user) && post.status !== "draft") {
+    const { data: d } = await supabase
+      .from("daily_articles")
+      .select("day, topic, reason, trends, sources, warnings")
+      .eq("post_id", post.id)
+      .eq("status", "ok")
+      .maybeSingle();
+    daily = (d as DailyInfo | null) ?? null;
+  }
   const openMarks = findPlaceholders(`${post.title}\n${post.excerpt}\n${post.content}`).length;
 
   const lastReview = reviews?.[0];
@@ -304,6 +316,8 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
           {post.status === "pending" && canReview(user) && mine && !isAdmin(user) && (
             <Alert tone="info">Questo è un tuo articolo: deve approvarlo un altro revisore.</Alert>
           )}
+
+          {daily && <DailyArticleBox info={daily} />}
 
           {canReview(user) && !mine && post.status !== "draft" && applied && (
             <TransformNotes transform={applied} postId={post.id} mode="reviewer" />
