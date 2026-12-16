@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 16 dicembre 2026 (articoli vecchi senza codici strani, capitolo 6.2; prima: nuova pagina "Archivio", capitolo 6.6b)
+Ultimo aggiornamento: 16 dicembre 2026 (articolo del giorno scritto dall'IA, capitolo 6.7b; prima: articoli vecchi senza codici strani, capitolo 6.2; prima: nuova pagina "Archivio", capitolo 6.6b)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -627,6 +627,31 @@ La revisione assistita usa un modello IA più potente (e più caro) del primo
 filtro, per questo ha un limite al giorno per ogni revisore. Quando lo
 raggiungi leggi "Hai usato tutte le revisioni assistite di oggi (…)…":
 revisiona a mano, domani torna disponibile.
+
+### 6.7b Revisore: l'articolo del giorno scritto dall'IA
+
+Ogni mattina la "Redazione IA" prepara **un articolo sul tema del giorno** e lo
+manda in revisione. Non si pubblica mai da solo: decidi tu.
+
+1. Clicca "Da revisionare" nel menu. L'articolo del giorno ha l'autore
+   "Redazione IA" e l'etichetta "Scritto dall'IA".
+2. Clicca la riga e leggi l'articolo. Il riquadro "Articolo del giorno scritto
+   dall'IA" dice qual è il tema, perché è stato scelto e quali fonti ha letto.
+   Per ogni fonte vedi se l'IA ha letto il testo o solo titolo e sommario
+   (succede per le testate a pagamento) e se è citata nel testo. Clicca il
+   nome di una fonte per aprirla.
+3. Se nel riquadro c'è "Da controllare (non trovati nelle fonti lette)",
+   verifica quei numeri e quei nomi: l'IA potrebbe averli sbagliati.
+4. Leggi con attenzione la parte "La nostra opinione": deve essere in linea con
+   la linea editoriale, argomentata e senza sostenere un partito.
+5. Per controllare meglio clicca "Revisione assistita" e "Controlla i link",
+   come per ogni articolo.
+6. Clicca "Approva e pubblica" se va bene. Se non va bene scrivi la nota e
+   clicca "Rimanda all'autore" (🚧 l'articolo del giorno non ha un autore che lo
+   corregga: per ora chiedi a un amministratore di sistemarlo).
+
+Se un giorno non arriva nessun articolo, l'amministratore può vedere il motivo
+in "Consumi IA" (l'uso "Articolo del giorno") e nei log del sito.
 
 ### 6.8 Amministratore: invitare una persona
 

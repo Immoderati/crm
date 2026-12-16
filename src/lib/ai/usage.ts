@@ -8,7 +8,7 @@ import type { AiUsage } from "./mistral";
 // parte e l'utente legge il motivo. Scrive solo il server, con la chiave
 // segreta: gli utenti non possono cancellare o falsare i propri consumi.
 
-export type AiFeature = "controllo" | "revisione" | "dettatura" | "trasformazione";
+export type AiFeature = "controllo" | "revisione" | "dettatura" | "trasformazione" | "articolo_giornaliero";
 
 export type UsageTicket = {
   // Da passare come onUsage alle chiamate Mistral: somma i consumi.
@@ -34,7 +34,8 @@ export function addUsage(total: AiUsage, u: AiUsage): AiUsage {
   };
 }
 
-export async function startUsage(userId: string, feature: AiFeature, postId?: number | null): Promise<UsageGate> {
+// userId null = lavoro della redazione, non di una persona (articolo del giorno).
+export async function startUsage(userId: string | null, feature: AiFeature, postId?: number | null): Promise<UsageGate> {
   const admin = createAdminClient();
   if (!admin) {
     console.error("[consumi-ia] SUPABASE_SECRET_KEY mancante: l'IA resta spenta");

@@ -1,0 +1,337 @@
+import "server-only";
+
+import { guidelinesPrompt, loadActiveGuidelines } from "@/lib/ai/guidelines";
+import { MistralError, mistralConfigured, mistralJson, mistralTransformModel, type AiUsage } from "@/lib/ai/mistral";
+import { startUsage } from "@/lib/ai/usage";
+import type { Guidelines } from "@/lib/ai/types";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { findListed, hostMatches, type SourceDomain } from "@/lib/sources/domains";
+import { loadSourceList } from "@/lib/sources/server";
+import { DAILY, FEEDS, REGOLE_SCELTA, REGOLE_SCRITTURA, TRENDS_URL, type FeedConfig } from "./config";
+import { articleParagraphs, parseFeed, parseTrends, type RawItem, type Trend } from "./feeds";
+import { checkPick, collectItems, hostAllowed, hostOf, type Item } from "./select";
+import { validateArticle } from "./validate";
+
+// ============================================================================
+// ARTICOLO DEL GIORNO
+// Ogni mattina (cron di Vercel → /api/cron/articolo-del-giorno):
+//   1. legge i feed delle testate e i trend di Google Italia;
+//   2. l'IA sceglie il tema del giorno;
+//   3. l'IA scrive l'articolo usando SOLO le notizie di quel tema;
+//   4. il codice controlla (fonti vere, lunghezza, numeri nuovi);
+//   5. l'articolo va in revisione come bozza di "Redazione IA": lo pubblica
+//      solo un revisore umano.
+// Non lancia mai errori: restituisce sempre un esito leggibile.
+// ============================================================================
+
+export type DailyResult = {
+  status: "ok" | "skipped" | "failed";
+  message: string;
+  postId?: number;
+};
+
+const AUTHOR_LOGIN = "redazione-ia";
+
+// Giorno in Italia (AAAA-MM-GG): è il giorno dell'articolo.
+export function romeDay(now: Date) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(now);
+}
+
+async function getText(url: string, timeoutMs: number): Promise<{ text: string; finalUrl: string } | null> {
+  try {
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { "User-Agent": "ImmoderatiBot/1.0 (+https://immoderati.it)", Accept: "text/html,application/xhtml+xml,application/xml,text/xml,*/*" },
+    });
+    if (!res.ok) return null;
+    return { text: (await res.text()).slice(0, 2_000_000), finalUrl: res.url || url };
+  } catch {
+    return null;
+  }
+}
+
+async function readFeeds(): Promise<{ fetched: { feed: FeedConfig; items: RawItem[] }[]; failed: string[] }> {
+  const results = await Promise.all(
+    FEEDS.map(async (feed) => {
+      const r = await getText(feed.url, DAILY.timeoutFeedMs);
+      return { feed, items: r ? parseFeed(r.text) : null };
+    }),
+  );
+  return {
+    fetched: results.filter((r) => r.items).map((r) => ({ feed: r.feed, items: r.items as RawItem[] })),
+    failed: results.filter((r) => !r.items).map((r) => r.feed.url),
+  };
+}
+
+async function readTrends(): Promise<Trend[]> {
+  const r = await getText(TRENDS_URL, DAILY.timeoutFeedMs);
+  return r ? parseTrends(r.text) : [];
+}
+
+const PICK_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["tema", "motivo", "angolo", "notizie", "trend_usati"],
+  properties: {
+    tema: { type: "string", description: "Il tema del giorno in una frase breve." },
+    motivo: { type: "string", description: "Perché proprio questo, in una o due frasi (importanza e legame con la linea editoriale)." },
+    angolo: { type: "string", description: "L'angolo dell'articolo: cosa vogliamo far capire al lettore." },
+    notizie: { type: "array", items: { type: "integer" }, description: "I numeri delle notizie che raccontano il tema (da 2 a 8)." },
+    trend_usati: { type: "array", items: { type: "string" }, description: "I trend di Google che confermano l'interesse, se ce ne sono." },
+  },
+} as const;
+
+const WRITE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["titolo", "sommario", "testo"],
+  properties: {
+    titolo: { type: "string", description: "Titolo chiaro e diretto (massimo 100 caratteri)." },
+    sommario: { type: "string", description: "Una o due frasi che dicono cosa succede e perché conta." },
+    testo: { type: "string", description: "L'articolo in Markdown semplice, con la parte finale \"## La nostra opinione\"." },
+  },
+} as const;
+
+function systemBase(g: Guidelines | null) {
+  return [
+    "Sei la Redazione IA di Immoderati, una testata giornalistica italiana con linea europeista, liberale, a favore dell'Ucraina, della crescita e della tutela dell'ambiente e degli animali. Non sostieni nessun partito.",
+    ...(g ? ["", guidelinesPrompt(g)] : []),
+  ].join("\n");
+}
+
+function newsLine(i: Item) {
+  const date = i.publishedAt ? new Date(i.publishedAt).toISOString().slice(0, 16).replace("T", " ") : "";
+  return `[${i.id}] ${i.source}${i.paywalled ? " (a pagamento)" : ""} | ${date} | ${i.title}${i.summary ? ` — ${i.summary.slice(0, 200)}` : ""}`;
+}
+
+type Picked = { tema: string; motivo: string; angolo: string; picked: Item[]; trends: string[] };
+
+async function pickTopic(
+  items: Item[],
+  trends: Trend[],
+  recent: string[],
+  g: Guidelines | null,
+  meter: (u: AiUsage) => void,
+): Promise<Picked | { error: string }> {
+  const user = [
+    `Oggi è ${romeDay(new Date())}. Scegli il tema del giorno.`,
+    "",
+    "REGOLE",
+    ...REGOLE_SCELTA.map((r) => `- ${r}`),
+    "",
+    "TEMI GIÀ TRATTATI NEGLI ULTIMI GIORNI",
+    recent.length ? recent.map((r) => `- ${r}`).join("\n") : "(nessuno)",
+    "",
+    "TREND DI GOOGLE IN ITALIA (solo indizio di interesse)",
+    trends.length ? trends.map((t) => `- ${t.title}${t.traffic ? ` (${t.traffic})` : ""}`).join("\n") : "(non disponibili)",
+    "",
+    "NOTIZIE (numero | testata | data | titolo — sommario)",
+    items.map(newsLine).join("\n"),
+  ].join("\n");
+  try {
+    const raw = (await mistralJson(
+      [
+        { role: "system", content: systemBase(g) },
+        { role: "user", content: user },
+      ],
+      "tema_del_giorno",
+      PICK_SCHEMA as unknown as Record<string, unknown>,
+      { onUsage: meter, model: mistralTransformModel(), temperature: 0.2, maxTokens: 3_000, timeoutMs: DAILY.timeoutSceltaMs },
+    )) as Record<string, unknown>;
+    const check = checkPick(items, raw.notizie);
+    if (!check.ok) return { error: check.error };
+    const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    return {
+      tema: s(raw.tema, 200),
+      motivo: s(raw.motivo, 600),
+      angolo: s(raw.angolo, 600),
+      picked: check.picked,
+      trends: (Array.isArray(raw.trend_usati) ? raw.trend_usati : []).map((t) => s(t, 120)).filter(Boolean).slice(0, 5),
+    };
+  } catch (e) {
+    return { error: errText(e) };
+  }
+}
+
+const errText = (e: unknown) =>
+  (e instanceof MistralError ? `${e.message} ${e.detail}` : String(e)).slice(0, 500);
+
+// Per ogni notizia scelta: testo letto dalla pagina (solo testate aperte).
+async function sourcePack(picked: Item[]) {
+  return Promise.all(
+    picked.map(async (it) => {
+      let body = "";
+      if (!it.paywalled) {
+        const feed = FEEDS.find((f) => f.name === it.source);
+        const r = await getText(it.link, DAILY.timeoutArticoloMs);
+        // Anche dopo i redirect si resta sul dominio della testata.
+        if (r && feed && hostAllowed(hostOf(r.finalUrl), feed.hosts)) {
+          body = articleParagraphs(r.text, DAILY.maxCaratteriPerFonte);
+        }
+      }
+      return { item: it, body };
+    }),
+  );
+}
+
+function packText(pack: { item: Item; body: string }[]) {
+  return pack
+    .map(({ item, body }) =>
+      [
+        `### Fonte ${item.id}: ${item.source}${item.paywalled ? " (solo titolo e sommario)" : ""}`,
+        `Indirizzo: ${item.link}`,
+        `Titolo: ${item.title}`,
+        item.summary ? `Sommario: ${item.summary}` : "",
+        body ? `Testo letto:\n${body}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    )
+    .join("\n\n");
+}
+
+type Written = { title: string; excerpt: string; content: string };
+
+async function writeArticle(
+  topic: Picked,
+  pack: { item: Item; body: string }[],
+  g: Guidelines | null,
+  meter: (u: AiUsage) => void,
+  feedback: string[],
+): Promise<Written | { error: string }> {
+  const user = [
+    `Scrivi l'articolo del giorno sul tema: ${topic.tema}`,
+    `Angolo: ${topic.angolo}`,
+    "",
+    "REGOLE",
+    ...REGOLE_SCRITTURA.map((r) => `- ${r}`),
+    ...(feedback.length ? ["", "LA VERSIONE PRECEDENTE È STATA RIFIUTATA. Correggi questi problemi:", ...feedback.map((f) => `- ${f}`)] : []),
+    "",
+    "FONTI (le uniche che puoi usare e citare)",
+    packText(pack),
+  ].join("\n");
+  try {
+    const raw = (await mistralJson(
+      [
+        { role: "system", content: systemBase(g) },
+        { role: "user", content: user },
+      ],
+      "articolo_del_giorno",
+      WRITE_SCHEMA as unknown as Record<string, unknown>,
+      { onUsage: meter, model: mistralTransformModel(), temperature: 0.4, maxTokens: 12_000, timeoutMs: DAILY.timeoutScritturaMs },
+    )) as Record<string, unknown>;
+    const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    return { title: s(raw.titolo, 300), excerpt: s(raw.sommario, 1000), content: s(raw.testo, 30_000) };
+  } catch (e) {
+    return { error: errText(e) };
+  }
+}
+
+export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
+  const admin = createAdminClient();
+  if (!admin) return { status: "skipped", message: "Manca SUPABASE_SECRET_KEY: l'articolo del giorno non può partire." };
+  if (!mistralConfigured()) return { status: "skipped", message: "Manca MISTRAL_API_KEY: l'IA è spenta." };
+
+  const day = romeDay(now);
+  const { data: done } = await admin.from("daily_articles").select("id, post_id").eq("day", day).eq("status", "ok").maybeSingle();
+  if (done) return { status: "skipped", message: `L'articolo di oggi (${day}) c'è già.`, postId: done.post_id ?? undefined };
+
+  const fail = async (note: string, extra: Record<string, unknown> = {}): Promise<DailyResult> => {
+    console.error("[articolo-del-giorno]", note);
+    await admin.from("daily_articles").insert({ day, status: "failed", note: note.slice(0, 1000), ...extra });
+    return { status: "failed", message: note };
+  };
+
+  const gate = await startUsage(null, "articolo_giornaliero", null);
+  if (!gate.ok) return { status: "skipped", message: gate.message };
+  const { ticket } = gate;
+  let ok = false;
+  try {
+    const sourceList: SourceDomain[] = await loadSourceList(admin);
+    const blocked = (host: string) => sourceList.some((d) => d.level === "blocca" && hostMatches(host, d.domain));
+    const [feeds, trends] = await Promise.all([readFeeds(), readTrends()]);
+    const items = collectItems(feeds.fetched, now.getTime(), blocked);
+    if (items.length < 8) {
+      return await fail(`Troppe poche notizie lette (${items.length}; feed non raggiunti: ${feeds.failed.length}).`);
+    }
+
+    const since = new Date(now.getTime() - DAILY.giorniSenzaRipetere * 86_400_000).toISOString().slice(0, 10);
+    const { data: past } = await admin.from("daily_articles").select("topic").eq("status", "ok").gte("day", since);
+    const recent = (past ?? []).map((p) => p.topic).filter(Boolean);
+    const guidelines = await loadActiveGuidelines(admin as unknown as Parameters<typeof loadActiveGuidelines>[0]);
+
+    const topic = await pickTopic(items, trends, recent, guidelines, ticket.meter);
+    if ("error" in topic) return await fail(`Scelta del tema non riuscita: ${topic.error}`);
+
+    const pack = await sourcePack(topic.picked);
+    const material = packText(pack);
+    const allowed = topic.picked.map((i) => i.link);
+
+    let written: Written | null = null;
+    let feedback: string[] = [];
+    let result: ReturnType<typeof validateArticle> | null = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const w = await writeArticle(topic, pack, guidelines, ticket.meter, feedback);
+      if ("error" in w) {
+        feedback = [w.error];
+        continue;
+      }
+      const v = validateArticle(w, allowed, material);
+      written = w;
+      result = v;
+      if (!v.errors.length) break;
+      feedback = v.errors;
+    }
+    if (!written || !result || result.errors.length) {
+      return await fail(`Articolo non valido dopo due tentativi: ${(result?.errors ?? feedback).join(" ")}`, { topic: topic.tema, reason: topic.motivo });
+    }
+
+    // Se la fonte è bloccata dall'elenco fonti, l'articolo non parte.
+    const hits = findListed({ excerpt: written.excerpt, content: written.content }, sourceList).filter((h) => h.level === "blocca");
+    if (hits.length) return await fail(`L'articolo cita fonti bloccate: ${hits.map((h) => h.domain).join(", ")}.`);
+
+    const { data: author } = await admin.from("authors").select("id").eq("login", AUTHOR_LOGIN).maybeSingle();
+    if (!author) return await fail("Manca l'autore \"Redazione IA\" (migrazione non applicata).");
+
+    const { data: post, error: postError } = await admin
+      .from("posts")
+      .insert({
+        post_type: "post",
+        status: "pending",
+        title: written.title,
+        excerpt: written.excerpt,
+        content: written.content,
+        author_id: author.id,
+        modified_at: now.toISOString(),
+      })
+      .select("id")
+      .single();
+    if (postError || !post) return await fail(`Salvataggio dell'articolo non riuscito: ${postError?.message ?? "nessuna risposta"}`);
+
+    await admin.from("post_meta").insert({ post_id: post.id, meta_key: "_ai_generated", meta_value: "daily" });
+    const sources = pack.map(({ item, body }) => ({
+      source: item.source,
+      title: item.title,
+      url: item.link,
+      read: body ? "testo" : "solo titolo e sommario",
+      cited: result.sourcesCited.includes(item.link.replace(/\/+$/, "")),
+    }));
+    const { error: logError } = await admin.from("daily_articles").insert({
+      day,
+      status: "ok",
+      post_id: post.id,
+      topic: topic.tema,
+      reason: `${topic.motivo} Angolo: ${topic.angolo}`.slice(0, 1200),
+      trends: topic.trends,
+      sources,
+      warnings: result.warnings,
+    });
+    if (logError) console.error("[articolo-del-giorno] registro", logError.message);
+    ok = true;
+    return { status: "ok", message: `Articolo in revisione: ${written.title}`, postId: post.id };
+  } catch (e) {
+    return await fail(`Errore imprevisto: ${errText(e)}`);
+  } finally {
+    await ticket.finish(ok);
+  }
+}
