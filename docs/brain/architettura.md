@@ -51,7 +51,7 @@ vecchio archivio.
 | `src/app/invito/[token]/` | Creazione account da link di invito |
 | `src/app/auth/callback/route.ts` | Ritorno dai link email di Supabase |
 | `src/app/articoli/` | Elenco "I miei articoli", `nuovo/`, `[id]/` (editor, filtro IA, revisione), `[id]/trasforma/` ("Trasforma in articolo"). Quasi tutta la logica editoriale è in `articoli/actions.ts` |
-| `src/app/archivio/` | "Archivio": tutti gli articoli pubblicati, ricerca per titolo, 50 per pagina (solo lettura, link al sito pubblico) |
+| `src/app/archivio/` | "Archivio": tutti gli articoli pubblicati, ricerca per titolo, filtro per autore (`?autore=<id>`), ordine per data (`?ordine=vecchi`), 50 per pagina (solo lettura, link al sito pubblico) |
 | `src/app/revisione/` | Coda "Da revisionare" (revisori) |
 | `src/app/linea-editoriale/` | Lettura (chi scrive) e `modifica/` (admin) |
 | `src/app/utenti/` | Utenti, ruoli, inviti e "Azzera 2FA" (admin) |

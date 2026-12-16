@@ -530,7 +530,10 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
 pubblicati, anche quelli vecchi di altri autori:
 
 1. Nel menu clicca "Archivio".
-2. Per cercare, scrivi una parte del titolo nella casella "Cerca per titolo" e clicca "Cerca".
+2. Per restringere l'elenco usa i tre filtri in alto, poi clicca "Applica":
+   - "Cerca per titolo": scrivi una parte del titolo;
+   - "Tutti gli autori": scegli un autore dall'elenco;
+   - "Prima i più recenti": cambia in "Prima i più vecchi" per ribaltare l'ordine per data.
 3. Per leggere un articolo clicca "Apri sul sito": si apre come lo vedono i lettori.
 4. In fondo alla pagina usa "Più vecchi" e "Più recenti" per sfogliare (50 articoli per pagina).
 
