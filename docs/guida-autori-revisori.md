@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 16 dicembre 2026 (nuova pagina "Archivio", capitolo 6.6b; prima: "Trasforma in articolo" e revisione assistita)
+Ultimo aggiornamento: 16 dicembre 2026 (articoli vecchi senza codici strani, capitolo 6.2; prima: nuova pagina "Archivio", capitolo 6.6b)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -197,6 +197,14 @@ Puoi chiudere e tornare quando vuoi: l'articolo resta nell'elenco "I miei artico
 2. Clicca la riga dell'articolo.
 3. Cambia quello che vuoi.
 4. Clicca "Salva bozza" (in basso, accanto a "Manda in revisione"). **Ricordati di salvare**: se chiudi la pagina senza salvare, le modifiche si perdono.
+
+**Articoli arrivati dal vecchio sito:** il loro testo è stato ripulito dai
+codici del vecchio sito (quelli con le parentesi `<...>` o `[...]`). Ora hanno
+paragrafi, titoli con `#`, grassetto con `**`, elenchi con `-`, citazioni con `>`
+e le immagini su una riga come `![didascalia](indirizzo)`. Nella pagina
+dell'articolo il testo si vede già impaginato. Le immagini si vedono sul sito
+pubblico; non cancellare la riga con `![...]` se vuoi tenerle. Il corsivo del
+vecchio sito non c'è più.
 
 ### 6.2.1 Autore: dettare il testo a voce ("Detta")
 

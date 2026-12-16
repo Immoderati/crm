@@ -62,7 +62,7 @@ vecchio archivio.
 | `src/app/api/trascrivi/route.ts` | Dettatura: audio → testo (Mistral Voxtral) |
 | `src/components/app-shell.tsx` | Menu laterale e struttura delle pagine di lavoro; le voci dipendono dal ruolo |
 | `src/components/ui/index.tsx` | Componenti base: `Button`, `Input`, `Textarea`, `Select`, `Field`, `Card`, `CardHeader`, `Alert`, `EmptyState`, `Avatar`, `Pill` |
-| `src/components/*.tsx` | Pezzi specifici: `post-form`, `ai-report`, `ai-review-report`, `source-check` (riquadro "Fonti" e avviso fonti in elenco), `weak-sources`, `dictation`, `source-link-input`, `guideline-findings`, `invite-form`, `status-badge`, `simple-markdown` (con `variant="article"` e `sources` per il sito pubblico), `linkified` (con `sources`: link → etichetta "dominio ⁿ"), `mobile-nav`, `form-pending` |
+| `src/components/*.tsx` | Pezzi specifici: `post-form`, `ai-report`, `ai-review-report`, `source-check` (riquadro "Fonti" e avviso fonti in elenco), `weak-sources`, `dictation`, `source-link-input`, `guideline-findings`, `invite-form`, `status-badge`, `simple-markdown` (titoli, elenchi, grassetto, citazioni `>`, `---`, immagini del bucket `media`; `variant="article"` e `sources` per il sito pubblico e per l'articolo nel CRM), `linkified` (con `sources`: link → etichetta "dominio ⁿ"), `mobile-nav`, `form-pending` |
 | `src/lib/auth.ts` | Utente corrente, ruoli ed etichette dei ruoli; uscita forzata degli admin inattivi |
 | `src/lib/session-policy.ts` | Regole pure di 2FA, durata delle sessioni e inattività ([accesso.md](accesso.md)) |
 | `src/lib/posts.ts` | Etichette e colori degli stati, `slugify` (come WordPress), date in ora di Roma |
@@ -75,7 +75,7 @@ vecchio archivio.
 | `docs/brain/` | Questa base di conoscenza |
 | `docs/backup-e-ripristino.md` | Backup notturno cifrato e ripristino passo per passo |
 | `tests/unit/`, `tests/db/`, `vitest.config.mts` | Test automatici ([convenzioni.md](convenzioni.md#test)) |
-| `.github/workflows/` | `ci.yml` (controlli su ogni PR) e `backup.yml` (backup notturno) ([deploy.md](deploy.md)) |
+| `.github/workflows/` | `ci.yml` (controlli su ogni PR), `backup.yml` (backup notturno), `import-wordpress.yml` e `clean-wordpress-content.yml` (a mano, vedi [importazione](importazione.md)) ([deploy.md](deploy.md)) |
 | `.github/dependabot.yml` | Aggiornamenti automatici delle dipendenze |
 
 ## Pagine e ruoli

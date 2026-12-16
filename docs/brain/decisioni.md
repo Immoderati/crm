@@ -160,3 +160,14 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
   alzare i tempi (240 s trasforma, 150 s revisione assistita, `maxDuration`
   300). Alternativa scartata: cambiare modello. Non provato con la chiave
   vera da qui: va verificato con una trasformazione reale dopo il deploy.
+- **2026-12-16** Articoli importati con HTML/blocchi WordPress: conversione una
+  tantum in testo del CRM (non HTML), con copia dell'originale in
+  `private.post_content_originals` e lancio a mano da GitHub Actions. Scelto un
+  convertitore proprio (nessuna dipendenza nuova; i casi veri sono pochi e si
+  provano sull'export). Alternative scartate: mostrare l'HTML al volo (il CRM e
+  l'IA lavorano sul testo grezzo) e un editor ricco. Le immagini dentro il testo
+  si **copiano** nello Storage (scelta del proprietario: senza immagine la
+  didascalia non avrebbe senso); stesse regole di sicurezza delle copertine
+  (solo immoderati.it/wp-content/uploads, JPEG/PNG verificati). Lo script di
+  tracciamento nell'articolo 4303 si toglie con tutti gli altri script. Si perde
+  il corsivo (il testo del CRM ha solo il grassetto): accettato.

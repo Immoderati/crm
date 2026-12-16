@@ -5,19 +5,20 @@ Togli una riga quando è risolta (nella stessa PR).
 ## Da fare
 
 - **Import WordPress**: l'importer c'è ([importazione](importazione.md)) ed è
-  provato in locale sull'export vero, ma **non è ancora stato lanciato sul
-  database live** (servono i segreti GitHub `SUPABASE_SECRET_KEY` (immagini) e
-  `EXPORT_PASSPHRASE` (export cifrato sul ramo `dati-import`, da cancellare dopo)). Dopo il lancio: controllare
-  il sito, poi il punto "SEO, dopo l'import". Mancano ancora: immagini dentro il
-  testo degli articoli (non sono nell'export), commenti (non esportati), pagine,
+  è stato **lanciato sul database live** (1.361 articoli pubblicati; il ramo
+  `dati-import` con l'export cifrato e il segreto `EXPORT_PASSPHRASE` vanno
+  cancellati se non l'hai già fatto). Resta il punto "SEO, dopo l'import".
+  Il testo degli articoli va ripulito con il workflow "Pulisci testi WordPress"
+  ([importazione](importazione.md#pulizia-del-testo)): finché non è lanciato, nel CRM
+  si vede ancora l'HTML. Mancano ancora: commenti (non esportati), pagine,
   `_wp_old_slug`, e il sito non legge `_yoast_wpseo_metadesc`/`_yoast_wpseo_title`
   (salvati in `post_meta`) per descrizione e titolo SEO. Gli articoli importati
   non hanno `ai_check`: un vecchio `pending` o `draft` da rimandare in revisione passa dal filtro IA come gli altri.
 - **Sito pubblico, pezzi mancanti**: autori e revisori non possono ancora
   scegliere categorie, tag o copertina (ci sono solo per gli articoli importati);
   l'app non aggiorna `terms.count` (il menu categorie e la sitemap usano
-  `count > 0`, quindi categorie create in app non entrano in sitemap); l'HTML di WordPress si mostra come
-  testo semplice (`htmlToPlain`), senza immagini nel testo; un articolo
+  `count > 0`, quindi categorie create in app non entrano in sitemap); l'HTML di WordPress non ancora pulito si mostra come
+  testo semplice (`htmlToPlain`), senza immagini nel testo (la pulizia le copia); un articolo
   inesistente (`/a/<slug>` sbagliato) risponde 200 con "noindex" (il `notFound`
   avviene in streaming dopo l'invio della pagina; i percorsi sconosciuti invece
   danno 404 vero, vedi [seo.md](seo.md)).
@@ -84,3 +85,8 @@ Togli una riga quando è risolta (nella stessa PR).
   persona usa anche "Esci da tutti i dispositivi" o le si cambia la password.
 - "Esci da tutti i dispositivi": gli altri dispositivi restano dentro fino a
   1 ora (durata dell'access token).
+- **Pulizia del testo WordPress, cosa perde**: il corsivo (il testo del CRM
+  conosce solo il grassetto), gli allineamenti e i colori; le immagini di siti
+  diversi dal vecchio sito (circa 30) e quelle non JPEG/PNG non vengono copiate e il
+  sito mostra solo la loro didascalia. Il testo del CRM non ha ancora corsivo né
+  link con etichetta (`testo (indirizzo)`).

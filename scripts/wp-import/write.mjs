@@ -107,17 +107,8 @@ export async function writePlan(client, plan, { transaction = true } = {}) {
   return out;
 }
 
-/**
- * Copia le copertine dal vecchio sito nello Storage di Supabase (bucket pubblico "media").
- * Il vecchio sito è considerato non fidato: indirizzi solo https://immoderati.it/wp-content/uploads,
- * nessun redirect, massimo 10 MB, e il file deve essere davvero JPEG/PNG (si guardano i
- * byte, non il Content-Type). Il tipo registrato nello Storage è quello verificato.
- * `fetchImpl` è sostituibile nei test.
- */
-export async function copyImages(client, { supabaseUrl, secretKey, fetchImpl = fetch, concurrency = 6, log = () => {} }) {
-  const base = supabaseUrl.replace(/\/+$/, "");
-  const auth = { Authorization: `Bearer ${secretKey}`, apikey: secretKey };
-
+/** Crea il bucket pubblico "media" (solo JPEG/PNG) se non c'è ancora. */
+export async function ensureMediaBucket(base, auth, fetchImpl = fetch) {
   const bucket = await fetchImpl(`${base}/storage/v1/bucket`, {
     method: "POST",
     headers: { ...auth, "Content-Type": "application/json" },
@@ -131,6 +122,20 @@ export async function copyImages(client, { supabaseUrl, secretKey, fetchImpl = f
   });
   // Esiste già: Supabase risponde 400/409 con "already exists".
   if (!bucket.ok && !/already exists|Duplicate/i.test(await bucket.text())) throw new Error(`bucket media: HTTP ${bucket.status}`);
+}
+
+/**
+ * Copia le copertine dal vecchio sito nello Storage di Supabase (bucket pubblico "media").
+ * Il vecchio sito è considerato non fidato: indirizzi solo https://immoderati.it/wp-content/uploads,
+ * nessun redirect, massimo 10 MB, e il file deve essere davvero JPEG/PNG (si guardano i
+ * byte, non il Content-Type). Il tipo registrato nello Storage è quello verificato.
+ * `fetchImpl` è sostituibile nei test.
+ */
+export async function copyImages(client, { supabaseUrl, secretKey, fetchImpl = fetch, concurrency = 6, log = () => {} }) {
+  const base = supabaseUrl.replace(/\/+$/, "");
+  const auth = { Authorization: `Bearer ${secretKey}`, apikey: secretKey };
+
+  await ensureMediaBucket(base, auth, fetchImpl);
 
   const { rows } = await client.query(
     "select id, guid from public.posts where post_type = 'attachment' and storage_path is null and mime_type like 'image/%' order by id",

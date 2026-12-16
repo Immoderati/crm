@@ -92,6 +92,9 @@ export function htmlToPlain(html: string) {
 export function plainText(content: string) {
   const text = looksLikeHtml(content) ? htmlToPlain(content) : content;
   return text
+    .replace(/^!\[[^\]\n]*\]\(\S+\)[ \t]*$/gm, "")
+    .replace(/^-{3,}[ \t]*$/gm, "")
+    .replace(/^>[ \t]?/gm, "")
     .replace(/^#{1,4}\s+/gm, "")
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/^\s*[-*•]\s+/gm, "")
