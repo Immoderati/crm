@@ -24,7 +24,7 @@ Una riga per decisione non ovvia: data, cosa, perché. Le più recenti in fondo.
 - **2026-12-16** Import WordPress: le copertine si **copiano** nello Storage Supabase
   (bucket `media`) invece di restare collegate al vecchio sito, che è compromesso e
   sarà spento. Il vecchio sito è non fidato: solo `immoderati.it/wp-content/uploads`,
-  nessun redirect, tipo deciso dai byte (JPEG/PNG/GIF/WebP), massimo 10 MB.
+  nessun redirect, tipo deciso dai byte (solo JPEG e PNG, per scelta del proprietario: niente GIF né WebP), massimo 10 MB.
 - **2026-12-16** Import WordPress ripetibile e non distruttivo (`on conflict do nothing`):
   rilanciarlo non cancella le correzioni fatte nel CRM. Stato Edit Flow `pitch` → `draft`
   (vecchio stato in `post_meta`); tassonomia `author` (Co-Authors Plus) non importata.
