@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 8 dicembre 2026 ("Trasforma in articolo" e revisione assistita: attese più lunghe ma senza più risposte mancate; prima: nuovo "Trasforma in articolo", capitolo 6.2.2)
+Ultimo aggiornamento: 16 dicembre 2026 (nuova pagina "Archivio", capitolo 6.6b; prima: "Trasforma in articolo" e revisione assistita)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -29,7 +29,7 @@ Altri due stati che puoi vedere sotto il tuo nome, in basso a sinistra:
 ### Come muoversi tra le pagine
 
 - **Su computer:** il menu è sempre a sinistra. Trovi i collegamenti che puoi
-  usare: "I miei articoli", "Da revisionare" (solo revisori), "Linea
+  usare: "I miei articoli", "Archivio" (autori, revisori, amministratore), "Da revisionare" (solo revisori), "Linea
   editoriale" e "Elenco fonti" (autori, revisori, amministratore), "Contatti", "Sito pubblico"
   (la pagina che vedono i lettori) e, sotto "Amministrazione", "Utenti" e "Consumi
   IA" (solo amministratore). La pagina in cui sei è evidenziata.
@@ -523,6 +523,18 @@ Puoi eliminare solo le tue **Bozze**, non gli articoli in revisione o pubblicati
 1. Apri la bozza.
 2. In fondo, nel riquadro con il bordo rosso "Elimina bozza", metti la spunta su "Sì, voglio eliminare questa bozza".
 3. Clicca "Elimina bozza". **Non si può annullare.**
+
+### 6.6b Autore e revisore: cercare tra tutti gli articoli ("Archivio")
+
+"I miei articoli" mostra solo i tuoi. Per vedere **tutti** gli articoli
+pubblicati, anche quelli vecchi di altri autori:
+
+1. Nel menu clicca "Archivio".
+2. Per cercare, scrivi una parte del titolo nella casella "Cerca per titolo" e clicca "Cerca".
+3. Per leggere un articolo clicca "Apri sul sito": si apre come lo vedono i lettori.
+4. In fondo alla pagina usa "Più vecchi" e "Più recenti" per sfogliare (50 articoli per pagina).
+
+L'archivio non si può modificare: serve solo a trovare e rileggere.
 
 ### 6.7 Revisore: revisionare un articolo
 

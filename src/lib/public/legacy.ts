@@ -35,6 +35,7 @@ export const APP_SEGMENTS = new Set([
   "api",
   "accesso",
   "articoli",
+  "archivio",
   "auth",
   "contatti",
   "esci",

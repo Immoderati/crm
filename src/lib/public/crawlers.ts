@@ -11,6 +11,7 @@ import type { MetadataRoute } from "next";
 // L'area redazione e le pagine senza valore per i motori: mai indicizzate.
 export const PRIVATE_PATHS = [
   "/articoli",
+  "/archivio",
   "/revisione",
   "/contatti",
   "/utenti",
