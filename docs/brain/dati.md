@@ -130,3 +130,11 @@ nel registro); `ai_usage_finish` chiude una riga `started` una volta sola e
 calcola il costo. Giorno e mese all'ora di Roma (`private.rome_day_start`,
 `private.rome_month_start`). `admin_ai_usage_report()` (solo admin) dà
 totali, per persona e ultimi 50 usi. Test: `tests/db/ai-usage.test.ts`.
+
+## Copia dei testi originali WordPress
+
+`private.post_content_originals (post_id pk -> posts on delete cascade, content, saved_at)`,
+migrazione `20261216100000_post_content_originals.sql`. Ci va il `content` di un
+articolo prima che la [pulizia del testo](importazione.md#pulizia-del-testo) lo
+riscriva. RLS attiva, nessun permesso per `anon`/`authenticated`: la usa solo lo
+script (superutente). Non è nella API.

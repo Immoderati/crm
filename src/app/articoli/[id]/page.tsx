@@ -23,7 +23,7 @@ import { AiReport } from "@/components/ai-report";
 import { AiReviewReport } from "@/components/ai-review-report";
 import { ListedSourcesAlert, SourceCheck } from "@/components/source-check";
 import { FormPending } from "@/components/form-pending";
-import { Linkified } from "@/components/linkified";
+import { SimpleMarkdown } from "@/components/simple-markdown";
 import { PostFields } from "@/components/post-form";
 import { StatusBadge } from "@/components/status-badge";
 import { TransformNotes, type AppliedTransform } from "@/components/transform-notes";
@@ -293,8 +293,8 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
                       {post.excerpt}
                     </p>
                   )}
-                  <div className="whitespace-pre-wrap font-serif text-[17px] leading-8">
-                    {post.content ? <Linkified text={post.content} /> : "(testo vuoto)"}
+                  <div className="font-serif text-[17px] leading-8">
+                    {post.content ? <SimpleMarkdown text={post.content} variant="article" /> : "(testo vuoto)"}
                   </div>
                 </article>
               </Card>

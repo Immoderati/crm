@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-16 (pagina /archivio; importer dell'archivio WordPress, export cifrato; prima: correzione risposte a pezzi dei modelli che ragionano)
+Ultimo aggiornamento: 2026-12-16 (pulizia del testo WordPress; pagina /archivio; importer dell'archivio WordPress, export cifrato; prima: correzione risposte a pezzi dei modelli che ragionano)
 
 ## Cosa leggere per cosa
 
@@ -29,7 +29,7 @@ Ultimo aggiornamento: 2026-12-16 (pagina /archivio; importer dell'archivio WordP
 | Sapere cosa manca o è in sospeso | [aperto](aperto.md) |
 | Lavorare sul sito pubblico (lettori, condivisione) | [architettura](architettura.md), [dati](dati.md) (lettori anonimi) |
 | SEO, sitemap, robots, JSON-LD, crawler IA, vecchi URL WordPress | [seo](seo.md) |
-| Importare l'archivio WordPress (script, immagini, cosa entra) | [importazione](importazione.md), [dati](dati.md#compatibilità-wordpress), [aperto](aperto.md) |
+| Importare l'archivio WordPress o ripulirne il testo (script, immagini, cosa entra) | [importazione](importazione.md), [dati](dati.md#compatibilità-wordpress), [aperto](aperto.md) |
 
 ## Pagine
 
@@ -39,7 +39,7 @@ Ultimo aggiornamento: 2026-12-16 (pagina /archivio; importer dell'archivio WordP
 - [ia.md](ia.md): primo filtro, revisione assistita, trasforma in articolo, linea editoriale, dettatura (Mistral), consumi e limiti.
 - [fonti.md](fonti.md): elenco fonti della redazione, controllo dei link (sicurezza SSRF), fonti deboli.
 - [seo.md](seo.md): canonici, sitemap, robots e crawler IA, JSON-LD, llms.txt, redirect dei vecchi URL.
-- [importazione.md](importazione.md): importer del vecchio archivio WordPress (articoli, termini, autori, copertine in Storage).
+- [importazione.md](importazione.md): importer del vecchio archivio WordPress (articoli, termini, autori, copertine in Storage) e pulizia del testo importato (HTML -> testo del CRM, immagini nel testo).
 - [deploy.md](deploy.md): Vercel, migrazioni automatiche, variabili d'ambiente.
 - [convenzioni.md](convenzioni.md): testi in italiano, design, come aggiungere pagine e migrazioni, guida utenti, PR.
 - [servizi.md](servizi.md): servizi esterni e identificativi (nessun segreto).
