@@ -15,7 +15,9 @@ function sample() {
     [
       line("user", { ID: "1", user_login: "redaz", user_nicename: "redaz", display_name: "Redazione", user_registered: "2014-12-10 16:29:03" }),
       line("post", post()),
-      line("post", post({ ID: "11", post_status: "pitch", post_name: "", post_date_gmt: "0000-00-00 00:00:00", post_date: "2021-03-04 12:00:00" })),
+      line("post", post({ ID: "11", post_status: "publish", post_name: "", post_date_gmt: "0000-00-00 00:00:00", post_date: "2021-03-04 12:00:00" })),
+      line("post", post({ ID: "14", post_status: "pitch" })),
+      line("post", post({ ID: "15", post_status: "draft" })),
       line("post", post({ ID: "12", post_status: "trash" })),
       line("post", post({ ID: "13", post_author: "999" })),
       // categoria 5 ha term_taxonomy_id 50; tag 7 ha tt 70; tag 8 non è usato
@@ -43,16 +45,15 @@ describe("importer WordPress: piano", () => {
     expect(sample().bad).toBe(1);
   });
 
-  it("importa gli articoli con stato noto e salta il resto", () => {
-    const plan = buildPlan(sample());
-    expect(plan.posts.map((p) => p.id)).toEqual([10, 11, 13]);
-    expect(plan.skipped).toEqual({ trash: 1 });
-  });
-
-  it("pitch diventa bozza e il vecchio stato resta nei meta", () => {
-    const plan = buildPlan(sample());
-    expect(plan.posts.find((p) => p.id === 11)!.status).toBe("draft");
-    expect(plan.metas).toContainEqual({ postId: 11, key: "_wp_original_status", value: "pitch" });
+  it("importa solo i pubblicati; niente bozze, pitch, privati, in revisione, cestino", () => {
+    const raw = parseExport(
+      ["publish", "draft", "pitch", "private", "pending", "trash"]
+        .map((s, i) => line("post", post({ ID: String(100 + i), post_status: s })))
+        .join("\n"),
+    );
+    const plan = buildPlan(raw);
+    expect(plan.posts.map((p) => p.id)).toEqual([100]);
+    expect(plan.skipped).toEqual({ draft: 1, pitch: 1, private: 1, pending: 1, trash: 1 });
   });
 
   it("data GMT zero: usa la data locale", () => {

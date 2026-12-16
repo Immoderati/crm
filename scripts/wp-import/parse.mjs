@@ -13,8 +13,8 @@ export const TAXONOMIES = ["category", "post_tag"];
 /** Meta importati: SEO di Yoast e copertina. Il resto dell'export non c'è. */
 export const META_KEYS = ["_thumbnail_id", "_yoast_wpseo_metadesc", "_yoast_wpseo_title"];
 
-/** Stati WordPress che il flusso del CRM conosce; "pitch" (Edit Flow) diventa bozza. */
-const STATUS_MAP = { publish: "publish", private: "private", draft: "draft", pending: "pending", pitch: "draft" };
+/** Si importano solo gli articoli pubblicati (scelta del proprietario): niente bozze, pitch, privati, in revisione. */
+const STATUS_MAP = { publish: "publish" };
 
 /** Legge il testo JSONL dell'export e raggruppa le righe per tipo. */
 export function parseExport(text) {
@@ -55,7 +55,7 @@ export function wpId(v) {
 
 /**
  * Costruisce il piano di scrittura. Non tocca la rete.
- * - articoli: tutti i post con stato noto (pitch → bozza, con il meta `_wp_original_status`);
+ * - articoli: solo i post pubblicati;
  * - termini: tutte le categorie + i tag usati da un articolo importato;
  * - id dei termini = term_taxonomy_id (come richiede lo schema), `wp_term_id` = term_id;
  * - autori: tutti gli utenti, senza email (l'export non la contiene).
