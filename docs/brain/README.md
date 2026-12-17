@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-16 (articolo del giorno scritto dall'IA; prima: pulizia del testo WordPress; pagina /archivio; importer dell'archivio WordPress, export cifrato; prima: correzione risposte a pezzi dei modelli che ragionano)
+Ultimo aggiornamento: 2026-12-17 (articolo del giorno, scelta del tema più robusta; prima: articolo del giorno scritto dall'IA; prima: pulizia del testo WordPress; pagina /archivio; importer dell'archivio WordPress, export cifrato; prima: correzione risposte a pezzi dei modelli che ragionano)
 
 ## Cosa leggere per cosa
 

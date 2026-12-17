@@ -136,7 +136,7 @@ async function pickTopic(
       ],
       "tema_del_giorno",
       PICK_SCHEMA as unknown as Record<string, unknown>,
-      { onUsage: meter, model: mistralTransformModel(), temperature: 0.2, maxTokens: 3_000, timeoutMs: DAILY.timeoutSceltaMs },
+      { onUsage: meter, model: mistralTransformModel(), temperature: 0.2, maxTokens: 10_000, timeoutMs: DAILY.timeoutSceltaMs },
     )) as Record<string, unknown>;
     const check = checkPick(items, raw.notizie);
     if (!check.ok) return { error: check.error };
@@ -260,7 +260,9 @@ export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
     const recent = (past ?? []).map((p) => p.topic).filter(Boolean);
     const guidelines = await loadActiveGuidelines(admin as unknown as Parameters<typeof loadActiveGuidelines>[0]);
 
-    const topic = await pickTopic(items, trends, recent, guidelines, ticket.meter);
+    // Due tentativi: una risposta incompleta o una scelta non valida capita.
+    let topic = await pickTopic(items, trends, recent, guidelines, ticket.meter);
+    if ("error" in topic) topic = await pickTopic(items, trends, recent, guidelines, ticket.meter);
     if ("error" in topic) return await fail(`Scelta del tema non riuscita: ${topic.error}`);
 
     const pack = await sourcePack(topic.picked);
