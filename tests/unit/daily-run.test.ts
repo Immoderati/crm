@@ -177,7 +177,7 @@ describe("articolo del giorno", () => {
 
   it("se la scelta del tema fallisce la prima volta riprova", async () => {
     let picks = 0;
-    setup((n) => {
+    setup(() => {
       const [a, b] = urlsFromPrompt();
       return article(a, b);
     });
