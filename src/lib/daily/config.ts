@@ -53,14 +53,22 @@ export const DAILY = {
   minTestate: 2,
   // Lunghezza dell'articolo (parole): sotto o sopra, l'IA riprova una volta.
   minParole: 550,
-  maxParole: 1_100,
+  // Oltre questa soglia si rifiuta (l'IA tende a sforare le 900 parole che le
+  // si chiedono: il 2026-12-17 ha scritto 1.180 e 1.319 parole).
+  maxParole: 1_400,
+  // Oltre questa soglia l'articolo passa ma il revisore trova un avviso.
+  avvisoParole: 1_000,
   // Giorni in cui un tema già trattato non si ripete.
   giorniSenzaRipetere: 10,
   // Timeout delle richieste di rete e dei due passaggi IA.
   timeoutFeedMs: 8_000,
   timeoutArticoloMs: 10_000,
   timeoutSceltaMs: 90_000,
-  timeoutScritturaMs: 180_000,
+  timeoutScritturaMs: 150_000,
+  // La route ha 300 secondi in tutto: il secondo tentativo di scrittura parte
+  // solo se ne restano abbastanza, e il tempo di ogni chiamata si accorcia.
+  budgetTotaleMs: 270_000,
+  margineMs: 25_000,
 } as const;
 
 // Regole per scegliere il tema. Finiscono nel prompt.
@@ -77,7 +85,7 @@ export const REGOLE_SCELTA = [
 // Regole per scrivere. Finiscono nel prompt.
 export const REGOLE_SCRITTURA = [
   "Scrivi in italiano semplice e scorrevole, per lettori adulti non specialisti: frasi corte, niente gergo, ogni sigla spiegata alla prima volta.",
-  "Un articolo leggibile ma completo, non un mattone: tra 700 e 900 parole, paragrafi di 2-4 frasi, un sottotitolo ogni 2-3 paragrafi.",
+  "Un articolo leggibile ma completo, non un mattone: tra 700 e 900 parole (MASSIMO 900: non superarle, taglia i dettagli secondari), paragrafi di 2-4 frasi, un sottotitolo ogni 2-3 paragrafi.",
   "Struttura: 1) apertura con il fatto e perché conta; 2) cosa è successo; 3) contesto e numeri essenziali; 4) cosa cambia per i lettori; 5) la nostra opinione.",
   "USA SOLO i fatti presenti nelle notizie fornite. Non aggiungere numeri, nomi, date o citazioni che non ci sono. Se le fonti si contraddicono, dillo. Se un dato manca, non inventarlo e non nasconderlo: scrivi che non è noto.",
   "Ogni fatto importante, numero o citazione ha la sua fonte subito dopo la frase, nel formato esatto (fonte: Nome della testata, indirizzo completo), con l'indirizzo preso ESATTAMENTE dall'elenco fornito. Non citare altri indirizzi.",

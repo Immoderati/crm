@@ -198,6 +198,7 @@ async function writeArticle(
   g: Guidelines | null,
   meter: (u: AiUsage) => void,
   feedback: string[],
+  timeoutMs: number,
 ): Promise<Written | { error: string }> {
   const user = [
     `Scrivi l'articolo del giorno sul tema: ${topic.tema}`,
@@ -218,7 +219,7 @@ async function writeArticle(
       ],
       "articolo_del_giorno",
       WRITE_SCHEMA as unknown as Record<string, unknown>,
-      { onUsage: meter, model: mistralTransformModel(), temperature: 0.4, maxTokens: 12_000, timeoutMs: DAILY.timeoutScritturaMs },
+      { onUsage: meter, model: mistralTransformModel(), temperature: 0.4, maxTokens: 12_000, timeoutMs },
     )) as Record<string, unknown>;
     const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
     return { title: s(raw.titolo, 300), excerpt: s(raw.sommario, 1000), content: s(raw.testo, 30_000) };
@@ -228,6 +229,7 @@ async function writeArticle(
 }
 
 export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
+  const startedAt = Date.now();
   const admin = createAdminClient();
   if (!admin) return { status: "skipped", message: "Manca SUPABASE_SECRET_KEY: l'articolo del giorno non può partire." };
   if (!mistralConfigured()) return { status: "skipped", message: "Manca MISTRAL_API_KEY: l'IA è spenta." };
@@ -273,7 +275,10 @@ export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
     let feedback: string[] = [];
     let result: ReturnType<typeof validateArticle> | null = null;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const w = await writeArticle(topic, pack, guidelines, ticket.meter, feedback);
+      // Tempo rimasto sui 300 secondi della route: se non basta, non si riprova.
+      const left = DAILY.budgetTotaleMs - (Date.now() - startedAt) - DAILY.margineMs;
+      if (left < 60_000) break;
+      const w = await writeArticle(topic, pack, guidelines, ticket.meter, feedback, Math.min(DAILY.timeoutScritturaMs, left));
       if ("error" in w) {
         feedback = [w.error];
         continue;
@@ -285,7 +290,7 @@ export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
       feedback = v.errors;
     }
     if (!written || !result || result.errors.length) {
-      return await fail(`Articolo non valido dopo due tentativi: ${(result?.errors ?? feedback).join(" ")}`, { topic: topic.tema, reason: topic.motivo });
+      return await fail(`Articolo non valido (tentativi: finiti o senza tempo): ${(result?.errors ?? feedback).join(" ")}`, { topic: topic.tema, reason: topic.motivo });
     }
 
     // Se la fonte è bloccata dall'elenco fonti, l'articolo non parte.
