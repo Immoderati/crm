@@ -129,4 +129,13 @@ describe("controlli dell'articolo scritto dall'IA", () => {
     expect(v.errors).toEqual([]);
     expect(v.warnings.join(" ")).toMatch(/7/);
   });
+
+  it("sopra le 1000 parole avvisa il revisore, sopra le 1400 rifiuta", () => {
+    const body = (n: number) => `Fatto (fonte: ANSA, ${URL_A}) e (fonte: Kyiv, ${URL_B}). ${words(n)}\n\n## La nostra opinione\n\n${words(40)}`;
+    const long = validateArticle({ ...good, content: body(1100) }, [URL_A, URL_B], material);
+    expect(long.errors).toEqual([]);
+    expect(long.warnings.join(" ")).toMatch(/Articolo lungo/);
+    const huge = validateArticle({ ...good, content: body(1500) }, [URL_A, URL_B], material);
+    expect(huge.errors.join(" ")).toMatch(/troppo lungo/);
+  });
 });

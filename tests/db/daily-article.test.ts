@@ -89,10 +89,10 @@ describe("articolo del giorno", () => {
       await db.q("select * from public.editorial_guidelines");
     }));
 
-  it("consumi: senza persona, al massimo 3 tentativi al giorno, rispetta il tetto mensile", () =>
+  it("consumi: senza persona, al massimo 5 tentativi al giorno, rispetta il tetto mensile", () =>
     withDb(async (db) => {
       await db.as("service");
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 5; i++) {
         const { gate } = await db.one<{ gate: { ok: boolean } }>(
           "select public.ai_usage_start(null, 'articolo_giornaliero', null) as gate",
         );
@@ -102,7 +102,7 @@ describe("articolo del giorno", () => {
         "select public.ai_usage_start(null, 'articolo_giornaliero', null) as gate",
       );
       expect(gate.ok).toBe(false);
-      expect(gate.message).toMatch(/3 volte/);
+      expect(gate.message).toMatch(/5 volte/);
     }));
 
   it("con il tetto mensile a zero l'articolo del giorno non parte", () =>

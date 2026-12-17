@@ -52,6 +52,10 @@ export function validateArticle(
     errors.push('Manca la parte "## La nostra opinione".');
   }
 
+  if (words > DAILY.avvisoParole && words <= DAILY.maxParole) {
+    warnings.push(`Articolo lungo (${words} parole): l'obiettivo è 700-900.`);
+  }
+
   // Numeri e nomi che non stanno nelle fonti: li guarda il revisore.
   // (Si tolgono i sottotitoli e le citazioni "(fonte: ...)": non sono fatti.)
   const facts = all.replace(/^#{1,4}\s.*$/gm, " ").replace(/\(fonte:[^)]*\)/gi, " ");
