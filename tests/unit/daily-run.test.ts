@@ -174,4 +174,22 @@ describe("articolo del giorno", () => {
     expect(r.status).toBe("skipped");
     expect(db.rpcs).toHaveLength(0);
   });
+
+  it("se la scelta del tema fallisce la prima volta riprova", async () => {
+    let picks = 0;
+    setup((n) => {
+      const [a, b] = urlsFromPrompt();
+      return article(a, b);
+    });
+    const real = vi.mocked(globalThis.fetch);
+    vi.stubGlobal("fetch", async (u: string | URL | Request, init?: RequestInit) => {
+      if (String(init?.body ?? "").includes("tema_del_giorno") && picks++ === 0) {
+        return Response.json({ choices: [{ message: { content: "" }, finish_reason: "length" }] });
+      }
+      return real(u, init);
+    });
+    const r = await runDailyArticle(NOW);
+    expect(r.status).toBe("ok");
+    expect(picks).toBe(2);
+  });
 });
