@@ -8,9 +8,11 @@
   un'anteprima, protetta dal login Vercel.
 - Le PR si uniscono con **"Rebase and merge"**: tieni il ramo ribasato su `main`,
   senza commit di merge ([decisioni.md](decisioni.md)).
-- **Versione di Node: 26.x (LTS) ovunque.** Fissata in `.nvmrc` (CI e locale,
-  `nvm use`) e in `package.json` `engines.node` = `26.x` (Vercel usa questo
-  campo, che vince sull'impostazione del progetto, anche lei su 26.x).
+- **Versione di Node: 26.x ovunque, CI e locale esattamente 26.15.1.** Il
+  numero preciso è in `.nvmrc` (CI e locale, `nvm use`); `package.json`
+  `engines.node` resta `26.x` (Vercel usa questo campo, che vince
+  sull'impostazione del progetto, anche lei su 26.x, e accetta solo la versione
+  maggiore: prende da solo l'ultima 26.x, quindi 26.15.1 o più recente).
   `@types/node` segue la stessa versione maggiore. Per cambiare Node: `.nvmrc`,
   `engines`, `@types/node` nella stessa PR.
 - Dal container cloud `*.vercel.app` non è raggiungibile (proxy 403): per
