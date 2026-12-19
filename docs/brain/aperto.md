@@ -31,11 +31,13 @@ Togli una riga quando è risolta (nella stessa PR).
 - **Tipi del database**: lo script `npm run db:types` scrive
   `src/lib/supabase/database.types.ts`, che non esiste ancora; il codice usa tipi scritti a mano.
 
-- **Modello del primo filtro**: `mistral-medium-latest` (Medium 3.5) è
-  deprecato da Mistral dal 31/10/2026 (pagina ufficiale del modello) e costa
-  più di Large. Da cambiare con `MISTRAL_MODEL`: Large, oppure Small 4 / GLM
-  5.3 Flash (0,15 $ in entrata) dopo una prova su 5–6 articoli veri. Non
-  verificato con una chiamata vera.
+- **Mistral 5 Flash e Nano (anteprima, 17/12/2026)**: non ancora usati. Il primo
+  filtro è passato a Large 4. Da fare: provarli con la chiave vera su 5-6
+  articoli veri (primo filtro e revisione con Nano; Flash per "Trasforma" e
+  articolo del giorno solo se non inventa: Mistral dichiara 54,9 di
+  "non allucinazione" per Flash contro 82,4 di Nano). Il nome esatto
+  (`mistral-5-flash` o `mistral-5-0-flash`) va confermato con una chiamata vera;
+  non c'è un punteggio per l'italiano; prezzi e stato (anteprima) possono cambiare.
 - **Trasforma in articolo, pezzi mancanti**: sul telefono l'anteprima è in
   colonna (bozza, "Da completare", appunti) invece che a schede come nei
   mockup; `newFacts` non vede i nomi a inizio frase; il prompt non è ancora
