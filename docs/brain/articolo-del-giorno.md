@@ -22,6 +22,7 @@ non parte niente. `/api/cron` è tra i percorsi senza sessione in
 
 | Passo | File | Note |
 | --- | --- | --- |
+| Linea editoriale | `linea-base.ts`, `run.ts` `systemBase` | vale la versione salvata in "Linea editoriale" (`editorial_guidelines`, letta a ogni giro). Se non c'è, si usa `LINEA_EDITORIALE_BASE` (la prima versione scelta dal proprietario). Nel codice non restano posizioni o temi: `REGOLE_SCELTA`/`REGOLE_SCRITTURA` rimandano alla linea |
 | Testate e regole | `config.ts` | `FEEDS` (testate, domini ammessi, a pagamento), `TRENDS_URL`, `DAILY` (lunghezza, finestre), `REGOLE_SCELTA`, `REGOLE_SCRITTURA`. **Si cambia tutto qui** |
 | Lettura | `feeds.ts`, `run.ts` | RSS/Atom e feed dei trend di Google Italia, senza librerie. Un feed che non risponde si salta |
 | Notizie utili | `select.ts` | solo ultime 36 ore, solo domini della testata, niente fonti "bloccate" dell'[elenco fonti](fonti.md), senza doppioni; numerate per l'IA |

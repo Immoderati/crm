@@ -11,6 +11,7 @@ import { DAILY, FEEDS, REGOLE_SCELTA, REGOLE_SCRITTURA, TRENDS_URL, type FeedCon
 import { articleParagraphs, parseFeed, parseTrends, type RawItem, type Trend } from "./feeds";
 import { checkPick, collectItems, hostAllowed, hostOf, type Item } from "./select";
 import { validateArticle } from "./validate";
+import { LINEA_EDITORIALE_BASE } from "./linea-base";
 import { cleanArticleText, stripTrackingInText } from "./links";
 import { NAMES_SCHEMA, REGOLE_NOMI, filterNameWarnings, nameWarnings } from "./names";
 import { PROOFREAD_SCHEMA, REGOLE_RILETTURA, applyFixes, parseFixes } from "./proofread";
@@ -103,10 +104,14 @@ const WRITE_SCHEMA = {
   },
 } as const;
 
+// Se nella pagina "Linea editoriale" non c'è niente, vale il testo di riserva.
+const RISERVA: Guidelines = { id: 0, content: LINEA_EDITORIALE_BASE, created_at: "" };
+
 function systemBase(g: Guidelines | null) {
   return [
-    "Sei la Redazione IA di Immoderati, una testata giornalistica italiana con linea europeista, liberale, a favore dell'Ucraina, della crescita e della tutela dell'ambiente e degli animali. Non sostieni nessun partito.",
-    ...(g ? ["", guidelinesPrompt(g)] : []),
+    "Sei la Redazione IA di Immoderati, una testata giornalistica italiana. Segui la linea editoriale qui sotto: è l'unica che vale.",
+    "",
+    guidelinesPrompt(g ?? RISERVA),
   ].join("\n");
 }
 

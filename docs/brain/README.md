@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-19 (avvisi sui nomi filtrati dall'IA; prima: articolo del giorno: link puliti, fonti una volta per paragrafo, rilettura lingua; prima: primo filtro su Large 4, prezzi e ragionamento per Mistral 5; prima: categorie e tag scelti nell'editor e dall'IA; prima: bozze della Redazione IA correggibili dai revisori; prima: articolo del giorno, scelta del tema più robusta; prima: articolo del giorno scritto dall'IA; prima: pulizia del testo WordPress; pagina /archivio; importer dell'archivio WordPress, export cifrato; prima: correzione risposte a pezzi dei modelli che ragionano)
+Ultimo aggiornamento: 2026-12-19 (articolo del giorno: solo la linea editoriale salvata, con testo di riserva; prima: avvisi sui nomi filtrati dall'IA; prima: articolo del giorno: link puliti, fonti una volta per paragrafo, rilettura lingua; prima: primo filtro su Large 4, prezzi e ragionamento per Mistral 5; prima: categorie e tag scelti nell'editor e dall'IA; prima: bozze della Redazione IA correggibili dai revisori; prima: articolo del giorno, scelta del tema più robusta; prima: articolo del giorno scritto dall'IA; prima: pulizia del testo WordPress; pagina /archivio; importer dell'archivio WordPress, export cifrato; prima: correzione risposte a pezzi dei modelli che ragionano)
 
 ## Cosa leggere per cosa
 

@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 19 dicembre 2026 (nomi nell'articolo del giorno filtrati dall'IA, capitolo 6.7b; prima: articolo del giorno più pulito, capitolo 6.7b; prima: categorie e tag scelti nell'editor, capitolo 6.1b; prima: bozze della Redazione IA correggibili dai revisori, capitolo 6.7b; prima: articolo del giorno scritto dall'IA, capitolo 6.7b)
+Ultimo aggiornamento: 19 dicembre 2026 (l'articolo del giorno segue solo la Linea editoriale salvata, capitolo 6.7b; prima: nomi nell'articolo del giorno filtrati dall'IA, capitolo 6.7b; prima: articolo del giorno più pulito, capitolo 6.7b; prima: categorie e tag scelti nell'editor, capitolo 6.1b; prima: bozze della Redazione IA correggibili dai revisori, capitolo 6.7b; prima: articolo del giorno scritto dall'IA, capitolo 6.7b)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -689,6 +689,10 @@ manda in revisione. Non si pubblica mai da solo: decidi tu.
 8. Correggi il testo, clicca "Salva bozza" e poi "Manda in revisione". Dopo il
    controllo automatico l'articolo torna in "Da revisionare". Le bozze della
    Redazione IA le vedono solo revisori e amministratori.
+
+L'articolo del giorno segue **solo** la pagina "Linea editoriale": se la
+cambi, dal giorno dopo l'IA usa la nuova. Se la svuoti del tutto, usa una
+versione di riserva (la prima che hai scritto).
 
 Se un giorno non arriva nessun articolo, l'amministratore può vedere il motivo
 in "Consumi IA" (l'uso "Articolo del giorno") e nei log del sito.
