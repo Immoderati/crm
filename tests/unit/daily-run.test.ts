@@ -86,7 +86,7 @@ function pickIds(body: Record<string, unknown>) {
 }
 
 let calls: { url: string; body: Record<string, unknown> }[];
-function setup(writer: (n: number) => unknown) {
+function setup(writer: (n: number) => unknown, proofreader: () => unknown = () => ({ correzioni: [] })) {
   let writes = 0;
   const m = mockMistral((c: FakeCall) => {
     if (c.url.includes("mistral")) {
@@ -94,7 +94,9 @@ function setup(writer: (n: number) => unknown) {
       const content =
         name === "tema_del_giorno"
           ? { tema: "Vertice europeo", motivo: "Importante.", angolo: "Cosa cambia", notizie: pickIds(c.body), trend_usati: ["Vertice Ue"] }
-          : writer(writes++);
+          : name === "rilettura_articolo"
+            ? proofreader()
+            : writer(writes++);
       return Response.json({ choices: [{ message: { content: JSON.stringify(content) }, finish_reason: "stop" }], usage: { prompt_tokens: 1000, completion_tokens: 500 } });
     }
     return route(c);
@@ -140,6 +142,48 @@ describe("articolo del giorno", () => {
     // consumi registrati con funzione e senza persona
     expect(db.rpcs.find((x) => x.name === "ai_usage_start")?.args).toMatchObject({ p_user: null, p_feature: "articolo_giornaliero" });
     expect(db.rpcs.find((x) => x.name === "ai_usage_finish")?.args).toMatchObject({ p_ok: true });
+  });
+
+  it("toglie i parametri di tracciamento, cita una volta per paragrafo e applica le correzioni sicure", async () => {
+    setup(
+      () => {
+        const [a, b] = urlsFromPrompt();
+        const cit = `(fonte: ANSA, ${a}?utm_source=x&utm_medium=rss)`;
+        return {
+          ...article(a, b),
+          testo: `Il vertice ha concluded i lavori. ${cit} Ha deciso nuove misure. ${cit} Poi basta. ${cit} ${words(300)} (fonte: BBC News, ${b}).\n\n## La nostra opinione\n\n${words(320)}`,
+        };
+      },
+      () => ({
+        correzioni: [
+          { trova: "concluded i lavori", sostituisci: "concluso i lavori", motivo: "inglese" },
+          { trova: "nuove misure", sostituisci: "misure per 99 miliardi", motivo: "numero inventato" },
+        ],
+      }),
+    );
+    const r = await runDailyArticle(NOW);
+    expect(r.status).toBe("ok");
+    const text = String(db.tables.posts[0].content);
+    expect(text).not.toContain("utm_");
+    expect(text).toContain("concluso i lavori");
+    expect(text).not.toContain("99 miliardi");
+    expect(text.match(/\(fonte: ANSA/g)).toHaveLength(1);
+  });
+
+  it("se la rilettura non riesce l'articolo parte lo stesso", async () => {
+    let first = true;
+    setup(
+      () => {
+        const [a, b] = urlsFromPrompt();
+        return article(a, b);
+      },
+      () => {
+        if (first) { first = false; throw new Error("giù"); }
+        return {};
+      },
+    );
+    const r = await runDailyArticle(NOW);
+    expect(r.status).toBe("ok");
   });
 
   it("assegna categorie e tag: solo categorie che esistono, tag esistenti col loro nome", async () => {

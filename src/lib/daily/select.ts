@@ -1,5 +1,6 @@
 import { DAILY, FEEDS, type FeedConfig } from "./config";
 import type { RawItem } from "./feeds";
+import { stripTracking } from "./links";
 
 // Dalle notizie lette dai feed a quelle da mandare all'IA. Puro: nessuna rete.
 
@@ -55,7 +56,7 @@ export function collectItems(
         source: feed.name,
         paywalled: !!feed.paywalled,
         title: it.title,
-        link: it.link,
+        link: stripTracking(it.link),
         summary: it.summary,
         publishedAt: it.publishedAt,
       });

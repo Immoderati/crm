@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 19 dicembre 2026 (categorie e tag scelti nell'editor, capitolo 6.1b; prima: bozze della Redazione IA correggibili dai revisori, capitolo 6.7b; prima: articolo del giorno scritto dall'IA, capitolo 6.7b)
+Ultimo aggiornamento: 19 dicembre 2026 (articolo del giorno più pulito, capitolo 6.7b; prima: categorie e tag scelti nell'editor, capitolo 6.1b; prima: bozze della Redazione IA correggibili dai revisori, capitolo 6.7b; prima: articolo del giorno scritto dall'IA, capitolo 6.7b)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -669,7 +669,12 @@ manda in revisione. Non si pubblica mai da solo: decidi tu.
    (succede per le testate a pagamento) e se è citata nel testo. Clicca il
    nome di una fonte per aprirla.
 3. Se nel riquadro c'è "Da controllare (non trovati nelle fonti lette)",
-   verifica quei numeri e quei nomi: l'IA potrebbe averli sbagliati.
+   verifica quei numeri e quei nomi: l'IA potrebbe averli sbagliati. I nomi
+   molto comuni (Usa, Ue, Kiev, Bruxelles...) non vengono più segnalati. Se
+   c'è l'avviso "Articolo lungo", sappi che l'obiettivo sono 700-900 parole.
+   L'IA rilegge il testo per correggere refusi e parole inglesi, toglie i
+   parametri di tracciamento dai link e mette la fonte una volta per paragrafo,
+   in fondo; resta comunque il tuo controllo.
 4. Leggi con attenzione la parte "La nostra opinione": deve essere in linea con
    la linea editoriale, argomentata e senza sostenere un partito.
 5. Per controllare meglio clicca "Revisione assistita" e "Controlla i link",

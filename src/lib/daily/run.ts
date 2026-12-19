@@ -11,6 +11,8 @@ import { DAILY, FEEDS, REGOLE_SCELTA, REGOLE_SCRITTURA, TRENDS_URL, type FeedCon
 import { articleParagraphs, parseFeed, parseTrends, type RawItem, type Trend } from "./feeds";
 import { checkPick, collectItems, hostAllowed, hostOf, type Item } from "./select";
 import { validateArticle } from "./validate";
+import { cleanArticleText, stripTrackingInText } from "./links";
+import { PROOFREAD_SCHEMA, REGOLE_RILETTURA, applyFixes, parseFixes } from "./proofread";
 import { AI_MAX_CATEGORIES, AI_MAX_TAGS, resolveAiTerms, termsPrompt, uniqueTags, type TermRef } from "@/lib/terms";
 import { loadCategories, loadTagsBySlug, loadTopTags, savePostTerms } from "@/lib/terms/server";
 
@@ -239,6 +241,45 @@ async function writeArticle(
   }
 }
 
+// Rilettura di lingua e refusi: l'IA propone correzioni puntuali, il codice
+// applica solo quelle sicure. Un errore o poco tempo: si salta, l'articolo
+// resta com'è (il revisore legge comunque).
+async function proofread(
+  article: { title: string; excerpt: string; content: string },
+  g: Guidelines | null,
+  meter: (u: AiUsage) => void,
+  timeoutMs: number,
+) {
+  try {
+    const raw = await mistralJson(
+      [
+        { role: "system", content: systemBase(g) },
+        {
+          role: "user",
+          content: [
+            "Rileggi questo articolo prima della revisione e proponi correzioni di lingua e refusi.",
+            "",
+            "REGOLE",
+            ...REGOLE_RILETTURA.map((r) => `- ${r}`),
+            "",
+            `TITOLO: ${article.title}`,
+            `SOMMARIO: ${article.excerpt}`,
+            "TESTO:",
+            article.content,
+          ].join("\n"),
+        },
+      ],
+      "rilettura_articolo",
+      PROOFREAD_SCHEMA as unknown as Record<string, unknown>,
+      { onUsage: meter, temperature: 0.1, maxTokens: 3_000, timeoutMs },
+    );
+    return applyFixes(article, parseFixes(raw));
+  } catch (e) {
+    console.error("[articolo-del-giorno] rilettura saltata", errText(e));
+    return null;
+  }
+}
+
 export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
   const startedAt = Date.now();
   const admin = createAdminClient();
@@ -303,6 +344,9 @@ export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
         feedback = [w.error];
         continue;
       }
+      // Link senza parametri di tracciamento e citazioni una volta per paragrafo.
+      w.content = cleanArticleText(w.content);
+      w.excerpt = stripTrackingInText(w.excerpt);
       const v = validateArticle(w, allowed, material);
       written = w;
       result = v;
@@ -311,6 +355,19 @@ export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
     }
     if (!written || !result || result.errors.length) {
       return await fail(`Articolo non valido (tentativi: finiti o senza tempo): ${(result?.errors ?? feedback).join(" ")}`, { topic: topic.tema, reason: topic.motivo });
+    }
+
+    // Rilettura di lingua e refusi (modello del primo filtro, MISTRAL_MODEL).
+    const leftProof = DAILY.budgetTotaleMs - (Date.now() - startedAt) - DAILY.margineMs;
+    if (leftProof >= 30_000) {
+      const p = await proofread(written, guidelines, ticket.meter, Math.min(DAILY.timeoutRiletturaMs, leftProof));
+      if (p?.applied.length) {
+        written = { ...written, ...p.article };
+        result = validateArticle(written, allowed, material);
+        if (result.errors.length) {
+          return await fail(`Dopo la rilettura l'articolo non è più valido: ${result.errors.join(" ")}`, { topic: topic.tema, reason: topic.motivo });
+        }
+      }
     }
 
     // Se la fonte è bloccata dall'elenco fonti, l'articolo non parte.
