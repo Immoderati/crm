@@ -8,7 +8,7 @@ il progetto in pochi minuti senza rileggere tutto il codice.
 una pagina sbagliata, correggila nella tua PR. Non è la guida per gli utenti:
 quella è [`docs/guida-autori-revisori.md`](../guida-autori-revisori.md).
 
-Ultimo aggiornamento: 2026-12-19 (bozze della Redazione IA correggibili dai revisori; prima: articolo del giorno, scelta del tema più robusta; prima: articolo del giorno scritto dall'IA; prima: pulizia del testo WordPress; pagina /archivio; importer dell'archivio WordPress, export cifrato; prima: correzione risposte a pezzi dei modelli che ragionano)
+Ultimo aggiornamento: 2026-12-19 (categorie e tag scelti nell'editor e dall'IA; prima: bozze della Redazione IA correggibili dai revisori; prima: articolo del giorno, scelta del tema più robusta; prima: articolo del giorno scritto dall'IA; prima: pulizia del testo WordPress; pagina /archivio; importer dell'archivio WordPress, export cifrato; prima: correzione risposte a pezzi dei modelli che ragionano)
 
 ## Cosa leggere per cosa
 
@@ -27,6 +27,7 @@ Ultimo aggiornamento: 2026-12-19 (bozze della Redazione IA correggibili dai revi
 | Scrivere o lanciare test, capire la CI | [convenzioni](convenzioni.md#test), [deploy](deploy.md#ci-su-ogni-pr) |
 | Fare o ripristinare un backup | [deploy](deploy.md#backup-del-database), `docs/backup-e-ripristino.md` |
 | Sapere cosa manca o è in sospeso | [aperto](aperto.md) |
+| Categorie e tag degli articoli (editor, IA, `set_post_terms`, conteggi) | [categorie-e-tag](categorie-e-tag.md), [dati](dati.md) |
 | Lavorare sul sito pubblico (lettori, condivisione) | [architettura](architettura.md), [dati](dati.md) (lettori anonimi) |
 | SEO, sitemap, robots, JSON-LD, crawler IA, vecchi URL WordPress | [seo](seo.md) |
 | Lavorare sull'articolo quotidiano scritto dall'IA (testate, tema, controlli, cron) | [articolo-del-giorno](articolo-del-giorno.md), [ia](ia.md) |
@@ -39,6 +40,7 @@ Ultimo aggiornamento: 2026-12-19 (bozze della Redazione IA correggibili dai revi
 - [accesso.md](accesso.md): login, verifica in due passaggi obbligatoria, durata delle sessioni, uscita.
 - [ia.md](ia.md): primo filtro, revisione assistita, trasforma in articolo, linea editoriale, dettatura (Mistral), consumi e limiti.
 - [articolo-del-giorno.md](articolo-del-giorno.md): cron giornaliero che sceglie il tema, scrive l'articolo con fonti vere e lo mette in revisione.
+- [categorie-e-tag.md](categorie-e-tag.md): scelta di categorie e tag (editor, revisore, articolo del giorno), regole, conteggi.
 - [fonti.md](fonti.md): elenco fonti della redazione, controllo dei link (sicurezza SSRF), fonti deboli.
 - [seo.md](seo.md): canonici, sitemap, robots e crawler IA, JSON-LD, llms.txt, redirect dei vecchi URL.
 - [importazione.md](importazione.md): importer del vecchio archivio WordPress (articoli, termini, autori, copertine in Storage) e pulizia del testo importato (HTML -> testo del CRM, immagini nel testo).

@@ -33,6 +33,7 @@ tabelle nuove (`post_reviews`, `post_ai_checks`, `post_ai_reviews`, ...).
 | `ai_model_prices` | Prezzo stimato per modello (euro per milione di token entrata/uscita, al minuto di audio); riga `*` = altri modelli, non si cancella | solo admin |
 | `source_domains` | Elenco fonti: dominio, `level` (`blocca`/`segnala`), motivo dell'admin | legge chi scrive; scrive solo admin ([fonti](#fonti)) |
 | `post_link_checks` | Esito del controllo dei link di un articolo (`results` jsonb, `content_hash`) | leggono autore e revisori; **scrive solo il server** (`service_role`) |
+| `post_terms` (scrittura) | Categorie/tag di un articolo: si scrivono **solo** con `set_post_terms(post_id, category_ids, tags jsonb)` ([categorie-e-tag](categorie-e-tag.md)) | lettura come sopra; nessuna scrittura diretta per gli utenti |
 | `daily_articles` | Articolo del giorno scritto dall'IA: `day`, `status` (`ok`/`failed`), `post_id`, tema, motivo, trend, fonti lette, avvisi per il revisore, nota d'errore; un solo `ok` per giorno ([articolo-del-giorno](articolo-del-giorno.md)) | leggono i revisori; **scrive solo il server** (`service_role`) |
 | `invites` | Inviti: solo hash sha256 del codice, ruolo, scadenza 48 ore | admin |
 | `contacts` | Rubrica | abilitati; elimina solo admin |

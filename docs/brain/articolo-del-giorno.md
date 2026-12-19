@@ -29,6 +29,7 @@ non parte niente. `/api/cron` è tra i percorsi senza sessione in
 | Fonti lette | `run.ts` `sourcePack` | testo dei paragrafi dalla pagina (max 5.000 caratteri) per le testate aperte; NYT e Haaretz (a pagamento): solo titolo e sommario del feed |
 | Scrittura | `run.ts` `writeArticle` | 700-900 parole, fatti prima e "## La nostra opinione" alla fine, citazioni `(fonte: Testata, indirizzo)`. Riceve la linea editoriale attiva |
 | Controlli del codice | `validate.ts` | **errori** (si riprova una volta con l'elenco dei problemi, poi si rinuncia): indirizzi non tra le fonti fornite, meno di 2 testate citate, 550-1400 parole (oltre 1000: avviso al revisore; l'IA sfora le 900 chieste), parentesi quadre, manca l'opinione. **Avvisi** per il revisore: numeri e nomi che non stanno nelle fonti (`newFacts`) |
+| Categorie e tag | `run.ts`, `src/lib/terms` | scelti nello stesso giro della scrittura, vedi [categorie-e-tag](categorie-e-tag.md); un errore diventa un avviso, non fa fallire l'articolo |
 | Consegna | `run.ts` | `posts` con `status = pending`, autore `redazione-ia`, `post_meta._ai_generated = daily`, riga in `daily_articles` |
 
 **Tempo**: un giro intero dura 4-5 minuti (la route ha 300 secondi). `run.ts` tiene un bilancio (`budgetTotaleMs`): il secondo tentativo di scrittura parte solo se restano almeno 60 secondi e ogni chiamata si accorcia di conseguenza.

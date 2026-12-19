@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FileText } from "lucide-react";
 import { DictationField } from "@/components/dictation";
 import { Field, Input, Textarea, buttonClass } from "@/components/ui";
@@ -11,6 +12,7 @@ export function PostFields({
   excerpt = "",
   content = "",
   transformAction,
+  terms,
 }: {
   title?: string;
   excerpt?: string;
@@ -18,6 +20,8 @@ export function PostFields({
   // "Trasforma in articolo": salva e apre la pagina di conferma. Separato dal
   // primo filtro, che non riscrive mai il testo.
   transformAction?: (formData: FormData) => Promise<void>;
+  // Selettore di categorie e tag (TermPicker), sotto il testo.
+  terms?: ReactNode;
 }) {
   const ai = mistralConfigured();
   return (
@@ -60,6 +64,7 @@ export function PostFields({
         }
         className="min-h-80 font-serif text-[17px] leading-8 md:text-[17px]"
       />
+      {terms}
     </div>
   );
 }

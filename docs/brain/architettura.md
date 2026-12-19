@@ -59,6 +59,7 @@ vecchio archivio.
 | `src/app/consumi-ia/` | Consumi IA (admin): spesa del mese, chi usa l'IA, ultimi usi, limiti e prezzi per modello ([ia.md](ia.md#consumi-e-limiti)) |
 | `src/app/profilo/` | Nome, email, password, "Esci da tutti i dispositivi" |
 | `src/app/contatti/` | Rubrica contatti (tutti gli abilitati) |
+| `src/app/api/termini/route.ts` + `src/lib/terms/` + `src/components/term-picker.tsx` | Suggerimenti di tag e selettore categorie/tag ([categorie-e-tag.md](categorie-e-tag.md)) |
 | `src/app/api/trascrivi/route.ts` | Dettatura: audio → testo (Mistral Voxtral) |
 | `src/app/api/cron/articolo-del-giorno/route.ts` + `src/lib/daily/` | Articolo del giorno scritto dall'IA, chiamato dal cron di `vercel.json` ([articolo-del-giorno.md](articolo-del-giorno.md)) |
 | `src/components/app-shell.tsx` | Menu laterale e struttura delle pagine di lavoro; le voci dipendono dal ruolo |
