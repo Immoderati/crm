@@ -57,7 +57,7 @@ export const DAILY = {
   // si chiedono: il 2026-12-17 ha scritto 1.180 e 1.319 parole).
   maxParole: 1_400,
   // Oltre questa soglia l'articolo passa ma il revisore trova un avviso.
-  avvisoParole: 1_000,
+  avvisoParole: 950,
   // Giorni in cui un tema già trattato non si ripete.
   giorniSenzaRipetere: 10,
   // Timeout delle richieste di rete e dei due passaggi IA.
@@ -65,11 +65,22 @@ export const DAILY = {
   timeoutArticoloMs: 10_000,
   timeoutSceltaMs: 90_000,
   timeoutScritturaMs: 150_000,
+  timeoutRiletturaMs: 45_000,
   // La route ha 300 secondi in tutto: il secondo tentativo di scrittura parte
   // solo se ne restano abbastanza, e il tempo di ogni chiamata si accorcia.
   budgetTotaleMs: 270_000,
   margineMs: 25_000,
 } as const;
+
+// Nomi e sigle che un articolo italiano scrive in modo corrente anche se la
+// fonte (spesso in inglese o con altra grafia) li scrive diversamente: non
+// danno l'avviso "nome non trovato nelle fonti". Si confrontano senza accenti
+// e senza maiuscole.
+export const NOMI_NOTI = [
+  "Usa", "Ue", "Onu", "Nato", "Italia", "Europa", "Unione", "Europea", "Stati", "Uniti", "America", "Cina", "Russia",
+  "Ucraina", "Kiev", "Kyiv", "Mosca", "Bruxelles", "Strasburgo", "Roma", "Washington", "Londra", "Parigi", "Berlino",
+  "Gerusalemme", "Israele", "Gaza", "Medio", "Oriente", "Governo", "Parlamento", "Commissione", "Consiglio", "Camera", "Senato",
+] as const;
 
 // Regole per scegliere il tema. Finiscono nel prompt.
 export const REGOLE_SCELTA = [
@@ -85,10 +96,12 @@ export const REGOLE_SCELTA = [
 // Regole per scrivere. Finiscono nel prompt.
 export const REGOLE_SCRITTURA = [
   "Scrivi in italiano semplice e scorrevole, per lettori adulti non specialisti: frasi corte, niente gergo, ogni sigla spiegata alla prima volta.",
-  "Un articolo leggibile ma completo, non un mattone: tra 700 e 900 parole (MASSIMO 900: non superarle, taglia i dettagli secondari), paragrafi di 2-4 frasi, un sottotitolo ogni 2-3 paragrafi.",
+  "Un articolo leggibile ma completo, non un mattone: tra 700 e 900 parole (MASSIMO 900: non superarle, taglia i dettagli secondari), paragrafi di 2-4 frasi, un sottotitolo ogni 2-3 paragrafi. Spazio indicativo: apertura 80 parole, cosa è successo 250, contesto e numeri 200, cosa cambia 120, opinione 200.",
   "Struttura: 1) apertura con il fatto e perché conta; 2) cosa è successo; 3) contesto e numeri essenziali; 4) cosa cambia per i lettori; 5) la nostra opinione.",
   "USA SOLO i fatti presenti nelle notizie fornite. Non aggiungere numeri, nomi, date o citazioni che non ci sono. Se le fonti si contraddicono, dillo. Se un dato manca, non inventarlo e non nasconderlo: scrivi che non è noto.",
-  "Ogni fatto importante, numero o citazione ha la sua fonte subito dopo la frase, nel formato esatto (fonte: Nome della testata, indirizzo completo), con l'indirizzo preso ESATTAMENTE dall'elenco fornito. Non citare altri indirizzi.",
+  "Le fonti si citano nel formato esatto (fonte: Nome della testata, indirizzo completo), con l'indirizzo preso ESATTAMENTE dall'elenco fornito. Non citare altri indirizzi.",
+  "Cita una volta per paragrafo, in fondo al paragrafo: se più frasi si appoggiano alla stessa fonte, scrivi la citazione una sola volta, dopo l'ultima frase. Una nuova citazione dentro lo stesso paragrafo solo se arriva da un'altra testata o da un altro articolo.",
+  "Scrivi tutto in italiano corretto: niente parole inglesi dove esiste un'espressione italiana naturale (anche dentro i verbi, per esempio \"ha concluso\", non \"concluded\"), e niente modi di dire usati a sproposito.",
   "Le testate segnate \"solo titolo e sommario\" si possono citare solo per quello che dicono titolo e sommario.",
   "Non copiare frasi dalle fonti: riscrivi con parole tue. Citazioni dirette brevi (al massimo una frase) solo tra virgolette e con la fonte.",
   "La parte \"La nostra opinione\" (2-3 paragrafi, titolata così) deve avere una posizione chiara, in linea con la linea editoriale (europeismo, sostegno all'Ucraina, liberalismo, crescita, rispetto dell'ambiente e degli animali), argomentata con i fatti dell'articolo e che riconosca l'obiezione più forte.",

@@ -1,5 +1,5 @@
 import { newFacts, findPlaceholders, countWords } from "@/lib/ai/transform-text";
-import { DAILY } from "./config";
+import { DAILY, NOMI_NOTI } from "./config";
 import { hostOf } from "./select";
 
 // Controlli dell'articolo scritto dall'IA fatti dal codice, non dall'IA.
@@ -59,7 +59,8 @@ export function validateArticle(
   // Numeri e nomi che non stanno nelle fonti: li guarda il revisore.
   // (Si tolgono i sottotitoli e le citazioni "(fonte: ...)": non sono fatti.)
   const facts = all.replace(/^#{1,4}\s.*$/gm, " ").replace(/\(fonte:[^)]*\)/gi, " ");
-  for (const f of newFacts(sourceMaterial, facts, 15)) {
+  // Si aggiungono ai testi delle fonti i nomi comuni (Usa, Kiev, Bruxelles...).
+  for (const f of newFacts(`${sourceMaterial}\n${NOMI_NOTI.join(" ")}`, facts, 15)) {
     warnings.push(`${f.tipo === "numero" ? "Numero" : "Nome"} non trovato nelle fonti lette: ${f.testo}`);
   }
   return { errors, warnings, words, sourcesCited: [...cited] };
