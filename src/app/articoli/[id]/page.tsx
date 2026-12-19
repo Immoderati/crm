@@ -137,7 +137,7 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
   const applied = (transformRows?.[0] ?? null) as AppliedTransform | null;
   // Articolo del giorno scritto dall'IA: lo vedono solo i revisori.
   let daily: DailyInfo | null = null;
-  if (canReview(user) && post.status !== "draft") {
+  if (canReview(user)) {
     const { data: d } = await supabase
       .from("daily_articles")
       .select("day, topic, reason, trends, sources, warnings")
@@ -151,7 +151,9 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
   const lastReview = reviews?.[0];
   const correction =
     post.status === "draft" && lastReview?.action === "changes_requested" ? lastReview.note : null;
-  const editable = mine && post.status === "draft";
+  // Bozza della Redazione IA (senza autore con account): la modifica un revisore.
+  const aiDraft = post.status === "draft" && canReview(user) && !author?.profile_id && daily !== null;
+  const editable = (mine || aiDraft) && post.status === "draft";
   const reviewable = post.status === "pending" && canReview(user) && (!mine || isAdmin(user));
 
   // Revisione assistita: solo per i revisori, sugli articoli non in bozza.
@@ -174,8 +176,8 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
   const sourceHits = post.status !== "publish" ? await listedSources(supabase, post) : [];
   const linkCheck = showSources ? await latestLinkCheck(supabase, post.id) : null;
   const linkStale = linkCheck ? linkCheck.content_hash !== contentHash(post) : false;
-  const active = mine ? ("articoli" as const) : canReview(user) ? ("revisione" as const) : undefined;
-  const backHref = mine ? "/articoli" : "/revisione";
+  const active = mine || aiDraft ? ("articoli" as const) : canReview(user) ? ("revisione" as const) : undefined;
+  const backHref = mine || aiDraft ? "/articoli" : "/revisione";
 
   return (
     <AppShell
@@ -193,7 +195,7 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
         <>
           <Link href={backHref} className={buttonClass("ghost")}>
             <ArrowLeft aria-hidden />
-            {mine ? "I miei articoli" : "Da revisionare"}
+            {mine || aiDraft ? "I miei articoli" : "Da revisionare"}
           </Link>
           {post.status === "publish" && post.slug && (
             <>
@@ -217,6 +219,12 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
 
       {sourceHits.length > 0 && (
         <ListedSourcesAlert hits={sourceHits} mode={post.status === "draft" ? "author" : "reviewer"} />
+      )}
+
+      {aiDraft && (
+        <Alert tone="info" title="Bozza della Redazione IA">
+          Questa bozza non ha un autore con account: la puoi correggere tu. Quando hai finito, usa &quot;Manda in revisione&quot;.
+        </Alert>
       )}
 
       {correction && (

@@ -115,4 +115,42 @@ describe("articolo del giorno", () => {
       );
       expect(gate.ok).toBe(false);
     }));
+  it("una bozza della Redazione IA la vedono e la modificano i revisori, non gli autori", () =>
+    withDb(async (db) => {
+      const autore = await db.user("autore");
+      const revisore = await db.user("revisore");
+      const id = await dailyPost(db);
+      await db.as(revisore);
+      await db.q("select public.request_changes($1, 'Rivedi i fatti')", [id]);
+      expect(await db.status(id)).toBe("draft");
+      // il revisore la modifica
+      const upd = await db.q("update public.posts set title = 'Nuovo titolo' where id = $1 returning id", [id]);
+      expect(upd).toHaveLength(1);
+      // un autore non vede né modifica la bozza
+      await db.as(autore);
+      expect(await db.q("select id from public.posts where id = $1", [id])).toHaveLength(0);
+      expect(await db.q("update public.posts set title = 'x' where id = $1 returning id", [id])).toHaveLength(0);
+    }));
+
+  it("un revisore non modifica le bozze degli autori umani", () =>
+    withDb(async (db) => {
+      const autore = await db.user("autore");
+      const revisore = await db.user("revisore");
+      const id = await db.draft(autore);
+      await db.as(revisore);
+      expect(await db.q("update public.posts set title = 'x' where id = $1 returning id", [id])).toHaveLength(0);
+    }));
+
+  it("la bozza della Redazione IA torna in revisione solo con il controllo automatico", () =>
+    withDb(async (db) => {
+      const revisore = await db.user("revisore");
+      const id = await dailyPost(db);
+      await db.as(revisore);
+      await db.q("select public.request_changes($1, 'Rivedi i fatti')", [id]);
+      await db.fails("select public.submit_post($1)", [id], /deve passare il controllo automatico/);
+      await db.aiCheck(revisore, id, "pass");
+      await db.as(revisore);
+      await db.q("select public.submit_post($1)", [id]);
+      expect(await db.status(id)).toBe("pending");
+    }));
 });

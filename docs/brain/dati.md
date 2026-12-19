@@ -61,6 +61,13 @@ con SQL (vedi `README.md`).
   `pending` e **mai sui propri articoli**; alla pubblicazione si fissano
   `published_at` e uno slug unico (`unique_post_slug`). Admin e import lato
   server (`auth.uid()` nullo) sono liberi.
+- **Bozze della Redazione IA** (`20261219100000_reviewers_edit_ai_drafts.sql`):
+  `private.is_ai_draft(id)` / `is_ai_post(id)` = autore senza `profile_id` e
+  riga in `daily_articles`. Su queste bozze un revisore/admin può leggere,
+  modificare (policy `posts: modifica autore o revisore`, ramo in
+  `posts_before_update`) e mandare in revisione con `submit_post`
+  (`post_reviews: inserimento`). Le bozze degli autori umani restano solo
+  loro. L'autore resta "Redazione IA". Test in `tests/db/daily-article.test.ts`.
 - Il primo articolo di un account crea la sua riga in `authors`
   (`private.ensure_current_author`), o riusa l'autore storico indicato in
   `profiles.legacy_author_id`.

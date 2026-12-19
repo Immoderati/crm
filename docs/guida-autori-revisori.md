@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 16 dicembre 2026 (articolo del giorno scritto dall'IA, capitolo 6.7b; prima: articoli vecchi senza codici strani, capitolo 6.2; prima: nuova pagina "Archivio", capitolo 6.6b)
+Ultimo aggiornamento: 19 dicembre 2026 (bozze della Redazione IA correggibili dai revisori, capitolo 6.7b; prima: articolo del giorno scritto dall'IA, capitolo 6.7b)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -647,8 +647,14 @@ manda in revisione. Non si pubblica mai da solo: decidi tu.
 5. Per controllare meglio clicca "Revisione assistita" e "Controlla i link",
    come per ogni articolo.
 6. Clicca "Approva e pubblica" se va bene. Se non va bene scrivi la nota e
-   clicca "Rimanda all'autore" (🚧 l'articolo del giorno non ha un autore che lo
-   corregga: per ora chiedi a un amministratore di sistemarlo).
+   clicca "Rimanda all'autore": l'articolo torna bozza.
+7. Per correggerlo clicca "I miei articoli" nel menu. In cima, nel riquadro
+   "Bozze della Redazione IA da correggere", trovi le bozze rimandate con la
+   tua nota ("Da correggere: ..."). Clicca la riga: si apre come una tua bozza
+   (capitolo 6.2), con la scritta "Bozza della Redazione IA".
+8. Correggi il testo, clicca "Salva bozza" e poi "Manda in revisione". Dopo il
+   controllo automatico l'articolo torna in "Da revisionare". Le bozze della
+   Redazione IA le vedono solo revisori e amministratori.
 
 Se un giorno non arriva nessun articolo, l'amministratore può vedere il motivo
 in "Consumi IA" (l'uso "Articolo del giorno") e nei log del sito.
