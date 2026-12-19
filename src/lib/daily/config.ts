@@ -66,21 +66,12 @@ export const DAILY = {
   timeoutSceltaMs: 90_000,
   timeoutScritturaMs: 150_000,
   timeoutRiletturaMs: 45_000,
+  timeoutNomiMs: 30_000,
   // La route ha 300 secondi in tutto: il secondo tentativo di scrittura parte
   // solo se ne restano abbastanza, e il tempo di ogni chiamata si accorcia.
   budgetTotaleMs: 270_000,
   margineMs: 25_000,
 } as const;
-
-// Nomi e sigle che un articolo italiano scrive in modo corrente anche se la
-// fonte (spesso in inglese o con altra grafia) li scrive diversamente: non
-// danno l'avviso "nome non trovato nelle fonti". Si confrontano senza accenti
-// e senza maiuscole.
-export const NOMI_NOTI = [
-  "Usa", "Ue", "Onu", "Nato", "Italia", "Europa", "Unione", "Europea", "Stati", "Uniti", "America", "Cina", "Russia",
-  "Ucraina", "Kiev", "Kyiv", "Mosca", "Bruxelles", "Strasburgo", "Roma", "Washington", "Londra", "Parigi", "Berlino",
-  "Gerusalemme", "Israele", "Gaza", "Medio", "Oriente", "Governo", "Parlamento", "Commissione", "Consiglio", "Camera", "Senato",
-] as const;
 
 // Regole per scegliere il tema. Finiscono nel prompt.
 export const REGOLE_SCELTA = [

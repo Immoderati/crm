@@ -94,6 +94,8 @@ function setup(writer: (n: number) => unknown, proofreader: () => unknown = () =
       const content =
         name === "tema_del_giorno"
           ? { tema: "Vertice europeo", motivo: "Importante.", angolo: "Cosa cambia", notizie: pickIds(c.body), trend_usati: ["Vertice Ue"] }
+          : name === "filtro_nomi"
+            ? { da_controllare: [] }
           : name === "rilettura_articolo"
             ? proofreader()
             : writer(writes++);

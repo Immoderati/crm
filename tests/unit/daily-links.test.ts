@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanArticleText, dedupeCitations, stripTracking, stripTrackingInText } from "@/lib/daily/links";
 import { applyFixes, isSafeFix, parseFixes } from "@/lib/daily/proofread";
+import { filterNameWarnings, nameWarnings } from "@/lib/daily/names";
 import { validateArticle } from "@/lib/daily/validate";
 
 describe("link senza tracciamento", () => {
@@ -59,15 +60,22 @@ describe("rilettura: correzioni sicure", () => {
 });
 
 describe("avvisi sui nomi", () => {
-  it("Usa, Kiev e Bruxelles non danno avviso; un nome sconosciuto sì", () => {
+  const w = ["Nome non trovato nelle fonti lette: Usa", "Nome non trovato nelle fonti lette: Mario", "Numero non trovato nelle fonti lette: 7"];
+  it("il codice li segnala tutti", () => {
     const body = Array.from({ length: 600 }, () => "parola").join(" ");
     const v = validateArticle(
-      { title: "T", excerpt: "E", content: `Ieri gli Usa e la Ue a Bruxelles hanno parlato di Kiev e di Mario Rossi.\n\n${body}\n\n## La nostra opinione\n\nOk.` },
+      { title: "T", excerpt: "E", content: `Ieri gli Usa hanno parlato con Mario Rossi.\n\n${body}\n\n## La nostra opinione\n\nOk.` },
       [],
       "Testo fonte senza nomi.",
     );
-    const names = v.warnings.filter((w) => w.startsWith("Nome"));
-    expect(names.join(" ")).toContain("Mario");
-    expect(names.join(" ")).not.toMatch(/Usa|Kiev|Bruxelles|Ue\b/);
+    expect(v.warnings.join(" ")).toMatch(/Usa/);
+  });
+  it("l'IA toglie solo gli avvisi sui nomi che scarta; i numeri restano", () => {
+    expect(nameWarnings(w)).toEqual(["Usa", "Mario"]);
+    expect(filterNameWarnings(w, { da_controllare: ["mario", "Inventato"] })).toEqual([w[1], w[2]]);
+  });
+  it("risposta illeggibile: restano tutti", () => {
+    expect(filterNameWarnings(w, null)).toEqual(w);
+    expect(filterNameWarnings(w, { da_controllare: "x" })).toEqual(w);
   });
 });

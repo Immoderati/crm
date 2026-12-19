@@ -12,6 +12,7 @@ import { articleParagraphs, parseFeed, parseTrends, type RawItem, type Trend } f
 import { checkPick, collectItems, hostAllowed, hostOf, type Item } from "./select";
 import { validateArticle } from "./validate";
 import { cleanArticleText, stripTrackingInText } from "./links";
+import { NAMES_SCHEMA, REGOLE_NOMI, filterNameWarnings, nameWarnings } from "./names";
 import { PROOFREAD_SCHEMA, REGOLE_RILETTURA, applyFixes, parseFixes } from "./proofread";
 import { AI_MAX_CATEGORIES, AI_MAX_TAGS, resolveAiTerms, termsPrompt, uniqueTags, type TermRef } from "@/lib/terms";
 import { loadCategories, loadTagsBySlug, loadTopTags, savePostTerms } from "@/lib/terms/server";
@@ -280,6 +281,50 @@ async function proofread(
   }
 }
 
+// L'IA decide quali nomi propri "non trovati nelle fonti" vanno davvero
+// controllati. Se non risponde, si lasciano tutti gli avvisi.
+async function filterNames(
+  warnings: string[],
+  article: { title: string; excerpt: string; content: string },
+  sourceText: string,
+  g: Guidelines | null,
+  meter: (u: AiUsage) => void,
+  timeoutMs: number,
+) {
+  const names = nameWarnings(warnings);
+  if (!names.length) return warnings;
+  try {
+    const raw = await mistralJson(
+      [
+        { role: "system", content: systemBase(g) },
+        {
+          role: "user",
+          content: [
+            "REGOLE",
+            ...REGOLE_NOMI.map((r) => `- ${r}`),
+            "",
+            "NOMI DA VALUTARE",
+            ...names.map((n) => `- ${n}`),
+            "",
+            "ARTICOLO",
+            `${article.title}\n${article.excerpt}\n${article.content}`,
+            "",
+            "FONTI LETTE",
+            sourceText.slice(0, 30_000),
+          ].join("\n"),
+        },
+      ],
+      "filtro_nomi",
+      NAMES_SCHEMA as unknown as Record<string, unknown>,
+      { onUsage: meter, temperature: 0.1, maxTokens: 2_000, timeoutMs },
+    );
+    return filterNameWarnings(warnings, raw);
+  } catch (e) {
+    console.error("[articolo-del-giorno] filtro nomi saltato", errText(e));
+    return warnings;
+  }
+}
+
 export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
   const startedAt = Date.now();
   const admin = createAdminClient();
@@ -368,6 +413,12 @@ export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
           return await fail(`Dopo la rilettura l'articolo non è più valido: ${result.errors.join(" ")}`, { topic: topic.tema, reason: topic.motivo });
         }
       }
+    }
+
+    // Nomi propri: l'IA toglie gli avvisi inutili (Usa, Kiev, Bruxelles...).
+    const leftNames = DAILY.budgetTotaleMs - (Date.now() - startedAt) - DAILY.margineMs;
+    if (leftNames >= 15_000) {
+      result.warnings = await filterNames(result.warnings, written, material, guidelines, ticket.meter, Math.min(DAILY.timeoutNomiMs, leftNames));
     }
 
     // Se la fonte è bloccata dall'elenco fonti, l'articolo non parte.
