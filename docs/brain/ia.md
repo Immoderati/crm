@@ -161,10 +161,10 @@ I costi sono **stime**: la fattura vera è nella console Mistral.
 ## Variabili
 
 `MISTRAL_API_KEY` (senza: filtro "non attivo", dettatura spenta, l'invio funziona
-lo stesso), `MISTRAL_MODEL` (primo filtro, predefinito `mistral-medium-latest`),
+lo stesso), `MISTRAL_MODEL` (primo filtro, predefinito `mistral-large-latest`),
 `MISTRAL_REVIEW_MODEL` (revisione assistita, predefinito `mistral-large-latest`),
 `MISTRAL_TRANSFORM_MODEL` ("Trasforma in articolo", predefinito `mistral-large-latest`),
-`MISTRAL_STT_MODEL`. Se cambi modello, aggiungi il suo prezzo in "Consumi IA",
+`MISTRAL_STT_MODEL`. I modelli **Mistral 5** (`mistral-5-flash`, `mistral-5-nano`, anteprima del 17/12/2026) ragionano sempre: `mistralJson` chiede `reasoning_effort: "low"` (`defaultReasoning`), perché "none" non esiste per loro. Se cambi modello, aggiungi il suo prezzo in "Consumi IA",
 altrimenti vale quello di "Altri modelli". Vedi [deploy.md](deploy.md#variabili-dambiente).
 
 Se cambi cosa vede l'autore o il revisore, aggiorna anche la guida utenti

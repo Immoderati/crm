@@ -2,7 +2,7 @@
 // consumi, modello più potente per la revisione assistita. Mistral finto.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { limitedCheck, precheck, runCheck } from "@/lib/ai/check";
-import { mistralReviewModel, mistralTranscribe, parseUsage, type AiUsage } from "@/lib/ai/mistral";
+import { mistralModel, mistralReviewModel, mistralTranscribe, parseUsage, type AiUsage } from "@/lib/ai/mistral";
 import { reviewPrecheck, runAssistedReview } from "@/lib/ai/review";
 import { addUsage } from "@/lib/ai/usage";
 import { mockMistral, withKey } from "./mistral-mock";
@@ -59,7 +59,15 @@ describe("primo filtro e consumi", () => {
     const seen: AiUsage[] = [];
     const r = await runCheck(post, [], [], null, (u) => seen.push(u));
     expect(r.verdict).not.toBe("error");
-    expect(seen).toEqual([{ model: "mistral-medium-latest", inputTokens: 900, outputTokens: 40, audioSeconds: 0 }]);
+    expect(seen).toEqual([{ model: "mistral-large-latest", inputTokens: 900, outputTokens: 40, audioSeconds: 0 }]);
+  });
+
+  it("il primo filtro usa Large 4 (Medium 3.5 è deprecato), MISTRAL_MODEL lo cambia", () => {
+    vi.stubEnv("MISTRAL_MODEL", "");
+    expect(mistralModel()).toBe("mistral-large-latest");
+    vi.stubEnv("MISTRAL_MODEL", "mistral-5-nano");
+    expect(mistralModel()).toBe("mistral-5-nano");
+    vi.unstubAllEnvs();
   });
 
   it("i token si contano anche se la risposta non è valida", async () => {

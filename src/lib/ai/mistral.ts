@@ -4,7 +4,9 @@ import "server-only";
 // d'ambiente MISTRAL_API_KEY impostata su Vercel: non va mai scritta nel codice.
 
 const ENDPOINT = "https://api.mistral.ai/v1/chat/completions";
-const DEFAULT_MODEL = "mistral-medium-latest";
+// Medium 3.5 è deprecato da Mistral dal 31/10/2026 (ritiro 30/04/2027):
+// il primo filtro usa Large 4, il suggerito da Mistral.
+const DEFAULT_MODEL = "mistral-large-latest";
 
 export function mistralModel() {
   return process.env.MISTRAL_MODEL?.trim() || DEFAULT_MODEL;
@@ -81,7 +83,13 @@ export function messageText(content: unknown): string | null {
 // Quanto ragionamento chiedere al modello. "none" = risposta diretta: più
 // veloce e meno token. Se un modello non accetta il parametro, si riprova
 // una volta senza (vedi mistralJson).
-export type ReasoningEffort = "none" | "high";
+export type ReasoningEffort = "none" | "low" | "high";
+
+// I modelli Mistral 5 (Flash, Nano; anteprima di dicembre 2026) ragionano
+// sempre: "none" non esiste, il livello più basso è "low".
+export function defaultReasoning(model: string): ReasoningEffort {
+  return /^mistral-5-/i.test(model.trim()) ? "low" : "none";
+}
 
 const rejectsReasoning = (status: number, body: string) =>
   (status === 400 || status === 422) && /reasoning/i.test(body);
@@ -97,7 +105,7 @@ export async function mistralJson(
     onUsage,
     model = mistralModel(),
     temperature = 0.1,
-    reasoning = "none",
+    reasoning,
   }: {
     timeoutMs?: number;
     maxTokens?: number;
@@ -144,12 +152,13 @@ export async function mistralJson(
     }
   };
 
-  let res = await send(reasoning);
+  const effort = reasoning === undefined ? defaultReasoning(model) : reasoning;
+  let res = await send(effort);
   let body = "";
   if (!res.ok) {
     body = (await res.text().catch(() => "")).slice(0, 500);
     // Modello che non accetta reasoning_effort: si riprova senza.
-    if (reasoning && rejectsReasoning(res.status, body)) {
+    if (effort && rejectsReasoning(res.status, body)) {
       res = await send(null);
       body = res.ok ? "" : (await res.text().catch(() => "")).slice(0, 500);
     }

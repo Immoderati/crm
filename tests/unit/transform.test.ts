@@ -190,6 +190,16 @@ describe("modelli che ragionano", () => {
     expect(timeout).toHaveBeenCalledWith(240_000);
   });
 
+  it("i modelli Mistral 5 ragionano sempre: chiede il livello più basso (low)", async () => {
+    withKey();
+    vi.stubEnv("MISTRAL_TRANSFORM_MODEL", "mistral-5-flash");
+    const { calls } = mockMistral(reply);
+    await runTransform(notes, opts, null);
+    expect(calls[0].body.model).toBe("mistral-5-flash");
+    expect(calls[0].body.reasoning_effort).toBe("low");
+    vi.unstubAllEnvs();
+  });
+
   it("se il modello non accetta reasoning_effort, riprova una volta senza", async () => {
     withKey();
     const { calls } = mockMistral((call: FakeCall) =>
