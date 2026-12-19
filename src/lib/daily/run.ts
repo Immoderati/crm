@@ -11,6 +11,8 @@ import { DAILY, FEEDS, REGOLE_SCELTA, REGOLE_SCRITTURA, TRENDS_URL, type FeedCon
 import { articleParagraphs, parseFeed, parseTrends, type RawItem, type Trend } from "./feeds";
 import { checkPick, collectItems, hostAllowed, hostOf, type Item } from "./select";
 import { validateArticle } from "./validate";
+import { AI_MAX_CATEGORIES, AI_MAX_TAGS, resolveAiTerms, termsPrompt, uniqueTags, type TermRef } from "@/lib/terms";
+import { loadCategories, loadTagsBySlug, loadTopTags, savePostTerms } from "@/lib/terms/server";
 
 // ============================================================================
 // ARTICOLO DEL GIORNO
@@ -84,11 +86,17 @@ const PICK_SCHEMA = {
 const WRITE_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["titolo", "sommario", "testo"],
+  required: ["titolo", "sommario", "testo", "categorie", "tag"],
   properties: {
     titolo: { type: "string", description: "Titolo chiaro e diretto (massimo 100 caratteri)." },
     sommario: { type: "string", description: "Una o due frasi che dicono cosa succede e perché conta." },
     testo: { type: "string", description: "L'articolo in Markdown semplice, con la parte finale \"## La nostra opinione\"." },
+    categorie: {
+      type: "array",
+      items: { type: "string" },
+      description: `1 o 2 categorie, scritte esattamente come nell'elenco fornito (massimo ${AI_MAX_CATEGORIES}).`,
+    },
+    tag: { type: "array", items: { type: "string" }, description: `Da 3 a ${AI_MAX_TAGS} tag brevi e specifici, senza #.` },
   },
 } as const;
 
@@ -190,7 +198,8 @@ function packText(pack: { item: Item; body: string }[]) {
     .join("\n\n");
 }
 
-type Written = { title: string; excerpt: string; content: string };
+type Written = { title: string; excerpt: string; content: string; categorie: unknown; tag: unknown };
+type Vocabulary = { categories: TermRef[]; topTags: { name: string; slug: string }[] };
 
 async function writeArticle(
   topic: Picked,
@@ -199,6 +208,7 @@ async function writeArticle(
   meter: (u: AiUsage) => void,
   feedback: string[],
   timeoutMs: number,
+  vocab: Vocabulary,
 ): Promise<Written | { error: string }> {
   const user = [
     `Scrivi l'articolo del giorno sul tema: ${topic.tema}`,
@@ -208,6 +218,7 @@ async function writeArticle(
     ...REGOLE_SCRITTURA.map((r) => `- ${r}`),
     ...(feedback.length ? ["", "LA VERSIONE PRECEDENTE È STATA RIFIUTATA. Correggi questi problemi:", ...feedback.map((f) => `- ${f}`)] : []),
     "",
+    ...(vocab.categories.length ? [termsPrompt(vocab.categories, vocab.topTags), ""] : []),
     "FONTI (le uniche che puoi usare e citare)",
     packText(pack),
   ].join("\n");
@@ -222,7 +233,7 @@ async function writeArticle(
       { onUsage: meter, model: mistralTransformModel(), temperature: 0.4, maxTokens: 12_000, timeoutMs },
     )) as Record<string, unknown>;
     const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-    return { title: s(raw.titolo, 300), excerpt: s(raw.sommario, 1000), content: s(raw.testo, 30_000) };
+    return { title: s(raw.titolo, 300), excerpt: s(raw.sommario, 1000), content: s(raw.testo, 30_000), categorie: raw.categorie, tag: raw.tag };
   } catch (e) {
     return { error: errText(e) };
   }
@@ -271,6 +282,15 @@ export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
     const material = packText(pack);
     const allowed = topic.picked.map((i) => i.link);
 
+    // Categorie e tag esistenti, da preferire (se non si leggono, l'articolo parte lo stesso).
+    const vocab: Vocabulary = { categories: [], topTags: [] };
+    try {
+      const db = admin as unknown as Parameters<typeof loadCategories>[0];
+      [vocab.categories, vocab.topTags] = await Promise.all([loadCategories(db), loadTopTags(db)]);
+    } catch (e) {
+      console.error("[articolo-del-giorno] categorie e tag non letti", errText(e));
+    }
+
     let written: Written | null = null;
     let feedback: string[] = [];
     let result: ReturnType<typeof validateArticle> | null = null;
@@ -278,7 +298,7 @@ export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
       // Tempo rimasto sui 300 secondi della route: se non basta, non si riprova.
       const left = DAILY.budgetTotaleMs - (Date.now() - startedAt) - DAILY.margineMs;
       if (left < 60_000) break;
-      const w = await writeArticle(topic, pack, guidelines, ticket.meter, feedback, Math.min(DAILY.timeoutScritturaMs, left));
+      const w = await writeArticle(topic, pack, guidelines, ticket.meter, feedback, Math.min(DAILY.timeoutScritturaMs, left), vocab);
       if ("error" in w) {
         feedback = [w.error];
         continue;
@@ -316,6 +336,18 @@ export async function runDailyArticle(now = new Date()): Promise<DailyResult> {
     if (postError || !post) return await fail(`Salvataggio dell'articolo non riuscito: ${postError?.message ?? "nessuna risposta"}`);
 
     await admin.from("post_meta").insert({ post_id: post.id, meta_key: "_ai_generated", meta_value: "daily" });
+    // Categorie e tag: un errore qui non butta l'articolo (il revisore li sceglie).
+    try {
+      const db = admin as unknown as Parameters<typeof loadCategories>[0];
+      const proposed = uniqueTags(Array.isArray(written.tag) ? written.tag : [], AI_MAX_TAGS);
+      const known = [...vocab.topTags, ...(await loadTagsBySlug(db, proposed.map((t) => t.slug)))];
+      const t = resolveAiTerms(written, vocab.categories, known);
+      const err = await savePostTerms(db, post.id, t.categoryIds, t.tags);
+      if (err) result.warnings.push(`Categorie e tag non assegnati: ${err}`);
+    } catch (e) {
+      console.error("[articolo-del-giorno] categorie e tag", errText(e));
+      result.warnings.push("Categorie e tag non assegnati: scegli tu.");
+    }
     const sources = pack.map(({ item, body }) => ({
       source: item.source,
       title: item.title,

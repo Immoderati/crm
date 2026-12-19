@@ -41,6 +41,8 @@ import {
   type AiSourceLink,
 } from "@/lib/ai/types";
 import { canReview, getCurrentUser, isAdmin } from "@/lib/auth";
+import { MAX_CATEGORIES, parseTermsForm } from "@/lib/terms";
+import { savePostTerms } from "@/lib/terms/server";
 import {
   blockedText,
   latestLinkCheck,
@@ -75,6 +77,16 @@ function fields(formData: FormData) {
   };
 }
 
+// Categorie e tag dal modulo (se il modulo ha il selettore). Ritorna il
+// messaggio d'errore o null. Va chiamata DOPO aver salvato l'articolo con la
+// sessione dell'utente; i permessi li controlla il database (set_post_terms).
+async function saveTerms(supabase: Db, id: number, formData: FormData) {
+  if (formData.get("terms_present") !== "1") return null;
+  const t = parseTermsForm(formData);
+  if (t.categoryIds.length > MAX_CATEGORIES) return `Scegli al massimo ${MAX_CATEGORIES} categorie.`;
+  return savePostTerms(supabase, id, t.categoryIds, t.tags);
+}
+
 export async function createDraft(formData: FormData) {
   const f = fields(formData);
   if (!f.title && !f.content) {
@@ -94,6 +106,8 @@ export async function createDraft(formData: FormData) {
     });
   }
 
+  const termsError = await saveTerms(supabase, Number(data), formData);
+  if (termsError) go(`/articoli/${data}`, { error: `Bozza salvata, ma ${termsError.charAt(0).toLowerCase()}${termsError.slice(1)}` });
   go(`/articoli/${data}`, { message: "Bozza salvata." });
 }
 
@@ -107,6 +121,8 @@ async function saveDraft(id: number, formData: FormData) {
     .select("id");
   if (error) return dbMessage(error, "Impossibile salvare la bozza.");
   if (!data?.length) return "Non puoi più modificare questo articolo.";
+  const termsError = await saveTerms(supabase, id, formData);
+  if (termsError) return `Testo salvato, ma ${termsError.charAt(0).toLowerCase()}${termsError.slice(1)}`;
   return null;
 }
 
@@ -521,6 +537,16 @@ export async function approve(formData: FormData) {
   go("/revisione", { message: "Articolo approvato e pubblicato." });
 }
 
+// Il revisore sceglie categorie e tag di un articolo in revisione.
+export async function updateTerms(formData: FormData) {
+  const id = postId(formData);
+  const supabase = await createClient();
+  const err = await saveTerms(supabase, id, formData);
+  if (err) go(`/articoli/${id}`, { error: err });
+  updateTag(PUBLIC_TAG);
+  go(`/articoli/${id}`, { message: "Categorie e tag salvati." });
+}
+
 export async function sendBack(formData: FormData) {
   const id = postId(formData);
   const supabase = await createClient();
@@ -713,6 +739,7 @@ export async function createDraftAndTransform(formData: FormData) {
   if (error || data == null) {
     go("/articoli/nuovo", { error: error ? dbMessage(error, "Impossibile salvare la bozza.") : "Impossibile salvare la bozza." });
   }
+  await saveTerms(supabase, Number(data), formData);
   redirect(transformPath(Number(data)));
 }
 

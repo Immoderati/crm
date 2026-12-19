@@ -1,6 +1,6 @@
 # Guida per autori e revisori
 
-Ultimo aggiornamento: 19 dicembre 2026 (bozze della Redazione IA correggibili dai revisori, capitolo 6.7b; prima: articolo del giorno scritto dall'IA, capitolo 6.7b)
+Ultimo aggiornamento: 19 dicembre 2026 (categorie e tag scelti nell'editor, capitolo 6.1b; prima: bozze della Redazione IA correggibili dai revisori, capitolo 6.7b; prima: articolo del giorno scritto dall'IA, capitolo 6.7b)
 
 Questa guida spiega, passo per passo, come usare la piattaforma Immoderati.
 Non serve nessuna conoscenza tecnica. Segui i passi nell'ordine.
@@ -190,6 +190,34 @@ articolo".
 7. Compare un riquadro verde "Bozza salvata." L'articolo ora è una **Bozza**.
 
 Puoi chiudere e tornare quando vuoi: l'articolo resta nell'elenco "I miei articoli".
+
+### 6.1b Autore e revisore: scegliere categorie e tag
+
+Sotto il "Testo" c'è il riquadro "Categorie" e "Tag": servono a far comparire
+l'articolo nella sezione giusta del sito e a collegarlo agli altri sullo stesso
+tema. Si scelgono sia in "Nuovo articolo" sia quando modifichi una bozza.
+
+1. In "Categorie" clicca i nomi che vuoi (da 1 a 3). Sono solo quelle già
+   presenti sul sito: non se ne possono inventare. Clicca di nuovo un nome per
+   toglierlo. Arrivato a 3, gli altri si bloccano finché non ne togli una.
+2. In "Tag" scrivi una parola (per esempio "Ucraina"). Sotto compaiono i tag
+   già usati dal sito: clicca quello giusto. Se non c'è, clicca "Nuovo tag
+   ...", oppure premi Invio, e il tag viene creato. Puoi metterne fino a 8:
+   un luogo, una persona, un tema.
+3. Per togliere un tag clicca la "x" accanto al suo nome.
+4. Clicca "Salva bozza": categorie e tag si salvano insieme al testo.
+
+**Revisore:** nella pagina di un articolo in revisione (non tuo) trovi il
+riquadro "Categorie e tag" con le scelte dell'autore. Cambiale se serve e clicca
+"Salva categorie e tag"; poi approva o rimanda come sempre. L'articolo del
+giorno scritto dall'IA arriva già con categorie e tag scelti dall'IA tra
+quelli esistenti: controllali come il resto. Se la scelta non è riuscita,
+tra gli avvisi del riquadro "Articolo del giorno" c'è "Categorie e tag non
+assegnati". Dopo la pubblicazione solo un amministratore può cambiarli.
+
+Messaggi: "Scegli al massimo 3 categorie." e "Scegli al massimo 8 tag." (togline
+qualcuno); "Non puoi cambiare le categorie di questo articolo adesso." (non è
+più una tua bozza o non è in revisione).
 
 ### 6.2 Autore: modificare una bozza
 
@@ -920,10 +948,10 @@ Il link condiviso è sempre pulito e corto, per esempio
 `…/a/titolo-dell-articolo`. Su WhatsApp, Facebook, X, LinkedIn e Telegram
 compare un'anteprima con il titolo grande, l'autore e la data.
 
-🚧 **In arrivo**: scegliere categorie, tag e immagine di copertina quando
-scrivi un articolo (oggi le hanno solo gli articoli che importeremo dal
-vecchio sito; gli altri compaiono senza foto, solo con il testo);
-il dominio immoderati.it.
+🚧 **In arrivo**: scegliere l'immagine di copertina quando scrivi un articolo
+(oggi ce l'hanno solo gli articoli arrivati dal vecchio sito; gli altri
+compaiono senza foto, solo con il testo). Le categorie e i tag si scelgono già
+(capitolo 6.1b).
 
 ### 6.11 Tutti: l'elenco delle fonti ("Elenco fonti")
 

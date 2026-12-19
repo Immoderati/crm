@@ -10,7 +10,7 @@ const db = vi.hoisted(() => ({
 
 vi.mock("@/lib/supabase/admin", () => {
   type Q = {
-    select: () => Q; eq: (c: string, v: unknown) => Q; gte: () => Q; order: () => Q; limit: () => Q;
+    select: () => Q; eq: (c: string, v: unknown) => Q; not: () => Q; in: () => Q; gte: () => Q; order: () => Q; limit: () => Q;
     maybeSingle: () => Promise<{ data: Row | null; error: null }>;
     single: () => Promise<{ data: Row | null; error: { message: string } | null }>;
     insert: (r: Row) => Q;
@@ -23,6 +23,8 @@ vi.mock("@/lib/supabase/admin", () => {
     const q: Q = {
       select: () => q,
       eq: (c, v) => (filters.push([c, v]), q),
+      not: () => q,
+      in: () => q,
       gte: () => q,
       order: () => q,
       limit: () => q,
@@ -138,6 +140,32 @@ describe("articolo del giorno", () => {
     // consumi registrati con funzione e senza persona
     expect(db.rpcs.find((x) => x.name === "ai_usage_start")?.args).toMatchObject({ p_user: null, p_feature: "articolo_giornaliero" });
     expect(db.rpcs.find((x) => x.name === "ai_usage_finish")?.args).toMatchObject({ p_ok: true });
+  });
+
+  it("assegna categorie e tag: solo categorie che esistono, tag esistenti col loro nome", async () => {
+    db.tables.terms = [
+      { id: 1, taxonomy: "category", name: "Europa", slug: "europa" },
+      { id: 2, taxonomy: "category", name: "Ambiente", slug: "ambiente" },
+      { id: 3, taxonomy: "post_tag", name: "Ucraina", slug: "ucraina" },
+    ];
+    setup(() => {
+      const [a, b] = urlsFromPrompt();
+      return { ...article(a, b), categorie: ["europa", "Inventata", "Europa"], tag: ["#ucraina", "Vertice di Bruxelles", "Ucraina"] };
+    });
+    const r = await runDailyArticle(NOW);
+    expect(r.status).toBe("ok");
+    const call = db.rpcs.find((x) => x.name === "set_post_terms");
+    expect(call?.args).toEqual({
+      p_post_id: db.tables.posts[0].id,
+      p_category_ids: [1],
+      p_tags: [
+        { name: "Ucraina", slug: "ucraina" },
+        { name: "Vertice di Bruxelles", slug: "vertice-di-bruxelles" },
+      ],
+    });
+    // l'elenco delle categorie arriva all'IA
+    const write = calls.find((c) => JSON.stringify(c.body).includes("articolo_del_giorno"));
+    expect(JSON.stringify(write?.body.messages)).toContain("- Ambiente");
   });
 
   it("se l'IA inventa un indirizzo riprova una volta; se sbaglia ancora non salva nulla", async () => {

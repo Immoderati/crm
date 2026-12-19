@@ -25,6 +25,7 @@ import { ListedSourcesAlert, SourceCheck } from "@/components/source-check";
 import { FormPending } from "@/components/form-pending";
 import { SimpleMarkdown } from "@/components/simple-markdown";
 import { PostFields } from "@/components/post-form";
+import { TermPicker } from "@/components/term-picker";
 import { StatusBadge } from "@/components/status-badge";
 import { DailyArticleBox, type DailyInfo } from "@/components/daily-article-box";
 import { TransformNotes, type AppliedTransform } from "@/components/transform-notes";
@@ -39,6 +40,7 @@ import { ShareButton } from "@/components/public/share";
 import { absolute, paths } from "@/lib/public/site";
 import { createClient } from "@/lib/supabase/server";
 import { latestLinkCheck, listedSources } from "@/lib/sources/server";
+import { loadCategories, loadPostTerms } from "@/lib/terms/server";
 import { cn } from "@/lib/utils";
 import {
   approve,
@@ -47,6 +49,7 @@ import {
   sendBack,
   submitForReview,
   updateDraft,
+  updateTerms,
 } from "../actions";
 
 const ACTIONS: Record<string, { label: string; icon: LucideIcon; tone: string }> = {
@@ -146,6 +149,7 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
       .maybeSingle();
     daily = (d as DailyInfo | null) ?? null;
   }
+  const [categories, postTerms] = await Promise.all([loadCategories(supabase), loadPostTerms(supabase, post.id)]);
   const openMarks = findPlaceholders(`${post.title}\n${post.excerpt}\n${post.content}`).length;
 
   const lastReview = reviews?.[0];
@@ -251,6 +255,13 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
                     excerpt={post.excerpt}
                     content={post.content}
                     transformAction={openTransform}
+                    terms={
+                      <TermPicker
+                        categories={categories}
+                        selectedCategoryIds={postTerms.categoryIds}
+                        selectedTags={postTerms.tags}
+                      />
+                    }
                   />
                 </Card>
                 <div className="mt-6">
@@ -354,6 +365,49 @@ async function Articolo({ params, searchParams }: PageProps<"/articoli/[id]">) {
               canRun={reviewable}
               hasGuidelines={hasGuidelines}
             />
+          )}
+
+          {!editable && (
+            <Card>
+              <CardHeader
+                title="Categorie e tag"
+                description={
+                  reviewable
+                    ? "Controlla o cambia dove comparirà l'articolo sul sito."
+                    : "Dove compare l'articolo sul sito."
+                }
+              />
+              {reviewable ? (
+                <form action={updateTerms} className="flex flex-col gap-4 p-5">
+                  <input type="hidden" name="id" value={post.id} />
+                  <TermPicker
+                    categories={categories}
+                    selectedCategoryIds={postTerms.categoryIds}
+                    selectedTags={postTerms.tags}
+                  />
+                  <div>
+                    <button className={buttonClass("secondary")}>
+                      <Save aria-hidden />
+                      Salva categorie e tag
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <p className="px-5 py-4 text-sm">
+                  {postTerms.categoryIds.length + postTerms.tags.length === 0 ? (
+                    <span className="text-muted-foreground">Nessuna categoria o tag.</span>
+                  ) : (
+                    <>
+                      {categories
+                        .filter((c) => postTerms.categoryIds.includes(c.id))
+                        .map((c) => c.name)
+                        .join(", ") || "Nessuna categoria"}
+                      {postTerms.tags.length > 0 && <span className="text-muted-foreground"> · tag: {postTerms.tags.join(", ")}</span>}
+                    </>
+                  )}
+                </p>
+              )}
+            </Card>
           )}
 
           {reviewable && (
