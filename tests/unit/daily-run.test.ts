@@ -188,6 +188,23 @@ describe("articolo del giorno", () => {
     expect(r.status).toBe("ok");
   });
 
+  it("senza linea editoriale salvata usa il testo di riserva; con una salvata vale solo quella", async () => {
+    const run = async () => {
+      setup(() => {
+        const [a, b] = urlsFromPrompt();
+        return article(a, b);
+      });
+      await runDailyArticle(NOW);
+      return JSON.stringify(calls.find((c) => JSON.stringify(c.body).includes("articolo_del_giorno"))?.body.messages);
+    };
+    expect(await run()).toContain("testo di riserva");
+    db.tables = { ...db.tables, posts: [], post_meta: [], daily_articles: [], editorial_guidelines: [{ id: 3, content: "LINEA DEL PROPRIETARIO" }] };
+    const withLine = await run();
+    expect(withLine).toContain("LINEA DEL PROPRIETARIO");
+    expect(withLine).toContain("versione n. 3");
+    expect(withLine).not.toContain("testo di riserva");
+  });
+
   it("assegna categorie e tag: solo categorie che esistono, tag esistenti col loro nome", async () => {
     db.tables.terms = [
       { id: 1, taxonomy: "category", name: "Europa", slug: "europa" },

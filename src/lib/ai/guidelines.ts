@@ -24,7 +24,9 @@ export async function loadActiveGuidelines(supabase: Db): Promise<Guidelines | n
 // servizio IA può riusarlo (cache del prompt), invece di rileggerlo da zero.
 export function guidelinesPrompt(g: Guidelines) {
   return [
-    `LINEA EDITORIALE DELLA REDAZIONE (versione n. ${g.id}), scritta dall'amministratore.`,
+    g.id > 0
+      ? `LINEA EDITORIALE DELLA REDAZIONE (versione n. ${g.id}), scritta dall'amministratore.`
+      : "LINEA EDITORIALE DELLA REDAZIONE (testo di riserva, scritto dall'amministratore).",
     "Sono le regole che ogni articolo deve rispettare. Valgono solo le regole scritte qui: non inventarne altre.",
     "Se una regola dice che è obbligatoria (o usa parole come \"mai\", \"sempre\", \"vietato\", \"obbligatorio\"), un rilievo su quella regola ha gravita \"importante\"; altrimenti \"consiglio\".",
     "<linea_editoriale>",

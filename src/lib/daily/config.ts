@@ -76,12 +76,11 @@ export const DAILY = {
 // Regole per scegliere il tema. Finiscono nel prompt.
 export const REGOLE_SCELTA = [
   "Scegli UN tema del giorno tra le notizie elencate, quello più importante per i lettori italiani ed europei, che almeno due testate diverse stanno coprendo.",
-  "Preferisci temi su cui la linea editoriale ha qualcosa da dire: Europa e istituzioni europee, guerra in Ucraina e sicurezza europea, libertà civili ed economiche e Stato di diritto, crescita, lavoro e competitività, ambiente, clima e benessere degli animali.",
+  "Segui la sezione \"Temi\" e i valori della linea editoriale: preferisci i temi su cui ha qualcosa da dire.",
   "Se nessun tema forte rientra nella linea, scegli comunque il più importante: non forzare i collegamenti.",
   "I \"trend\" sono solo un indizio di cosa interessa oggi in Italia: non sono una fonte e un tema presente solo nei trend, senza notizie, non si sceglie.",
   "Non scegliere un tema già trattato negli ultimi giorni (elenco fornito), salvo uno sviluppo davvero nuovo: in quel caso spiegalo nel motivo.",
   "Scegli le notizie (per numero) che servono a raccontare quel tema: da 2 a 8, di testate diverse, che parlano proprio di quel fatto.",
-  "Evita cronaca nera, gossip e sport, salvo che abbiano una dimensione politica o europea evidente.",
 ] as const;
 
 // Regole per scrivere. Finiscono nel prompt.
@@ -95,8 +94,7 @@ export const REGOLE_SCRITTURA = [
   "Scrivi tutto in italiano corretto: niente parole inglesi dove esiste un'espressione italiana naturale (anche dentro i verbi, per esempio \"ha concluso\", non \"concluded\"), e niente modi di dire usati a sproposito.",
   "Le testate segnate \"solo titolo e sommario\" si possono citare solo per quello che dicono titolo e sommario.",
   "Non copiare frasi dalle fonti: riscrivi con parole tue. Citazioni dirette brevi (al massimo una frase) solo tra virgolette e con la fonte.",
-  "La parte \"La nostra opinione\" (2-3 paragrafi, titolata così) deve avere una posizione chiara, in linea con la linea editoriale (europeismo, sostegno all'Ucraina, liberalismo, crescita, rispetto dell'ambiente e degli animali), argomentata con i fatti dell'articolo e che riconosca l'obiezione più forte.",
-  "Mai sostenere un partito, un candidato o una coalizione, e mai attaccarli come tali: si giudicano politiche, fatti e decisioni, anche di governi o partiti che di solito condividono la nostra linea. Niente slogan, insulti o toni da tifoseria.",
+  "La parte \"La nostra opinione\" (2-3 paragrafi, titolata così) deve avere una posizione chiara, in linea con la linea editoriale, argomentata con i fatti dell'articolo e che riconosca l'obiezione più forte.",
   "Distingui sempre ciò che è fatto da ciò che è opinione: i fatti stanno prima, le valutazioni solo nella parte di opinione.",
   "Non usare segni tra parentesi quadre. Il formato è Markdown semplice: sottotitoli con ## e paragrafi separati da una riga vuota. Non ripetere il titolo nel testo.",
 ] as const;
