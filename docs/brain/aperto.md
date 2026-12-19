@@ -91,6 +91,6 @@ Togli una riga quando è risolta (nella stessa PR).
   sito mostra solo la loro didascalia. Il testo del CRM non ha ancora corsivo né
   link con etichetta (`testo (indirizzo)`).
 - **Articolo del giorno, da verificare dal vivo**: gli indirizzi dei feed in `src/lib/daily/config.ts` non sono stati provati da qui (rete bloccata): se una testata non risponde viene saltata, ma serve guardare il primo giro vero (`daily_articles.note`, log Vercel). Reuters non ha più feed RSS pubblici, quindi non c'è; Il Sole 24 Ore non è nella lista. Il proprietario deve impostare `CRON_SECRET` su Vercel (Production).
-- **Articolo del giorno, nessun autore umano**: se il revisore usa "Chiedi correzioni" l'articolo torna bozza senza un autore che possa correggerlo (la Redazione IA non ha account). Da decidere: far rigenerare, o farlo correggere a un admin.
+- **Articolo del giorno, rigenerazione**: dopo "Rimanda all'autore" il revisore corregge a mano la bozza (elenco "Bozze della Redazione IA" in `/articoli`). Non esiste "fai riscrivere all'IA con la mia nota".
 - **Articolo del giorno, niente primo filtro automatico**: non passa da `submit_post`, quindi niente `post_ai_checks` e niente controllo link automatico; il revisore usa "Revisione assistita" e "Controlla i link". Oggi i controlli sono quelli di `validate.ts`.
 - **Articolo del giorno, nessuna immagine di copertina** e nessuna categoria assegnata. Gli avvisi su numeri e nomi (`newFacts`) sono approssimati.

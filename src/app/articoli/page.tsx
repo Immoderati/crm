@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronRight, FilePen, MessageSquareWarning, Plus } from "lucide-react";
+import { Bot, ChevronRight, FilePen, MessageSquareWarning, Plus } from "lucide-react";
 import {
   AppShell,
   ErrorBox,
@@ -11,7 +11,7 @@ import {
 } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, EmptyState, buttonClass } from "@/components/ui";
-import { canWrite, getCurrentUser } from "@/lib/auth";
+import { canReview, canWrite, getCurrentUser } from "@/lib/auth";
 import { STATUS_LABELS, STATUS_STYLES, formatDate } from "@/lib/posts";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -66,6 +66,37 @@ async function Articoli({ searchParams }: { searchParams: PageProps<"/articoli">
     }
   }
 
+  // Revisori e admin: anche le bozze della Redazione IA (nessun autore con
+  // account), rimandate indietro e ancora da correggere.
+  let aiDrafts: { id: number; title: string; modified_at: string }[] = [];
+  const aiNotes = new Map<number, string>();
+  if (canReview(user)) {
+    const { data: daily } = await supabase.from("daily_articles").select("post_id").not("post_id", "is", null);
+    const ids = [...new Set((daily ?? []).map((d) => d.post_id as number))];
+    if (ids.length) {
+      const { data } = await supabase
+        .from("posts")
+        .select("id, title, modified_at, author:authors(profile_id)")
+        .in("id", ids)
+        .eq("status", "draft")
+        .order("modified_at", { ascending: false });
+      aiDrafts = (data ?? []).filter((p) => {
+        const a = Array.isArray(p.author) ? p.author[0] : p.author;
+        return !a?.profile_id;
+      });
+      if (aiDrafts.length) {
+        const { data: reviews } = await supabase
+          .from("post_reviews")
+          .select("post_id, action, note")
+          .in("post_id", aiDrafts.map((p) => p.id))
+          .order("created_at", { ascending: false });
+        for (const r of reviews ?? []) {
+          if (!aiNotes.has(r.post_id)) aiNotes.set(r.post_id, r.action === "changes_requested" ? r.note : "");
+        }
+      }
+    }
+  }
+
   const list = posts.data ?? [];
   const counts = (["draft", "pending", "publish"] as const).map((s) => ({
     status: s,
@@ -89,7 +120,7 @@ async function Articoli({ searchParams }: { searchParams: PageProps<"/articoli">
 
       {posts.error ? (
         <Alert tone="error">Impossibile caricare gli articoli.</Alert>
-      ) : !list.length ? (
+      ) : !list.length && !aiDrafts.length ? (
         <EmptyState
           icon={<FilePen />}
           title="Non hai ancora scritto nessun articolo."
@@ -98,6 +129,41 @@ async function Articoli({ searchParams }: { searchParams: PageProps<"/articoli">
         />
       ) : (
         <>
+          {aiDrafts.length > 0 && (
+            <Card className="overflow-hidden">
+              <div className="flex items-center gap-2 border-b bg-muted/50 px-5 py-2.5 text-sm font-medium">
+                <Bot className="size-4" aria-hidden />
+                Bozze della Redazione IA da correggere
+              </div>
+              <ul className="divide-y">
+                {aiDrafts.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      href={`/articoli/${p.id}`}
+                      className="group flex items-center gap-4 px-5 py-4 outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium group-hover:underline group-hover:underline-offset-4">
+                          {p.title || "(senza titolo)"}
+                        </p>
+                        {aiNotes.get(p.id) && (
+                          <p className="mt-1.5 flex items-start gap-1.5 text-xs text-red-700 dark:text-red-300">
+                            <MessageSquareWarning className="mt-px size-3.5 shrink-0" aria-hidden />
+                            <span className="line-clamp-2">Da correggere: {aiNotes.get(p.id)}</span>
+                          </p>
+                        )}
+                      </div>
+                      <span className="text-xs text-muted-foreground">{formatDate(p.modified_at)}</span>
+                      <ChevronRight
+                        className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                        aria-hidden
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <dl className="grid grid-cols-3 gap-3">
             {counts.map((c) => (
               <Card key={c.status} className="px-4 py-3">

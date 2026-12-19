@@ -52,8 +52,10 @@ Nella coda ([architettura.md](architettura.md)) l'etichetta "Scritto dall'IA";
 nella pagina dell'articolo il riquadro `daily-article-box.tsx` con tema,
 motivo, trend collegati, **avvisi da controllare** e fonti lette (testo o solo
 titolo e sommario, e se sono citate). Se il revisore chiede correzioni
-l'articolo torna bozza **senza un autore umano**: oggi si può solo correggere
-da admin o scartare (vedi [aperto.md](aperto.md)).
+l'articolo torna bozza **senza un autore umano**: revisori e admin la trovano
+in `/articoli`, riquadro "Bozze della Redazione IA da correggere", la
+modificano e la rimandano in revisione (RLS in [dati.md](dati.md)). Il
+cambio autore non serve: resta "Redazione IA".
 
 ## Test
 
