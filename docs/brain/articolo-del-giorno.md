@@ -29,7 +29,7 @@ non parte niente. `/api/cron` è tra i percorsi senza sessione in
 | Fonti lette | `run.ts` `sourcePack` | testo dei paragrafi dalla pagina (max 5.000 caratteri) per le testate aperte; NYT e Haaretz (a pagamento): solo titolo e sommario del feed |
 | Scrittura | `run.ts` `writeArticle` | 700-900 parole, fatti prima e "## La nostra opinione" alla fine, citazioni `(fonte: Testata, indirizzo)`. Riceve la linea editoriale attiva |
 | Pulizia | `links.ts` | dopo ogni scrittura: `stripTracking` toglie `utm_*`, `at_*`, `fbclid`... dagli indirizzi (anche dei link delle notizie, già in `select.ts`); `dedupeCitations` riduce a una le citazioni identiche ripetute in un paragrafo (in fondo al paragrafo). Il prompt chiede già una citazione per paragrafo |
-| Rilettura | `proofread.ts`, `run.ts` `proofread` | dopo i controlli, una chiamata col modello del primo filtro (`MISTRAL_MODEL`; l'uscita è poca, il costo trascurabile) propone correzioni `trova → sostituisci` (parole inglesi, refusi, modi di dire sbagliati). Il codice le applica solo se sono sicure: testo che compare una volta, niente indirizzi/citazioni/parentesi, stesse cifre. Se manca tempo (< 30 s) o la chiamata fallisce si salta; poi si ricontrolla l'articolo |
+| Rilettura | `proofread.ts`, `run.ts` `proofread` | dopo i controlli, una chiamata col modello del primo filtro (`MISTRAL_MODEL`; l'uscita è poca, il costo è trascurabile) propone correzioni `trova → sostituisci` (parole inglesi, refusi, modi di dire sbagliati). Il codice le applica solo se sono sicure: testo che compare una volta, niente indirizzi/citazioni/parentesi, stesse cifre. Se manca tempo (< 30 s) o la chiamata fallisce si salta; poi si ricontrolla l'articolo |
 | Controlli del codice | `validate.ts` | **errori** (si riprova una volta con l'elenco dei problemi, poi si rinuncia): indirizzi non tra le fonti fornite, meno di 2 testate citate, 550-1400 parole (oltre 950: avviso al revisore; l'IA sfora le 900 chieste), parentesi quadre, manca l'opinione. **Avvisi** per il revisore: numeri e nomi che non stanno nelle fonti (`newFacts`; i nomi comuni in `NOMI_NOTI` di `config.ts`, come Usa, Ue, Kiev, Bruxelles, non danno avviso) |
 | Categorie e tag | `run.ts`, `src/lib/terms` | scelti nello stesso giro della scrittura, vedi [categorie-e-tag](categorie-e-tag.md); un errore diventa un avviso, non fa fallire l'articolo |
 | Consegna | `run.ts` | `posts` con `status = pending`, autore `redazione-ia`, `post_meta._ai_generated = daily`, riga in `daily_articles` |
@@ -43,8 +43,7 @@ come per gli altri.
 
 ## Modelli
 
-Scrittura e scelta del tema: Mistral Large (`MISTRAL_TRANSFORM_MODEL`). Rilettura: `MISTRAL_MODEL`.
-Mistral 5 Flash e 5 Nano (`mistral-5-flash`, `mistral-5-nano`, anteprima del 2026-12): non usati, vedi [decisioni.md](decisioni.md).
+Scrittura e scelta del tema: Mistral Large (`MISTRAL_TRANSFORM_MODEL`). Rilettura: `MISTRAL_MODEL` (oggi Large 4 anche lui). Mistral 5 Flash/Nano: in prova, non attivi, vedi [decisioni.md](decisioni.md).
 
 ## Dati
 
