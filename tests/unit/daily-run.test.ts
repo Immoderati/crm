@@ -135,6 +135,10 @@ describe("articolo del giorno", () => {
     const r = await runDailyArticle(NOW);
     expect(r.message).toMatch(/^Articolo in revisione/);
     expect(r.status).toBe("ok");
+    // Large 4 non accetta "none": si chiede un ragionamento basso, senza ritentativi
+    const mistralCalls = calls.filter((c) => c.url.includes("mistral"));
+    expect(mistralCalls.length).toBeGreaterThan(1);
+    expect(mistralCalls.every((c) => c.body.reasoning_effort === "low")).toBe(true);
     const post = db.tables.posts[0];
     expect(post).toMatchObject({ status: "pending", author_id: 9, post_type: "post" });
     expect(db.tables.post_meta[0]).toMatchObject({ meta_key: "_ai_generated" });
