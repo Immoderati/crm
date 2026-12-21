@@ -53,14 +53,21 @@ export const DAILY = {
   minTestate: 2,
   // Lunghezza dell'articolo (parole): sotto o sopra, l'IA riprova una volta.
   minParole: 550,
-  // Oltre questa soglia si rifiuta (l'IA tende a sforare le 900 parole che le
-  // si chiedono: il 2026-12-17 ha scritto 1.180 e 1.319 parole).
-  maxParole: 1_400,
+  // Oltre questa soglia si rifiuta. È solo un limite di sicurezza: l'IA sfora
+  // spesso le 900 parole chieste (1.180, 1.319, 1.401 nei primi giri) e
+  // scartare l'articolo per questo faceva perdere la giornata. Sopra
+  // `avvisoParole` il revisore trova un avviso.
+  maxParole: 2_000,
   // Oltre questa soglia l'articolo passa ma il revisore trova un avviso.
   avvisoParole: 950,
   // Giorni in cui un tema già trattato non si ripete.
   giorniSenzaRipetere: 10,
-  // Timeout delle richieste di rete e dei due passaggi IA.
+  // Quanto ragionamento chiedere a Mistral Large 4: non accetta "none" (livelli
+  // low, medium, high). Senza indicazione ragiona al massimo e spende 10-20 mila
+  // token in più per articolo, cioè minuti: il 2026-12-20 la scrittura è
+  // scaduta per questo. "low" basta, il testo è una riscrittura delle fonti.
+  ragionamento: "low",
+  // Timeout delle richieste di rete e dei passaggi IA.
   timeoutFeedMs: 8_000,
   timeoutArticoloMs: 10_000,
   timeoutSceltaMs: 90_000,

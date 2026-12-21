@@ -152,7 +152,7 @@ async function pickTopic(
       ],
       "tema_del_giorno",
       PICK_SCHEMA as unknown as Record<string, unknown>,
-      { onUsage: meter, model: mistralTransformModel(), temperature: 0.2, maxTokens: 10_000, timeoutMs: DAILY.timeoutSceltaMs },
+      { onUsage: meter, reasoning: DAILY.ragionamento, model: mistralTransformModel(), temperature: 0.2, maxTokens: 10_000, timeoutMs: DAILY.timeoutSceltaMs },
     )) as Record<string, unknown>;
     const check = checkPick(items, raw.notizie);
     if (!check.ok) return { error: check.error };
@@ -238,7 +238,7 @@ async function writeArticle(
       ],
       "articolo_del_giorno",
       WRITE_SCHEMA as unknown as Record<string, unknown>,
-      { onUsage: meter, model: mistralTransformModel(), temperature: 0.4, maxTokens: 12_000, timeoutMs },
+      { onUsage: meter, reasoning: DAILY.ragionamento, model: mistralTransformModel(), temperature: 0.4, maxTokens: 12_000, timeoutMs },
     )) as Record<string, unknown>;
     const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
     return { title: s(raw.titolo, 300), excerpt: s(raw.sommario, 1000), content: s(raw.testo, 30_000), categorie: raw.categorie, tag: raw.tag };
@@ -277,7 +277,7 @@ async function proofread(
       ],
       "rilettura_articolo",
       PROOFREAD_SCHEMA as unknown as Record<string, unknown>,
-      { onUsage: meter, temperature: 0.1, maxTokens: 3_000, timeoutMs },
+      { onUsage: meter, reasoning: DAILY.ragionamento, temperature: 0.1, maxTokens: 3_000, timeoutMs },
     );
     return applyFixes(article, parseFixes(raw));
   } catch (e) {
@@ -321,7 +321,7 @@ async function filterNames(
       ],
       "filtro_nomi",
       NAMES_SCHEMA as unknown as Record<string, unknown>,
-      { onUsage: meter, temperature: 0.1, maxTokens: 2_000, timeoutMs },
+      { onUsage: meter, reasoning: DAILY.ragionamento, temperature: 0.1, maxTokens: 2_000, timeoutMs },
     );
     return filterNameWarnings(warnings, raw);
   } catch (e) {
